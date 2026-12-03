@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PD丶Syun</title>
+  <link rel="icon" type="image/png" href="assets/images/favicon.png">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/effects.css">
+  <link rel="stylesheet" href="css/gate.css">
+  <link rel="stylesheet" href="css/intro.css">
+  <link rel="stylesheet" href="css/navbar.css">
+  <link rel="stylesheet" href="css/profile.css">
+  <link rel="stylesheet" href="css/player.css">
+</head>
+<body>
+  <canvas id="galaxy" aria-hidden="true"></canvas>
+
+  <section id="gate" class="gate" hidden>
+    <div class="gate__box">
+      <div class="gate__fog" aria-hidden="true"></div>
+      <div class="gate__card">
+        <label class="gate__label" for="gateInput">Điền tên truy cập của bạn</label>
+        <input id="gateInput" class="gate__input" type="text" maxlength="24" autocomplete="off" spellcheck="false">
+        <button id="gateButton" class="gate__button" type="button">Xác nhận</button>
+        <div id="gateLoader" class="gate__loader" hidden><span class="gate__loader-fill"></span></div>
+        <p class="gate__note">Lưu ý: Tên truy cập sẽ lưu và không thể thay đổi trừ khi xóa cache web.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="intro" class="intro" hidden>
+    <div id="introScreen" class="intro__screen">
+      <div class="intro__frame">
+        <span class="intro__corner intro__corner--tl"></span>
+        <span class="intro__corner intro__corner--tr"></span>
+        <span class="intro__corner intro__corner--bl"></span>
+        <span class="intro__corner intro__corner--br"></span>
+        <div class="intro__rec"><i class="intro__rec-dot"></i><span>REC</span></div>
+        <div class="intro__meta">
+          <span id="introTimer">00:00:00:00</span>
+          <span id="introDate"></span>
+        </div>
+      </div>
+      <div class="intro__banner">
+        <div class="intro__band"></div>
+        <h1 id="introTitle" class="intro__title glitch"></h1>
+        <p id="introSubtitle" class="intro__subtitle"></p>
+      </div>
+      <div class="intro__progress">
+        <div class="intro__progress-head">
+          <span>Đang tải dữ liệu mã hóa...</span>
+          <span id="introPercent">0%</span>
+        </div>
+        <div class="intro__progress-track"><span id="introFill" class="intro__progress-fill"></span></div>
+      </div>
+    </div>
+    <div id="introSuccess" class="intro__message intro__message--success">Giải mã thành công</div>
+    <div id="introWelcome" class="intro__message intro__message--welcome">
+      <span>Chào mừng đến với trung tâm dữ liệu</span>
+      <small id="introAgent"></small>
+    </div>
+  </section>
+
+  <div id="app" class="app" hidden>
+    <header class="navbar led-bar">
+      <a class="navbar__brand" href="#home" aria-label="Trang chủ">
+        <img src="assets/images/logo.png" alt="Logo">
+      </a>
+      <nav id="navMenu" class="navbar__menu"></nav>
+    </header>
+
+    <main id="view" class="view">
+      <section class="page" data-page="home">
+        <div class="profile">
+          <div class="profile__cover led-frame">
+            <img src="assets/images/cover.jpg" alt="Ảnh bìa">
+          </div>
+          <div class="profile__avatar led-ring">
+            <img src="assets/images/avatar.jpg" alt="Ảnh đại diện">
+          </div>
+          <h1 id="profileName" class="profile__name led-text"></h1>
+          <ul id="socials" class="socials"></ul>
+        </div>
+
+        <div class="panel">
+          <article class="panel__block">
+            <h2 class="panel__title">About</h2>
+            <p id="aboutText" class="panel__text"></p>
+          </article>
+
+          <article class="panel__block">
+            <h2 class="panel__title">Basic Information</h2>
+            <dl class="info">
+              <div class="info__item"><dt>Age:</dt><dd id="infoAge"></dd></div>
+              <div class="info__item"><dt>Email:</dt><dd id="infoEmail"></dd></div>
+              <div class="info__item"><dt>Language:</dt><dd id="infoLanguage"></dd></div>
+              <div class="info__item"><dt>Current Time:</dt><dd id="infoTime"></dd></div>
+            </dl>
+          </article>
+
+          <article class="panel__block">
+            <h2 class="panel__title panel__title--center">Professional Skills</h2>
+            <div id="skills" class="skills"></div>
+          </article>
+        </div>
+
+        <footer class="footer">Cre: PD丶Syun | Do Not Copyright &copy;</footer>
+      </section>
+    </main>
+  </div>
+
+  <div id="player" class="player" hidden>
+    <div id="playerList" class="player__list" hidden>
+      <h3 class="player__list-title">Danh sách phát</h3>
+      <ul id="playerTracks" class="player__tracks"></ul>
+    </div>
+    <div id="playerBody" class="player__body led-ring">
+      <button id="playerBubble" class="player__bubble" type="button" aria-label="Trình phát nhạc">
+        <img class="player__cover" src="assets/images/music-cover.png" alt="">
+        <canvas id="playerWave" class="player__wave"></canvas>
+      </button>
+      <div class="player__panel">
+        <div class="player__meta">
+          <strong id="playerTitle" class="player__title"></strong>
+          <span id="playerStatus" class="player__status"></span>
+        </div>
+        <div class="player__seek">
+          <span id="playerCurrent">0:00</span>
+          <input id="playerSeek" type="range" min="0" max="1000" value="0" aria-label="Tiến độ">
+          <span id="playerDuration">0:00</span>
+        </div>
+        <div class="player__controls">
+          <button id="btnSpeed" class="player__btn player__btn--text" type="button" aria-label="Tốc độ">1x</button>
+          <button id="btnPrev" class="player__btn" type="button" aria-label="Bài trước"></button>
+          <button id="btnRewind" class="player__btn" type="button" aria-label="Tua lại"></button>
+          <button id="btnPlay" class="player__btn player__btn--main" type="button" aria-label="Phát/Dừng"></button>
+          <button id="btnForward" class="player__btn" type="button" aria-label="Tua đi"></button>
+          <button id="btnNext" class="player__btn" type="button" aria-label="Bài tiếp"></button>
+          <button id="btnList" class="player__btn" type="button" aria-label="Danh sách phát"></button>
+        </div>
+        <div class="player__volume">
+          <button id="btnVolume" class="player__btn" type="button" aria-label="Âm lượng"></button>
+          <input id="playerVolume" type="range" min="0" max="100" value="80" aria-label="Âm lượng">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/icons.js"></script>
+  <script src="js/toast.js"></script>
+  <script src="js/preloader.js"></script>
+  <script src="js/galaxy.js"></script>
+  <script src="js/gate.js"></script>
+  <script src="js/intro.js"></script>
+  <script src="js/profile.js"></script>
+  <script src="js/router.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

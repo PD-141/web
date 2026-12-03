@@ -1,0 +1,78 @@
+# Web cá nhân PD丶Syun - Hướng dẫn
+
+## Cấu trúc thư mục
+
+| Đường dẫn | Nhiệm vụ |
+|---|---|
+| `index.html` | Khung HTML của toàn bộ trang |
+| `server.js` | Máy chủ nhỏ (Node.js): phục vụ web và quét thư mục `ms` để tự cập nhật danh sách nhạc |
+| `ms/` | **Bỏ file nhạc vào đây** (mp3, m4a, aac, wav, ogg, flac, opus); `callend.mp3` là nhạc intro |
+| `assets/images/` | Toàn bộ hình ảnh (avatar, bìa, logo, nền menu, ảnh bong bóng nhạc, gif, favicon tròn) |
+| `css/base.css` | Biến màu, reset, bố cục chung, trang "Đang bổ sung dữ liệu", thông báo |
+| `css/effects.css` | Hiệu ứng LED RGB (viền, thanh menu, chữ tên) |
+| `css/gate.css` | Bảng nhập tên truy cập (sương trắng, thanh loading) |
+| `css/intro.css` | Intro (khung camera, chữ đỏ glitch, sập nguồn, chữ xanh) |
+| `css/navbar.css` | Thanh menu |
+| `css/profile.css` | Ảnh bìa, avatar, mạng xã hội, bảng thông tin, kỹ năng |
+| `css/player.css` | Bong bóng nhạc, bảng điều khiển, danh sách phát |
+| `js/config.js` | **Toàn bộ dữ liệu cá nhân và cài đặt** (tên, mô tả, ngày sinh, liên kết, kỹ năng, menu, nhạc) |
+| `js/utils.js` | Hàm dùng chung: lưu trữ, thời gian thực, tính tuổi, copy |
+| `js/icons.js` | Các icon SVG |
+| `js/toast.js` | Thông báo "Đã copy" |
+| `js/preloader.js` | Tải trước ảnh, cấp dữ liệu thật cho thanh tiến trình intro |
+| `js/galaxy.js` | Nền thiên hà, sao chuyển động, sao phát sáng, sao băng |
+| `js/gate.js` | Logic bảng nhập tên truy cập |
+| `js/intro.js` | Logic intro |
+| `js/profile.js` | Dựng trang chủ: mạng xã hội, thông tin, kỹ năng, đồng hồ, tuổi |
+| `js/router.js` | Chuyển trang theo menu |
+| `js/player.js` | Trình phát nhạc |
+| `js/main.js` | Điểm khởi động, nối các phần lại |
+
+## Cách chạy
+
+Cần cài [Node.js](https://nodejs.org). Mở terminal trong thư mục dự án:
+
+```
+node server.js
+```
+
+Mở trình duyệt tại `http://localhost:3000`.
+
+Không có Node.js thì dùng Python: `python -m http.server 8000` rồi mở `http://localhost:8000`. Danh sách nhạc vẫn tự cập nhật được.
+
+Khi đưa lên hosting tĩnh (GitHub Pages, Netlify...) sẽ không có máy chủ quét thư mục `ms`, nên danh sách nhạc cần chạy bằng máy chủ Node hoặc hosting cho phép liệt kê thư mục.
+
+## Thêm nhạc
+
+1. Chép file nhạc vào thư mục `ms/`.
+2. Không cần làm gì thêm. Danh sách tự cập nhật mỗi 20 giây và mỗi lần mở danh sách phát.
+
+Tên bài hát hiển thị lấy từ tên file (dấu gạch dưới được đổi thành khoảng trắng).
+
+Luồng nhạc:
+
+1. Khi intro bắt đầu: phát `ms/callend.mp3` (lặp lại).
+2. Khi trang chính hiện ra: nhạc intro mờ dần rồi chuyển sang danh sách phát.
+3. Thứ tự phát: Người Gieo Tương Tư, Nơi Này Có Anh, sau đó các bài còn lại theo thứ tự ngẫu nhiên.
+
+Hai bài đầu được nhận diện theo tên file, nên tên file cần chứa `người gieo tương tư` và `nơi này có anh` (dấu gạch dưới, có dấu hay không dấu đều được). Muốn đổi bài mặc định thì sửa `music.defaultOrder` trong `js/config.js`. Đặt nhạc intro tên `callend.mp3` trong `ms/` hoặc sửa `intro.sound`.
+
+Nút **Mặc định** trong danh sách phát: bài nào được chọn sẽ phát đầu tiên khi vào trang chính, thay cho Người Gieo Tương Tư (lưu trong trình duyệt).
+
+## Chỉnh sửa nội dung
+
+Mọi thứ nằm ở `js/config.js`:
+
+- `profile`: tên, mô tả About, ngày sinh (tuổi tự tính), email, ngôn ngữ, múi giờ
+- `socials`: liên kết mạng xã hội. `type: "link"` là mở liên kết, `type: "copy"` là sao chép giá trị
+- `skills`: tên kỹ năng và phần trăm
+- `nav`: các mục menu
+- `copyMessage`: nội dung thông báo khi sao chép
+- `intro`: chữ Trung, dòng tiếng Việt, thời gian tối thiểu của intro
+- `music.defaultOrder`: từ khóa nhận diện các bài phát đầu tiên
+
+## Lưu ý
+
+- Trình duyệt thường chặn tự phát nhạc khi chưa tương tác. Nếu bị chặn, nhạc sẽ phát ngay khi người dùng nhấp hoặc nhấn phím lần đầu (người dùng mới thì thao tác ở bảng nhập tên đã đủ).
+- Sóng nhạc chuyển động theo âm thanh thật khi chạy qua máy chủ (`http://`). Mở thẳng `index.html` bằng `file://` thì sóng chuyển động giả lập và không quét được thư mục nhạc.
+- Tên truy cập lưu trong `localStorage`. Xóa cache/dữ liệu trang để nhập lại.

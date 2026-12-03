@@ -1,0 +1,75 @@
+(function (App) {
+  App.config = {
+    storage: {
+      username: "pd.username",
+      defaultTrack: "pd.defaultTrack",
+      volume: "pd.volume"
+    },
+
+    profile: {
+      name: "PD丶Syun",
+      about: "Hello, I am Phuong Duy, also known as Louis or Keval. I am a Front-end Developer. I am currently studying Information Technology at Hung Vuong University.",
+      birth: { year: 2005, month: 1, day: 14 },
+      timeZone: "Asia/Ho_Chi_Minh",
+      timeZoneLabel: "(ASIA/Viet_Nam)",
+      emails: ["tongduy414@gmail.com", "raikerkeval142@gmail.com"],
+      languages: "English, Vietnamese"
+    },
+
+    intro: {
+      title: "解码特工档案",
+      subtitle: "\"Giải Mã Hồ Sơ Đặc Vụ\"",
+      minDuration: 4800,
+      sound: "ms/callend.mp3"
+    },
+
+    placeholder: {
+      title: "Đang bổ sung dữ liệu",
+      image: "assets/images/placeholder.gif"
+    },
+
+    nav: [
+      { id: "home", label: "Trang chủ" },
+      { id: "projects", label: "Dự án" },
+      { id: "documents", label: "Tài liệu" },
+      { id: "specs", label: "Thông số" },
+      { id: "games", label: "Kho info game" },
+      { id: "archive", label: "Kho lưu trữ" }
+    ],
+
+    copyMessage: "Đã copy",
+
+    socials: [
+      { id: "facebook", label: "Facebook", type: "link", value: "https://www.facebook.com/profile.php?id=61597117979020" },
+      { id: "instagram", label: "Instagram", type: "link", value: "https://www.instagram.com/duypt_141/" },
+      { id: "discord", label: "Discord", type: "copy", value: "louis_141" },
+      { id: "tiktok", label: "TikTok", type: "link", value: "https://www.tiktok.com/@pd_n141" },
+      { id: "spotify", label: "Spotify", type: "link", value: "https://open.spotify.com/user/317jx57z2lnyjaqk56fqscbcg6ka" },
+      { id: "zalo", label: "Zalo", type: "copy", value: "0368840811" }
+    ],
+
+    skills: [
+      { name: "Python", value: 85 },
+      { name: "Java", value: 87 },
+      { name: "SQL", value: 70 },
+      { name: "JavaScript", value: 81 }
+    ],
+
+    music: {
+      folder: "ms",
+      api: "/api/music",
+      extensions: ["mp3", "m4a", "aac", "wav", "ogg", "flac", "opus", "weba"],
+      defaultOrder: ["Người_Gieo_Tương_Tư", "Nơi_Này_Có_Anh"],
+      refreshInterval: 20000
+    },
+
+    preload: [
+      "assets/images/avatar.jpg",
+      "assets/images/cover.jpg",
+      "assets/images/logo.png",
+      "assets/images/menu-bg.jpg",
+      "assets/images/music-cover.png",
+      "assets/images/placeholder.gif"
+    ]
+  };
+})(window.App = window.App || {});
