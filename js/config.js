@@ -8,7 +8,7 @@
 
     profile: {
       name: "PD丶Syun",
-      about: "Hello, I am Phuong Duy, also known as Louis or Keval. I am a Front-end Developer. I am currently studying Information Technology at Hung Vuong University.",
+      about: "Hello, I'm Phuong Duy, also known as Louis or Keval. I'm a Front-end Developer currently pursuing a degree in Information Technology at Hung Vuong University.",
       birth: { year: 2005, month: 1, day: 14 },
       timeZone: "Asia/Ho_Chi_Minh",
       timeZoneLabel: "(ASIA/Viet_Nam)",
