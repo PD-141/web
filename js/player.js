@@ -545,7 +545,8 @@
     state.mode = "playlist";
     state.errors = 0;
     audio.loop = false;
-    loadTrack(0, true);
+    const defaultIndex = state.defaultFile ? state.tracks.indexOf(state.defaultFile) : -1;
+    loadTrack(defaultIndex >= 0 ? defaultIndex : 0, true);
 
     if (crossfade) {
       fadeTo(target, 900);

@@ -65,7 +65,7 @@
     await sleep(FADE);
   }
 
-  async function run(username) {
+  async function run(username, onIntroStart) {
     const cfg = App.config.intro;
     const root = $("#intro");
     const screen = $("#introScreen");
@@ -79,6 +79,7 @@
     root.hidden = false;
     void root.offsetWidth;
     root.classList.add("is-visible");
+    if (typeof onIntroStart === "function") onIntroStart();
 
     const stopClock = startClock($("#introTimer"), $("#introDate"));
 

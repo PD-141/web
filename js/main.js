@@ -16,8 +16,7 @@
     App.player.init();
 
     const username = await App.gate.run();
-    App.player.playIntro(App.config.intro.sound);
-    await App.intro.run(username);
+    await App.intro.run(username, () => App.player.playIntro(App.config.intro.sound));
     showApp();
     App.player.startPlaylist();
   }
