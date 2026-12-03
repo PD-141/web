@@ -6,7 +6,7 @@
   const SKIP_SECONDS = 10;
   const BARS = 7;
   const WAVE_WIDTH = 38;
-  const WAVE_HEIGHT = 30;
+  const WAVE_HEIGHT = 18;
   const extensionPattern = new RegExp(`\\.(${cfg.extensions.join("|")})$`, "i");
 
   const audio = new Audio();
