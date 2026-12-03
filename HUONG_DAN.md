@@ -40,7 +40,9 @@ Mở trình duyệt tại `http://localhost:3000`.
 
 Không có Node.js thì dùng Python: `python -m http.server 8000` rồi mở `http://localhost:8000`. Danh sách nhạc vẫn tự cập nhật được.
 
-Khi đưa lên hosting tĩnh (GitHub Pages, Netlify...) sẽ không có máy chủ quét thư mục `ms`, nên danh sách nhạc cần chạy bằng máy chủ Node hoặc hosting cho phép liệt kê thư mục.
+Khi đưa lên hosting tĩnh như Vercel hoặc GitHub Pages, website không chạy `server.js` và hosting thường không cho liệt kê nội dung thư mục `ms`. Dự án đã kèm `ms/music.json` làm danh sách nhạc tĩnh để trình phát hoạt động mà không cần backend.
+
+Khi thêm hoặc xóa nhạc trên hosting tĩnh, hãy cập nhật mảng `files` trong `ms/music.json` với đúng tên file (phân biệt dấu, khoảng trắng và ký tự). Nếu chạy local bằng `node server.js`, danh sách trong file JSON cũng hoạt động bình thường.
 
 ## Thêm nhạc
 
