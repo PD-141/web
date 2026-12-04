@@ -156,8 +156,8 @@ a {
   animation: announcement-scroll 52s linear infinite;
 }
 .announcement:hover .announcement__track { animation-play-state: paused; }
-.announcement__message { display: inline-flex; align-items: center; gap: 3px; padding-right: 80px; font-size: .78rem; color: #f4eaff; }
-.announcement__message a { color: #8feaff; text-decoration: none; cursor: pointer; text-shadow: 0 0 8px rgba(120,220,255,.6); }
+.announcement__message { display: inline-flex; align-items: center; gap: 3px; padding-right: 80px; font-size: .78rem; color: #000; }
+.announcement__message a { color: #808080; text-decoration: none; cursor: pointer; text-shadow: 0 0 8px rgba(120,220,255,.6); }
 .announcement__message a:hover { text-decoration: underline; }
 @keyframes announcement-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 
