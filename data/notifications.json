@@ -1,4 +1,5 @@
 {
-  "enabled": "on",
-  "content": "Chào mừng bạn đến với hồ sơ PD丶Syun;Mọi thông tin trên website được cập nhật tại Trung tâm dữ liệu;Nếu cần hỗ trợ, vui lòng liên hệ qua Zalo hoặc Email ở dải thông báo phía trên."
+  "enabled": "off",
+  "content": "Xin chào (Tên đã chọn của người dùng). Chúc bạn một ngày tốt lành, nếu cần hỗ trợ xin liên hệ Zalo: 0368840811 hoặc Email: raikerkeval142@gmail.com (ấn vào sdt hoặc mail sẽ coppy). Nếu bạn cần cập nhật thông tin hồ sơ của bạn lên máy chủ, vui lòng gửi thông tin cá nhân qua Email - Trung tâm sẽ phản hồi trong thời gian sớm nhất.",
+  "ticker": "Xin chào {name}. Chúc bạn một ngày tốt lành, nếu cần hỗ trợ xin liên hệ Zalo: {zalo} hoặc Email: {email} (ấn vào sdt hoặc mail sẽ coppy). Nếu bạn cần cập nhật thông tin hồ sơ của bạn lên máy chủ, vui lòng gửi thông tin cá nhân qua Email - Trung tâm sẽ phản hồi trong thời gian sớm nhất."
 }

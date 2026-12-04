@@ -235,9 +235,7 @@
   overflow: hidden;
   border-radius: 17px;
   padding: 2px;
-  background: linear-gradient(135deg, #ff5bd6, #7c5cff, #54e8ff, #ffcf70, #ff5bd6);
-  background-size: 300% 300%;
-  animation: led-slide 6s linear infinite;
+  background: transparent;
   cursor: pointer;
   box-shadow: 0 0 18px rgba(180,120,255,.16);
 }

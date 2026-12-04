@@ -1,51 +1,94 @@
 (function (App) {
-  const { $ } = App;
-  let x = -100, y = -100, targetX = -100, targetY = -100;
-  let active = true;
+  const $ = (selector) => document.querySelector(selector);
+  const petNames = [
+    "neko", "ace", "air", "black", "blue", "calico", "colourful", "dave",
+    "dog", "earth", "fancy", "fire", "ghetto", "ghost", "jess", "lucky",
+    "lucy", "marmalade", "mermaid", "mike", "moka", "neon", "orange",
+    "peach", "pink", "rainbow", "robot", "royal", "silversky", "socks",
+    "spirit", "tabby", "usa", "valentine", "water"
+  ];
+  const displayNames = {
+    neko: "Neko (mặc định)", ace: "Ace", air: "Air", black: "Black", blue: "Blue",
+    calico: "Calico", colourful: "Colourful", dave: "Dave", dog: "Dog", earth: "Earth",
+    fancy: "Fancy", fire: "Fire", ghetto: "Ghetto", ghost: "Ghost", jess: "Jess",
+    lucky: "Lucky", lucy: "Lucy", marmalade: "Marmalade", mermaid: "Mermaid", mike: "Mike",
+    moka: "Moka", neon: "Neon", orange: "Orange", peach: "Peach", pink: "Pink",
+    rainbow: "Rainbow", robot: "Robot", royal: "Royal", silversky: "Silver Sky",
+    socks: "Socks", spirit: "Spirit", tabby: "Tabby", usa: "USA", valentine: "Valentine", water: "Water"
+  };
 
-  function selectPet(pet) {
-    const node = $("#cursorPet");
-    node.textContent = pet.glyph;
-    node.dataset.pet = pet.id;
-    App.storage.set("pd.cursorPet", pet.id);
-    $("#petPicker").hidden = true;
+  let NekoClass = null;
+  let currentNeko = null;
+  let currentPet = "neko";
+
+  function imagePath(name) {
+    return `assets/images/pets/${name}.png`;
+  }
+
+  function choosePet(name) {
+    if (!petNames.includes(name)) name = "neko";
+    currentPet = name;
+    if (currentNeko) currentNeko.destroy();
+    if (NekoClass) {
+      currentNeko = new NekoClass({
+        nekoName: "pd-profile-neko",
+        nekoImageUrl: imagePath(name),
+        initialPosX: 42,
+        initialPosY: Math.max(42, window.innerHeight - 42)
+      });
+      currentNeko.init();
+    }
+    try { localStorage.setItem("pd.cursorPet", name); } catch (_) {}
+    const toggle = $("#petToggle");
+    if (toggle) {
+      toggle.title = `Pet cursor: ${displayNames[name] || name}`;
+      toggle.setAttribute("aria-label", `Đổi pet cursor. Đang chọn ${displayNames[name] || name}`);
+      toggle.innerHTML = `<img src="${imagePath(name)}" alt="" />`;
+    }
+    const picker = $("#petPicker");
+    if (picker) picker.hidden = true;
+    const active = document.querySelector(".pet-option.is-selected");
+    if (active) active.classList.remove("is-selected");
+    const selected = document.querySelector(`.pet-option[data-pet="${name}"]`);
+    if (selected) selected.classList.add("is-selected");
   }
 
   function buildPicker() {
     const list = $("#petOptions");
-    App.config.pets.forEach((pet) => {
+    if (!list) return;
+    list.replaceChildren();
+    petNames.forEach((name) => {
       const button = document.createElement("button");
       button.type = "button";
       button.className = "pet-option";
-      button.innerHTML = `<span class="pet-option__glyph"></span><span class="pet-option__name"></span>`;
-      $(".pet-option__glyph", button).textContent = pet.glyph;
-      $(".pet-option__name", button).textContent = pet.name;
-      button.addEventListener("click", () => selectPet(pet));
+      button.dataset.pet = name;
+      const img = document.createElement("img");
+      img.className = "pet-option__image";
+      img.src = imagePath(name);
+      img.alt = "";
+      img.loading = "lazy";
+      const label = document.createElement("span");
+      label.className = "pet-option__name";
+      label.textContent = displayNames[name] || name;
+      button.append(img, label);
+      button.addEventListener("click", () => choosePet(name));
       list.appendChild(button);
     });
-    const saved = App.storage.get("pd.cursorPet", "neko");
-    selectPet(App.config.pets.find((pet) => pet.id === saved) || App.config.pets[0]);
   }
 
-  function animate() {
-    if (active) {
-      x += (targetX - x) * 0.16;
-      y += (targetY - y) * 0.16;
-      const node = $("#cursorPet");
-      node.style.transform = `translate3d(${x + 14}px, ${y + 14}px, 0) rotate(${targetX >= x ? 8 : -8}deg)`;
-    }
-    requestAnimationFrame(animate);
-  }
-
-  function init() {
+  async function init() {
     buildPicker();
-    window.addEventListener("pointermove", (event) => {
-      targetX = event.clientX;
-      targetY = event.clientY;
-    }, { passive: true });
-    document.addEventListener("visibilitychange", () => { active = !document.hidden; });
-    animate();
+    try {
+      const module = await import("./neko.js");
+      NekoClass = module.Neko;
+      let saved = "neko";
+      try { saved = localStorage.getItem("pd.cursorPet") || "neko"; } catch (_) {}
+      choosePet(petNames.includes(saved) ? saved : "neko");
+    } catch (error) {
+      console.error("Không thể khởi tạo Neko cursor:", error);
+      choosePet("neko");
+    }
   }
 
-  App.petCursor = { init };
+  App.petCursor = { init, choosePet };
 })(window.App = window.App || {});

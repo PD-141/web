@@ -186,7 +186,7 @@ a {
   box-shadow: 0 24px 80px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.25), 0 0 28px rgba(190,110,255,.18);
 }
 .notice-modal__title { margin: 0 0 20px; text-align: center; font-size: 1.55rem; font-weight: 850; }
-.notice-modal__content { color: rgba(255,255,255,.92); line-height: 1.75; overflow-wrap: anywhere; }
+.notice-modal__content { color: rgba(255,255,255,.96); line-height: 1.75; overflow-wrap: anywhere; -webkit-text-stroke: .28px #000; paint-order: stroke fill; text-shadow: 0 1px 2px rgba(0,0,0,.55); }
 .notice-modal__content p { margin: 0 0 12px; }
 .notice-modal__close {
   display: block; min-width: 120px; margin: 22px auto 0; padding: 10px 22px;
