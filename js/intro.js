@@ -74,7 +74,7 @@
     title.textContent = cfg.title;
     title.dataset.text = cfg.title;
     $("#introSubtitle").textContent = cfg.subtitle;
-    $("#introAgent").textContent = `Đặc vụ: ${username}`;
+    $("#introAgent").textContent = `Đặc vụ ${username}`;
 
     root.hidden = false;
     void root.offsetWidth;
