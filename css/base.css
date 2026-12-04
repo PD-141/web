@@ -132,11 +132,11 @@ a {
 
 :root { --navbar-height: 94px; }
 .navbar { height: 64px; }
-.view { padding-top: var(--navbar-height); }
+.view { padding-top: calc(var(--navbar-height) + 30px); }
 .announcement {
   position: fixed;
   z-index: 9;
-  top: 64px;
+  top: var(--navbar-height);
   left: 0;
   right: 0;
   height: 30px;
