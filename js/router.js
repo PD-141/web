@@ -12,9 +12,19 @@
       link.href = `#${item.id}`;
       link.dataset.page = item.id;
       link.textContent = item.label;
+      if (item.id === "home") {
+        link.addEventListener("click", () => {
+          if (App.isReady) window.setTimeout(() => App.announcements?.showHomeNotice(), 0);
+        });
+      }
+      if (item.target) {
+        link.addEventListener("click", () => {
+          window.setTimeout(() => document.getElementById(item.target)?.scrollIntoView({ behavior: "smooth", block: "center" }), 0);
+        });
+      }
       menu.appendChild(link);
 
-      if (item.id === "home") return;
+      if (item.id === "home" || item.id === "games" || item.target) return;
 
       const page = document.createElement("section");
       page.className = "page";
@@ -36,25 +46,44 @@
   }
 
   function show() {
-    const id = resolveId();
+    const requestedId = resolveId();
+    const navItem = App.config.nav.find((item) => item.id === requestedId);
+    const id = navItem && navItem.target ? "home" : requestedId;
 
     $$(".page").forEach((page) => {
       page.classList.toggle("is-active", page.dataset.page === id);
     });
 
     $$(".navbar__link").forEach((link) => {
-      const active = link.dataset.page === id;
+      const active = link.dataset.page === requestedId;
       link.classList.toggle("is-active", active);
       if (active) link.scrollIntoView({ inline: "center", block: "nearest" });
     });
 
-    window.scrollTo({ top: 0, behavior: "instant" });
+    if (navItem && navItem.target) {
+      window.setTimeout(() => {
+        const target = document.getElementById(navItem.target);
+        if (target) target.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 80);
+    } else {
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    if (id === "home" && window.location.hash !== "#specs" && App.isReady) {
+      App.announcements?.showHomeNotice();
+    }
   }
 
   function init() {
     buildMenu();
     window.addEventListener("hashchange", show);
     show();
+    const petToggle = $("#petToggle");
+    const picker = $("#petPicker");
+    petToggle.addEventListener("click", () => { picker.hidden = !picker.hidden; });
+    document.addEventListener("click", (event) => {
+      if (!picker.contains(event.target) && !petToggle.contains(event.target)) picker.hidden = true;
+    });
   }
 
   App.router = { init };

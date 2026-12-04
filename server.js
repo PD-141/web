@@ -5,7 +5,7 @@ const path = require("path");
 const ROOT = __dirname;
 const PORT = process.env.PORT || 3000;
 const MUSIC_DIR = path.join(ROOT, "ms");
-const PUBLIC_DIRS = new Set(["css", "js", "assets", "ms"]);
+const PUBLIC_DIRS = new Set(["css", "js", "assets", "ms", "data"]);
 const AUDIO_EXTENSIONS = new Set([".mp3", ".m4a", ".aac", ".wav", ".ogg", ".flac", ".opus", ".weba"]);
 
 const MIME_TYPES = {

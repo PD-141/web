@@ -24,6 +24,12 @@
 | `js/gate.js` | Logic bảng nhập tên truy cập |
 | `js/intro.js` | Logic intro |
 | `js/profile.js` | Dựng trang chủ: mạng xã hội, thông tin, kỹ năng, đồng hồ, tuổi |
+| `js/announcements.js` | Dải thông báo chạy, bảng thông báo và chức năng sao chép liên hệ |
+| `js/game-info.js` | Kho info game, thẻ ảnh, tên/ID sao chép và danh hiệu chạy |
+| `js/pet-cursor.js` | Pet cursor bám theo con trỏ và bảng chọn pet |
+| `data/notifications.json` | Nội dung thông báo; `enabled` nhận `on` hoặc `off`, dấu `;` tạo dòng mới |
+| `data/game-info.json` | Danh sách info game hiển thị trong kho |
+| `assets/images/game-info-1.png` | Ảnh info game đầu tiên |
 | `js/router.js` | Chuyển trang theo menu |
 | `js/player.js` | Trình phát nhạc |
 | `js/main.js` | Điểm khởi động, nối các phần lại |
@@ -72,6 +78,13 @@ Mọi thứ nằm ở `js/config.js`:
 - `copyMessage`: nội dung thông báo khi sao chép
 - `intro`: chữ Trung, dòng tiếng Việt, thời gian tối thiểu của intro
 - `music.defaultOrder`: từ khóa nhận diện các bài phát đầu tiên
+
+## Thông báo và kho info game
+
+- Mở `data/notifications.json` để sửa nội dung bảng thông báo. Đặt `"enabled": "on"` để hiện bảng khi vào trang chủ hoặc `"off"` để tắt. Mỗi dấu `;` trong `content` sẽ tạo một dòng mới.
+- Dải thông báo chạy lấy tên truy cập đã lưu và số Zalo/email được cấu hình trong `js/announcements.js`; nhấn vào số điện thoại hoặc email để sao chép.
+- Mở `data/game-info.json` để thêm/sửa thẻ info game. Mỗi mục gồm `name`, `gameId`, `image` và mảng `ranks`. Đặt ảnh trong `assets/images/`; ảnh nên có tỷ lệ 9:16.
+- Nút **Thông số** trên menu cuộn tới phần Professional Skills. Nút dấu chân bên phải menu mở bảng đổi pet cursor.
 
 ## Lưu ý
 

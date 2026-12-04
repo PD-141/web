@@ -32,12 +32,26 @@
       { id: "home", label: "Trang chủ" },
       { id: "projects", label: "Dự án" },
       { id: "documents", label: "Tài liệu" },
-      { id: "specs", label: "Thông số" },
+      { id: "specs", label: "Thông số", target: "professionalSkills" },
       { id: "games", label: "Kho info game" },
       { id: "archive", label: "Kho lưu trữ" }
     ],
 
     copyMessage: "Đã copy",
+
+    announcements: {
+      file: "data/notifications.json",
+      gameInfoFile: "data/game-info.json"
+    },
+
+    pets: [
+      { id: "neko", name: "Neko", glyph: "🐈" },
+      { id: "white-cat", name: "Mèo trắng", glyph: "🐈‍⬜" },
+      { id: "black-cat", name: "Mèo đen", glyph: "🐈‍⬛" },
+      { id: "fox", name: "Cáo", glyph: "🦊" },
+      { id: "rabbit", name: "Thỏ", glyph: "🐇" },
+      { id: "paw", name: "Bàn chân", glyph: "🐾" }
+    ],
 
     socials: [
       { id: "facebook", label: "Facebook", type: "link", value: "https://www.facebook.com/profile.php?id=61597117979020" },

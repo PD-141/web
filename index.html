@@ -69,7 +69,16 @@
         <img src="assets/images/logo.png" alt="Logo">
       </a>
       <nav id="navMenu" class="navbar__menu"></nav>
+      <button id="petToggle" class="pet-toggle" type="button" aria-label="Đổi pet cursor" title="Đổi pet cursor">🐾</button>
+      <div id="petPicker" class="pet-picker" hidden>
+        <div class="pet-picker__heading">Chọn pet cursor</div>
+        <div id="petOptions" class="pet-picker__options"></div>
+      </div>
     </header>
+
+    <div id="announcement" class="announcement" aria-label="Thông báo nhanh">
+      <div id="announcementTrack" class="announcement__track"></div>
+    </div>
 
     <main id="view" class="view">
       <section class="page" data-page="home">
@@ -100,13 +109,20 @@
             </dl>
           </article>
 
-          <article class="panel__block">
+          <article id="professionalSkills" class="panel__block">
             <h2 class="panel__title panel__title--center">Professional Skills</h2>
             <div id="skills" class="skills"></div>
           </article>
         </div>
 
         <footer class="footer">Cre: PD丶Syun | Do Not Copyright &copy;</footer>
+      </section>
+
+      <section class="page" data-page="games">
+        <div class="game-library">
+          <h2 class="game-library__title led-text">Kho info game</h2>
+          <div id="gameInfoGrid" class="game-grid"></div>
+        </div>
       </section>
     </main>
   </div>
@@ -148,6 +164,15 @@
     </div>
   </div>
 
+  <div id="homeNotice" class="notice-backdrop" hidden>
+    <section class="notice-modal led-frame" role="dialog" aria-modal="true" aria-labelledby="noticeTitle">
+      <h2 id="noticeTitle" class="notice-modal__title led-text">Thông báo</h2>
+      <div id="noticeContent" class="notice-modal__content"></div>
+      <button id="noticeClose" class="notice-modal__close" type="button">Đã hiểu</button>
+    </section>
+  </div>
+
+  <div id="cursorPet" class="cursor-pet" aria-hidden="true">🐈</div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="js/config.js"></script>
@@ -159,6 +184,9 @@
   <script src="js/gate.js"></script>
   <script src="js/intro.js"></script>
   <script src="js/profile.js"></script>
+  <script src="js/announcements.js"></script>
+  <script src="js/game-info.js"></script>
+  <script src="js/pet-cursor.js"></script>
   <script src="js/router.js"></script>
   <script src="js/player.js"></script>
   <script src="js/main.js"></script>

@@ -85,3 +85,48 @@
     justify-content: flex-start;
   }
 }
+
+.pet-toggle {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255,255,255,.65);
+  border-radius: 50%;
+  background: rgba(10, 12, 32, .72);
+  font-size: 1.2rem;
+  box-shadow: 0 0 12px rgba(195,233,255,.55), 0 0 20px rgba(255,211,232,.35);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.pet-toggle:hover { transform: scale(1.08); box-shadow: 0 0 18px rgba(255,255,255,.8); }
+.pet-picker {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 10px);
+  right: 18px;
+  width: min(290px, calc(100vw - 24px));
+  padding: 14px;
+  border: 1px solid rgba(255,255,255,.28);
+  border-radius: 16px;
+  background: rgba(8, 10, 28, .88);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 12px 38px rgba(0,0,0,.45), 0 0 18px rgba(195,233,255,.2);
+}
+.pet-picker__heading { margin-bottom: 10px; font-weight: 800; text-align: center; }
+.pet-picker__options { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
+.pet-option {
+  display: flex; align-items: center; gap: 8px; min-width: 0; padding: 9px;
+  border: 1px solid rgba(255,255,255,.13); border-radius: 10px;
+  background: rgba(255,255,255,.07); text-align: left;
+}
+.pet-option:hover { background: rgba(255,255,255,.16); }
+.pet-option__glyph { font-size: 1.35rem; }
+.pet-option__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .85rem; }
+
+@media (max-width: 640px) {
+  .navbar { gap: 8px; }
+  .navbar__brand img { height: 32px; }
+  .pet-toggle { width: 36px; height: 36px; }
+  .pet-picker { right: 10px; }
+}
