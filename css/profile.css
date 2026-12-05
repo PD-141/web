@@ -260,10 +260,45 @@
 .game-card__name { font-size: clamp(.92rem, 1.5vw, 1.12rem); font-weight: 900; }
 .game-card__id { color: rgba(255,255,255,.9); font-size: clamp(.62rem, 1vw, .76rem); }
 .game-card__name:hover, .game-card__id:hover { text-decoration: underline; }
-.game-card__ranks { width: 100%; overflow: hidden; margin-top: 9px; border-top: 1px solid rgba(255,255,255,.18); padding-top: 7px; }
-.game-card__ranks-track { display: flex; width: max-content; gap: 28px; animation: rank-marquee 19s linear infinite; }
-.game-card__rank { flex: none; color: #ffd45c; font-size: .72rem; font-weight: 900; white-space: nowrap; -webkit-text-stroke: .25px #d42b32; text-shadow: 1px 1px 0 #a71924, 0 0 8px rgba(255,170,45,.55); }
+/* Nền đỏ chuyển động cho dải rank (khung đứng yên, chữ chạy bên trên) */
+.game-card__ranks {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  margin-top: 9px;
+  padding: 7px 0;
+  border: 1px solid rgba(255,110,110,.45);
+  border-radius: 9px;
+  background:
+    radial-gradient(ellipse at 20% 50%, rgba(255,70,70,.85) 0, rgba(255,70,70,0) 42%),
+    radial-gradient(ellipse at 75% 40%, rgba(255,35,50,.8) 0, rgba(255,35,50,0) 38%),
+    radial-gradient(ellipse at 50% 100%, rgba(255,130,120,.55) 0, rgba(255,130,120,0) 45%),
+    linear-gradient(90deg, #3f0006, #98091a 30%, #d3121f 50%, #98091a 70%, #3f0006);
+  background-size: 220% 100%, 200% 100%, 240% 100%, 100% 100%;
+  box-shadow: 0 0 12px rgba(220,20,35,.45), inset 0 0 14px rgba(0,0,0,.45);
+  animation: rank-red-flow 8s ease-in-out infinite alternate;
+}
+.game-card__ranks::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, rgba(255,255,255,0) 38%, rgba(255,255,255,.28) 50%, rgba(255,255,255,0) 62%);
+  background-size: 260% 100%;
+  background-position: 130% 0;
+  animation: rank-red-sheen 3.6s linear infinite;
+}
+.game-card__ranks-track { position: relative; z-index: 1; display: flex; width: max-content; gap: 28px; animation: rank-marquee 19s linear infinite; }
+.game-card__rank { flex: none; color: #fff; font-size: .72rem; font-weight: 900; white-space: nowrap; text-shadow: 0 1px 2px rgba(60,0,5,.75); }
 @keyframes rank-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes rank-red-flow {
+  from { background-position: 0% 0, 100% 0, 30% 100%, 0 0; }
+  to { background-position: 100% 0, 0% 0, 90% 0, 0 0; }
+}
+@keyframes rank-red-sheen { from { background-position: 130% 0; } to { background-position: -30% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .game-card__ranks, .game-card__ranks::after { animation: none; }
+}
 .game-library__empty { text-align: center; color: var(--text-dim); }
 @media (max-width: 900px) { .game-grid { grid-template-columns: repeat(3, minmax(0,1fr)); gap: 16px; } }
 @media (max-width: 640px) {
