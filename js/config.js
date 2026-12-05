@@ -73,7 +73,7 @@
       folder: "ms",
       api: "/ms/music.json",
       extensions: ["mp3", "m4a", "aac", "wav", "ogg", "flac", "opus", "weba"],
-      defaultOrder: ["Người_Gieo_Tương_Tư", "Nơi_Này_Có_Anh"],
+      defaultOrder: ["Trái_tim_anh_chẳng_còn_cần_thiết_nữa", "Nơi_Này_Có_Anh"],
       refreshInterval: 20000
     },
 
