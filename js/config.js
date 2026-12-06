@@ -73,7 +73,7 @@
       folder: "ms",
       api: "/ms/music.json",
       extensions: ["mp3", "m4a", "aac", "wav", "ogg", "flac", "opus", "weba"],
-      defaultOrder: ["Trái_tim_anh_chẳng_còn_cần_thiết_nữa", "Nơi_Này_Có_Anh"],
+      defaultOrder: ["Như_Một_Người_Rưng", "LAVIEM", "Nơi_Này_Có_Anh", "Người_Ấy_-_Trịnh_Thăng_Bình"],
       refreshInterval: 20000
     },
 
