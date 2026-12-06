@@ -12,5 +12,24 @@
       "Chiến thần vô địch s12",
       "Nguyên Soái 1★"
     ]
+  },
+  {
+    "id": "game-2",
+    "name": "Syun",
+    "theme": "sky",
+    "codes": [
+      { "label": "Mã kết bạn 1", "value": "D2F4-WS7S-Z02S" },
+      { "label": "Mã kết bạn 2", "value": "66MH-Y6YF-EV3E" },
+      { "label": "Mã kết bạn 3", "value": "3GH8-E7R0-2Q6A" },
+      { "label": "Mã kết bạn 4", "value": "FW6P-6KYW-VEGC" }
+    ],
+    "image": "assets/images/game-info-2.jpg",
+    "ranks": [
+      "Thường online buổi tối",
+      "Có thể nuôi bạn",
+      "Witchu",
+      "Leader",
+      "Uber Part Time"
+    ]
   }
 ]

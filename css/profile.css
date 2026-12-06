@@ -299,6 +299,28 @@
 @media (prefers-reduced-motion: reduce) {
   .game-card__ranks, .game-card__ranks::after { animation: none; }
 }
+/* Hàng mã kết bạn: "Mã kết bạn N" + mã (nhấn để copy) */
+.game-card__code-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 2px 6px; margin: 0 auto 4px; }
+.game-card__code-label { color: rgba(255,255,255,.75); font-size: clamp(.58rem, .9vw, .7rem); font-weight: 700; }
+.game-card__code-row .game-card__id { display: inline-block; width: auto; margin: 0; }
+
+/* Chủ đề màu hồng nhạt + xanh da trời nhạt cho dải rank (game-card--sky) */
+.game-card--sky .game-card__ranks {
+  border-color: rgba(255,255,255,.65);
+  background:
+    radial-gradient(ellipse at 20% 50%, rgba(255,196,224,.95) 0, rgba(255,196,224,0) 42%),
+    radial-gradient(ellipse at 75% 40%, rgba(150,212,255,.95) 0, rgba(150,212,255,0) 38%),
+    radial-gradient(ellipse at 50% 100%, rgba(255,255,255,.5) 0, rgba(255,255,255,0) 45%),
+    linear-gradient(90deg, #f6a6cd, #9ccfff 35%, #f9b6d8 65%, #86c6ff);
+  background-size: 220% 100%, 200% 100%, 240% 100%, 100% 100%;
+  box-shadow: 0 0 12px rgba(255,170,215,.55), 0 0 16px rgba(140,205,255,.45), inset 0 0 12px rgba(255,255,255,.3);
+}
+.game-card--sky .game-card__ranks::after {
+  background: linear-gradient(105deg, rgba(255,255,255,0) 38%, rgba(255,255,255,.55) 50%, rgba(255,255,255,0) 62%);
+  background-size: 260% 100%;
+  background-position: 130% 0;
+}
+.game-card--sky .game-card__rank { color: #fff; text-shadow: 0 1px 3px rgba(40,50,120,.85), 0 0 2px rgba(40,50,120,.6); }
 .game-library__empty { text-align: center; color: var(--text-dim); }
 @media (max-width: 900px) { .game-grid { grid-template-columns: repeat(3, minmax(0,1fr)); gap: 16px; } }
 @media (max-width: 640px) {

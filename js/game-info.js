@@ -14,9 +14,20 @@
     return button;
   }
 
+  function makeCodeRow(label, value) {
+    const row = document.createElement("div");
+    row.className = "game-card__code-row";
+    const tag = document.createElement("span");
+    tag.className = "game-card__code-label";
+    tag.textContent = label;
+    row.append(tag, makeCopyButton(value, "game-card__id"));
+    return row;
+  }
+
   function renderCard(info) {
     const card = document.createElement("article");
     card.className = "game-card led-frame";
+    if (info.theme) card.classList.add("game-card--" + info.theme);
     card.tabIndex = 0;
     card.setAttribute("aria-label", `Thông tin game ${info.name}`);
 
@@ -31,7 +42,12 @@
     const details = document.createElement("div");
     details.className = "game-card__details";
     details.appendChild(makeCopyButton(info.name, "game-card__name led-text"));
-    details.appendChild(makeCopyButton(info.gameId, "game-card__id"));
+
+    if (Array.isArray(info.codes) && info.codes.length) {
+      info.codes.forEach((code) => details.appendChild(makeCodeRow(code.label, code.value)));
+    } else if (info.gameId) {
+      details.appendChild(makeCopyButton(info.gameId, "game-card__id"));
+    }
 
     const ranks = document.createElement("div");
     ranks.className = "game-card__ranks";
