@@ -68,10 +68,22 @@
     return files.slice().sort((a, b) => a.localeCompare(b, "vi"));
   }
 
+  // randomStart = "on": chọn ngẫu nhiên 1 bài trong defaultOrder đứng đầu hàng chờ,
+  // các bài còn lại giữ nguyên thứ tự. randomStart = "off": dùng đúng thứ tự defaultOrder.
+  function pickRandomStart(head) {
+    const enabled = String(cfg.randomStart).toLowerCase() === "on";
+    if (!enabled || head.length < 2) return head;
+
+    const pick = head[Math.floor(Math.random() * head.length)];
+    return [pick, ...head.filter((file) => file !== pick)];
+  }
+
   function buildQueue(files) {
     let head = cfg.defaultOrder
       .map((keyword) => files.find((file) => normalize(file).includes(normalize(keyword))))
       .filter(Boolean);
+
+    head = pickRandomStart(head);
 
     if (state.defaultFile && files.includes(state.defaultFile)) {
       head = [state.defaultFile, ...head.filter((file) => file !== state.defaultFile)];

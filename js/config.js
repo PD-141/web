@@ -74,6 +74,9 @@
       api: "/ms/music.json",
       extensions: ["mp3", "m4a", "aac", "wav", "ogg", "flac", "opus", "weba"],
       defaultOrder: ["Như_Một_Người_Rưng", "LAVIEM", "Nơi_Này_Có_Anh", "Người_Ấy_-_Trịnh_Thăng_Bình"],
+      // "on"  = mỗi lần vào web sẽ phát ngẫu nhiên 1 bài trong defaultOrder trước
+      // "off" = phát theo đúng thứ tự sắp xếp trong defaultOrder
+      randomStart: "on",
       refreshInterval: 20000
     },
 
