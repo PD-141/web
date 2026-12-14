@@ -29,7 +29,7 @@
   }
 
   // Hiệu ứng ly tâm: nền và nhân vật trượt ngược chiều theo con trỏ,
-  // khi không có con trỏ thì tự đung đưa nhẹ.
+  // khi không có con trỏ thì đứng yên ở giữa.
   function setupDepth(card) {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const s = { x: 0, y: 0, tx: 0, ty: 0, hover: false, visible: false, raf: 0 };
@@ -40,8 +40,8 @@
         return;
       }
       if (!s.hover) {
-        s.tx = Math.sin(now / 1900) * 0.55;
-        s.ty = Math.cos(now / 2500) * 0.3;
+        s.tx = 0;
+        s.ty = 0;
       }
       s.x += (s.tx - s.x) * 0.08;
       s.y += (s.ty - s.y) * 0.08;

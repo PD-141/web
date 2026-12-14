@@ -72,9 +72,9 @@
       { name: "Github", value: 86 },
       { name: "PS/AE", value: 91 },
       { name: "HTML/CSS", value: 88 },
-      { name: "Responsive UI", value: 82 },
+      { name: "UI/UX", value: 82 },
       { name: "Node.js", value: 68 },
-      { name: "Vercel Deploy", value: 72 }
+      { name: "Vercel", value: 72 }
     ],
 
     music: {
