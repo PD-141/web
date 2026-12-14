@@ -24,6 +24,61 @@
     return row;
   }
 
+  function clamp(value) {
+    return Math.max(-1, Math.min(1, value));
+  }
+
+  // Hiệu ứng ly tâm: nền và nhân vật trượt ngược chiều theo con trỏ,
+  // khi không có con trỏ thì tự đung đưa nhẹ.
+  function setupDepth(card) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const s = { x: 0, y: 0, tx: 0, ty: 0, hover: false, visible: false, raf: 0 };
+
+    const frame = (now) => {
+      if (!s.visible) {
+        s.raf = 0;
+        return;
+      }
+      if (!s.hover) {
+        s.tx = Math.sin(now / 1900) * 0.55;
+        s.ty = Math.cos(now / 2500) * 0.3;
+      }
+      s.x += (s.tx - s.x) * 0.08;
+      s.y += (s.ty - s.y) * 0.08;
+      card.style.setProperty("--px", s.x.toFixed(3));
+      card.style.setProperty("--py", s.y.toFixed(3));
+      s.raf = requestAnimationFrame(frame);
+    };
+
+    card.addEventListener("pointermove", (event) => {
+      const rect = card.getBoundingClientRect();
+      s.tx = clamp(((event.clientX - rect.left) / rect.width - 0.5) * 2);
+      s.ty = clamp(((event.clientY - rect.top) / rect.height - 0.5) * 2);
+      s.hover = true;
+    });
+    ["pointerleave", "pointercancel", "pointerup"].forEach((type) => {
+      card.addEventListener(type, (event) => {
+        if (type === "pointerup" && event.pointerType === "mouse") return;
+        s.hover = false;
+      });
+    });
+
+    new IntersectionObserver((entries) => {
+      s.visible = entries[0].isIntersecting;
+      if (s.visible && !s.raf) s.raf = requestAnimationFrame(frame);
+    }).observe(card);
+  }
+
+  function makeLayer(src, className, alt) {
+    const img = document.createElement("img");
+    img.className = "game-card__layer " + className;
+    img.src = src;
+    img.alt = alt;
+    img.decoding = "async";
+    img.draggable = false;
+    return img;
+  }
+
   function renderCard(info) {
     const card = document.createElement("article");
     card.className = "game-card led-frame";
@@ -31,11 +86,25 @@
     card.tabIndex = 0;
     card.setAttribute("aria-label", `Thông tin game ${info.name}`);
 
-    const image = document.createElement("img");
-    image.className = "game-card__image";
-    image.src = info.image;
-    image.alt = info.name;
-    image.loading = "lazy";
+    let media;
+    if (info.layers) {
+      card.classList.add("game-card--depth");
+      const stage = document.createElement("div");
+      stage.className = "game-card__stage";
+      stage.appendChild(makeLayer(info.layers.background, "game-card__layer--bg", ""));
+      const pop = document.createElement("div");
+      pop.className = "game-card__pop";
+      pop.appendChild(makeLayer(info.layers.character, "game-card__layer--char", info.name));
+      media = [stage, pop];
+      setupDepth(card);
+    } else {
+      const image = document.createElement("img");
+      image.className = "game-card__image";
+      image.src = info.image;
+      image.alt = info.name;
+      image.loading = "lazy";
+      media = [image];
+    }
 
     const overlay = document.createElement("div");
     overlay.className = "game-card__overlay";
@@ -63,7 +132,7 @@
     ranks.appendChild(rankTrack);
     details.appendChild(ranks);
     overlay.appendChild(details);
-    card.append(image, overlay);
+    card.append(...media, overlay);
 
     const toggle = () => card.classList.toggle("is-open");
     card.addEventListener("click", (event) => {

@@ -12,7 +12,7 @@
       birth: { year: 2005, month: 1, day: 14 },
       timeZone: "Asia/Ho_Chi_Minh",
       timeZoneLabel: "(ASIA/Viet_Nam)",
-      emails: ["tongduy414@gmail.com", "raikerkeval142@gmail.com"],
+      emails: ["tongduy414@gmail.com", "raikerkeval142@gmail.com", "pd.syun.141@gmail.com"],
       languages: "English, Vietnamese"
     },
 
@@ -66,7 +66,13 @@
       { name: "Python", value: 85 },
       { name: "Java", value: 87 },
       { name: "SQL", value: 70 },
-      { name: "JavaScript", value: 81 }
+      { name: "JavaScript", value: 81 },
+      { name: "Github", value: 86 },
+      { name: "PS/AE", value: 91 },
+      { name: "HTML/CSS", value: 88 },
+      { name: "Responsive UI", value: 82 },
+      { name: "Node.js", value: 68 },
+      { name: "Vercel Deploy", value: 72 }
     ],
 
     music: {
