@@ -50,8 +50,9 @@
     "gameId": "5698164183336049",
     "theme": "jade",
     "layers": {
-      "background": "assets/images/game-info-3-bg.jpg",
-      "character": "assets/images/game-info-3-char.png"
+      "background": "assets/images/game-info-3-bg.png",
+      "character": "assets/images/game-info-3-char.png",
+      "focus": "43.5% 50%"
     },
     "ranks": [
       "V10",

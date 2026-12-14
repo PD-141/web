@@ -89,6 +89,7 @@
     let media;
     if (info.layers) {
       card.classList.add("game-card--depth");
+      card.style.setProperty("--focus", info.layers.focus || "50% 50%");
       const stage = document.createElement("div");
       stage.className = "game-card__stage";
       stage.appendChild(makeLayer(info.layers.background, "game-card__layer--bg", ""));
