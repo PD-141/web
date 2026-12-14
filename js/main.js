@@ -20,10 +20,22 @@
     App.player.init();
     App.gameInfo.init();
     App.petCursor.init();
+    App.introControl.init();
 
-    const username = await App.gate.run();
+    const cfg = App.config.storage;
+    const returning = App.session.take(cfg.skipIntro) === "1";
+    let skip = returning || App.introControl.isOff();
+    let relogin = false;
+
+    if (!skip && App.storage.get(cfg.username)) {
+      const choice = await App.introControl.ask();
+      if (choice === "skip") skip = true;
+      if (choice === "other") relogin = true;
+    }
+
+    const username = await App.gate.run(relogin);
     await App.announcements.init(username);
-    await App.intro.run(username, () => App.player.playIntro(App.config.intro.sound));
+    if (!skip) await App.intro.run(username, () => App.player.playIntro(App.config.intro.sound));
     showApp();
     App.player.startPlaylist();
   }

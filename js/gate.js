@@ -1,9 +1,9 @@
 (function (App) {
   const { $, sleep, storage } = App;
 
-  function run() {
+  function run(force) {
     const saved = storage.get(App.config.storage.username);
-    if (saved) return Promise.resolve(saved);
+    if (saved && !force) return Promise.resolve(saved);
 
     const gate = $("#gate");
     const input = $("#gateInput");

@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/effects.css">
   <link rel="stylesheet" href="css/gate.css">
+  <link rel="stylesheet" href="css/resume.css">
   <link rel="stylesheet" href="css/intro.css">
   <link rel="stylesheet" href="css/navbar.css">
   <link rel="stylesheet" href="css/profile.css">
@@ -27,6 +28,18 @@
         <button id="gateButton" class="gate__button" type="button">Xác nhận</button>
         <div id="gateLoader" class="gate__loader" hidden><span class="gate__loader-fill"></span></div>
         <p class="gate__note">Lưu ý: Tên truy cập sẽ lưu và không thể thay đổi trừ khi xóa cache web.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="resume" class="resume" hidden>
+    <div class="resume__card" role="dialog" aria-modal="true" aria-labelledby="resumeTitle">
+      <h2 id="resumeTitle" class="resume__title">Bạn đã từng đăng nhập vào trung tâm</h2>
+      <p class="resume__text">Bạn có muốn bỏ qua phần tải dữ liệu không?</p>
+      <div class="resume__actions">
+        <button type="button" class="resume__btn" data-choice="other">Đăng nhập với tên khác</button>
+        <button type="button" class="resume__btn resume__btn--main" data-choice="continue">Xem tiếp</button>
+        <button type="button" class="resume__btn" data-choice="skip">Bỏ qua</button>
       </div>
     </div>
   </section>
@@ -71,6 +84,7 @@
       </a>
       <nav id="navMenu" class="navbar__menu"></nav>
       <button id="petToggle" class="pet-toggle" type="button" aria-label="Đổi pet cursor" title="Đổi pet cursor"><img src="assets/images/pets/neko.png" alt=""></button>
+      <button id="introToggle" class="intro-toggle" type="button" aria-pressed="false"></button>
       <div id="petPicker" class="pet-picker" hidden>
         <div class="pet-picker__heading">Chọn pet cursor</div>
         <div id="petOptions" class="pet-picker__options"></div>
@@ -219,6 +233,7 @@
   <script src="js/galaxy.js"></script>
   <script src="js/gate.js"></script>
   <script src="js/intro.js"></script>
+  <script src="js/intro-control.js"></script>
   <script src="js/profile.js"></script>
   <script src="js/announcements.js"></script>
   <script src="js/game-info.js"></script>

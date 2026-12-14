@@ -3,7 +3,9 @@
     storage: {
       username: "pd.username",
       defaultTrack: "pd.defaultTrack",
-      volume: "pd.volume"
+      volume: "pd.volume",
+      introOff: "pd.introOff",
+      skipIntro: "pd.skipIntro"
     },
 
     profile: {
@@ -30,7 +32,7 @@
 
     nav: [
       { id: "home", label: "Trang chủ" },
-      { id: "projects", label: "Dự án" },
+      { id: "projects", label: "Cây Noel", icon: "santaHat", href: "christmas-tree.html" },
       { id: "documents", label: "Tài liệu" },
       { id: "specs", label: "Thông số", target: "professionalSkills" },
       { id: "games", label: "Kho info game" },

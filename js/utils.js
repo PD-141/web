@@ -42,6 +42,25 @@
     }
   };
 
+  App.session = {
+    set(key, value) {
+      try {
+        sessionStorage.setItem(key, value);
+      } catch (error) {
+        return;
+      }
+    },
+    take(key) {
+      try {
+        const value = sessionStorage.getItem(key);
+        sessionStorage.removeItem(key);
+        return value;
+      } catch (error) {
+        return null;
+      }
+    }
+  };
+
   App.time = {
     parts(date = new Date()) {
       const map = {};

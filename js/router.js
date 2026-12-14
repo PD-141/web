@@ -12,6 +12,18 @@
       link.href = `#${item.id}`;
       link.dataset.page = item.id;
       link.textContent = item.label;
+      if (item.icon && App.icons[item.icon]) {
+        const icon = document.createElement("span");
+        icon.className = "navbar__icon";
+        icon.innerHTML = App.icons[item.icon];
+        link.appendChild(icon);
+      }
+      if (item.href) {
+        link.href = item.href;
+        link.addEventListener("click", () => App.session.set(App.config.storage.skipIntro, "1"));
+        menu.appendChild(link);
+        return;
+      }
       if (item.id === "home") {
         link.addEventListener("click", () => {
           if (App.isReady) window.setTimeout(() => App.announcements?.showHomeNotice(), 0);
@@ -42,7 +54,7 @@
 
   function resolveId() {
     const id = window.location.hash.slice(1);
-    return App.config.nav.some((item) => item.id === id) ? id : "home";
+    return App.config.nav.some((item) => item.id === id && !item.href) ? id : "home";
   }
 
   function show() {
