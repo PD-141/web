@@ -2,7 +2,12 @@
 (function (App) {
   const END = Date.parse("2026-12-28T00:00:00+07:00");
   const TITLE = "Chúc Mừng Giáng Sinh";
-  const SUB = "Mong bạn và gia đình sẽ luôn mạnh khỏe và bình an.";
+  const SUB = [
+    "Dù bên bạn có nắng hay mưa,",
+    "lòng có bão hay hoa,",
+    "thì vẫn luôn chúc bạn",
+    "một đời bình an, vạn điều dịu dàng."
+  ];
   const FONT = "'Great Vibes', cursive";
   const original = App.announcements.showHomeNotice;
   let played = false;
@@ -48,9 +53,10 @@
 
   async function play() {
     played = active = true;
+    if (App.butterflies) App.butterflies.play();
     const canvas = document.createElement("canvas");
     canvas.setAttribute("role", "img");
-    canvas.setAttribute("aria-label", `${TITLE}. ${SUB}`);
+    canvas.setAttribute("aria-label", `${TITLE}. ${SUB.join(" ")}`);
     canvas.style.cssText = "position:fixed;inset:0;width:100%;height:100%;z-index:9999;pointer-events:none;transition:background-color 1s";
     document.body.appendChild(canvas);
 
@@ -79,11 +85,19 @@
 
     const [subCanvas, sx] = surface(w, h, dpr);
     sx.font = `italic ${subSize}px system-ui, sans-serif`;
-    const subLines = [""];
-    SUB.split(" ").forEach((word) => {
-      const next = `${subLines[subLines.length - 1]} ${word}`.trim();
-      if (sx.measureText(next).width > w * 0.86) subLines.push(word);
-      else subLines[subLines.length - 1] = next;
+    const subLines = [];
+    SUB.forEach((text) => {
+      let row = "";
+      text.split(" ").forEach((word) => {
+        const next = `${row} ${word}`.trim();
+        if (row && sx.measureText(next).width > w * 0.86) {
+          subLines.push(row);
+          row = word;
+        } else {
+          row = next;
+        }
+      });
+      subLines.push(row);
     });
 
     const top = (h - lines.length * lineHeight - (subLines.length + 1) * subSize * 1.6) / 2;

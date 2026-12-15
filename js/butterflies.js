@@ -1,7 +1,11 @@
 (function (App) {
   const TAU = Math.PI * 2;
+<<<<<<< HEAD
   const COUNT = 16; // trước: 8
   const WING_MAX = 1.35; // biên độ vỗ cánh (rad)
+=======
+  const COUNT = 8;
+>>>>>>> 970c22e489dc36be115862afdb6a3ba90e5462ce
   const PALETTE = [
     [255, 150, 200],
     [150, 205, 255],
@@ -36,11 +40,18 @@
     }
   }
 
+<<<<<<< HEAD
   // Ít hạt hơn (trước: 84 + 54) để cánh trông mỏng hơn
   function makeWing() {
     const list = [];
     ellipse(list, 0.52, -0.32, 0.52, 0.36, -0.55, 44);
     ellipse(list, 0.36, 0.3, 0.34, 0.28, 0.5, 28);
+=======
+  function makeWing() {
+    const list = [];
+    ellipse(list, 0.52, -0.32, 0.52, 0.36, -0.55, 84);
+    ellipse(list, 0.36, 0.3, 0.34, 0.28, 0.5, 54);
+>>>>>>> 970c22e489dc36be115862afdb6a3ba90e5462ce
     return list;
   }
 
@@ -71,6 +82,7 @@
     const flyers = [];
     for (let i = 0; i < COUNT; i += 1) {
       const color = i % PALETTE.length;
+<<<<<<< HEAD
       // Góc nhìn ngẫu nhiên: 0 = nhìn từ trên xuống (cánh xòe phẳng),
       // ~1.25 rad = gần như nhìn từ bên hông (cánh vỗ lên xuống)
       const roll = (0.1 + Math.random() * 1.15) * (Math.random() < 0.5 ? 1 : -1);
@@ -80,6 +92,12 @@
         color,
         wing: makeWing(),
         delay: 0.6 + i * 0.5 + Math.random() * 0.6,
+=======
+      flyers.push({
+        color,
+        wing: makeWing(),
+        delay: 0.8 + i * 0.85 + Math.random() * 0.5,
+>>>>>>> 970c22e489dc36be115862afdb6a3ba90e5462ce
         duration: 7 + Math.random() * 3,
         x0: -50 + Math.random() * w * 0.16,
         y0: h * (0.84 + Math.random() * 0.14) + 40,
@@ -89,11 +107,15 @@
         waves: 2 + Math.random() * 2,
         seed: Math.random() * TAU,
         rate: 11 + Math.random() * 5,
+<<<<<<< HEAD
         roll,
         cosR: Math.cos(roll),
         sinR: Math.sin(roll),
         sizeK,
         scale: size * sizeK,
+=======
+        scale: size * (0.8 + Math.random() * 0.5),
+>>>>>>> 970c22e489dc36be115862afdb6a3ba90e5462ce
         carry: 0,
         x: 0,
         y: 0,
@@ -144,6 +166,7 @@
         f.y = y;
         f.angle = Math.atan2(ay - y, ax - x) + Math.PI / 2;
         f.alpha = Math.min(1, u * 10, (1 - u) * 10);
+<<<<<<< HEAD
 
         // c ∈ [-1, 1]: pha vỗ cánh. th = góc cánh so với mặt phẳng ngang.
         const c = Math.cos(t * f.rate + f.seed);
@@ -151,11 +174,15 @@
         const cosT = Math.cos(th);
         const sinT = Math.sin(th);
         f.flap = Math.abs(c);
+=======
+        f.flap = Math.abs(Math.cos(t * f.rate + f.seed));
+>>>>>>> 970c22e489dc36be115862afdb6a3ba90e5462ce
 
         const cos = Math.cos(f.angle);
         const sin = Math.sin(f.angle);
         const sprite = sprites[f.color];
         const place = (lx, ly) => [x + (lx * cos - ly * sin) * f.scale, y + (lx * sin + ly * cos) * f.scale];
+<<<<<<< HEAD
         // Chiếu điểm cánh theo góc nhìn: roll=0 -> từ trên xuống, roll~90° -> từ bên hông
         const wingX = (lx, side) => side * lx * cosT * f.cosR + lx * sinT * f.sinR;
 
@@ -165,10 +192,20 @@
             const far = side * f.sinR > 0; // cánh phía xa người nhìn thì mờ hơn
             const r = 1.6 * k * (f.scale / 22) * (far ? 0.9 : 1);
             ctx.globalAlpha = f.alpha * (0.55 + 0.45 * f.flap) * (far ? 0.7 : 1);
+=======
+
+        f.wing.forEach(([lx, ly, k]) => {
+          const px = lx * (0.12 + 0.88 * f.flap);
+          [1, -1].forEach((side) => {
+            const [sx, sy] = place(px * side, ly);
+            const r = 1.7 * k * (f.scale / 22);
+            ctx.globalAlpha = f.alpha * (0.55 + 0.45 * f.flap);
+>>>>>>> 970c22e489dc36be115862afdb6a3ba90e5462ce
             ctx.drawImage(sprite, sx - r, sy - r, r * 2, r * 2);
           });
         });
 
+<<<<<<< HEAD
         // Thân: 7 hạt (trước: 9)
         for (let i = -3; i <= 3; i += 1) {
           const [bx, by] = place(0, i * 0.11);
@@ -183,6 +220,20 @@
           f.carry -= 1;
           const [lx, ly] = f.wing[(Math.random() * f.wing.length) | 0];
           const [dx, dy] = place(wingX(lx, Math.random() < 0.5 ? 1 : -1), ly);
+=======
+        for (let i = -4; i <= 4; i += 1) {
+          const [bx, by] = place(0, i * 0.09);
+          const r = 1.8 * (f.scale / 22);
+          ctx.globalAlpha = f.alpha;
+          ctx.drawImage(sprites[f.color], bx - r, by - r, r * 2, r * 2);
+        }
+
+        f.carry += dt * 46;
+        while (f.carry >= 1 && dust.length < 1600) {
+          f.carry -= 1;
+          const [lx, ly] = f.wing[(Math.random() * f.wing.length) | 0];
+          const [dx, dy] = place(lx * f.flap * (Math.random() < 0.5 ? 1 : -1), ly);
+>>>>>>> 970c22e489dc36be115862afdb6a3ba90e5462ce
           dust.push({
             x: dx,
             y: dy,
@@ -190,7 +241,11 @@
             vy: 6 + Math.random() * 20,
             life: 0,
             max: 1.3 + Math.random() * 1.4,
+<<<<<<< HEAD
             r: (1 + Math.random() * 1.6) * (0.6 + f.sizeK * 0.4),
+=======
+            r: 1 + Math.random() * 1.6,
+>>>>>>> 970c22e489dc36be115862afdb6a3ba90e5462ce
             color: f.color
           });
         }
