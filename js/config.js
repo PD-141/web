@@ -10,6 +10,7 @@
 
     profile: {
       name: "PD丶Syun",
+      caption: ["\"If this year we cant fall in love, wait next year we can love in fall\"", "I'll always wait."],
       about: "Hello, I'm Phuong Duy, also known as Louis or Keval. I'm a Front-end Developer currently pursuing a degree in Information Technology at Hung Vuong University.",
       birth: { year: 2005, month: 1, day: 14 },
       timeZone: "Asia/Ho_Chi_Minh",

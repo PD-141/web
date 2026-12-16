@@ -4,6 +4,11 @@
 
   function renderIdentity() {
     $("#profileName").textContent = cfg.profile.name;
+    (cfg.profile.caption || []).forEach((line) => {
+      const row = document.createElement("span");
+      row.textContent = line;
+      $("#profileCaption").appendChild(row);
+    });
     $("#aboutText").textContent = cfg.profile.about;
     $("#infoLanguage").textContent = cfg.profile.languages;
   }
