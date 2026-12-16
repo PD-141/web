@@ -60,5 +60,37 @@
       "Ilumia Miền Bắc Thứ 42",
       "AD/SP/MID"
     ]
+  },
+  {
+    "id": "game-4",
+    "name": "Mors",
+    "theme": "dusk",
+    "image": "assets/images/game-info-4.jpg",
+    "ranks": [
+      "Bunny10104",
+      "Owner",
+      "Dev",
+      "Helper",
+      "Security"
+    ]
+  },
+  {
+    "id": "game-5",
+    "name": "PDᴗSyun",
+    "gameId": "6M9F-BSZL-LMYG",
+    "theme": "lime",
+    "image": "assets/images/game-info-5.jpg",
+    "ranks": [
+      "Cổ Đông Lớn Của Haegin",
+      "Nhà Chiêm Tinh Học",
+      "Người Cưỡi Sóng",
+      "Có Thể Nuôi Em"
+    ]
+  },
+  {
+    "id": "game-6",
+    "name": "Đang cập nhật",
+    "pending": true,
+    "image": "assets/images/placeholder.gif"
   }
 ]

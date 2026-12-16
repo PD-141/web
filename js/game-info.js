@@ -79,7 +79,22 @@
     return img;
   }
 
+  // Thẻ "Đang cập nhật": chỉ có gif và tên, luôn hiện sẵn (không cần rê chuột)
+  function renderPending(info) {
+    const card = document.createElement("article");
+    card.className = "game-card game-card--pending led-frame";
+    const image = document.createElement("img");
+    image.src = info.image;
+    image.alt = "";
+    const title = document.createElement("p");
+    title.className = "game-card__pending-title led-text";
+    title.textContent = info.name;
+    card.append(image, title);
+    return card;
+  }
+
   function renderCard(info) {
+    if (info.pending) return renderPending(info);
     const card = document.createElement("article");
     card.className = "game-card led-frame";
     if (info.theme) card.classList.add("game-card--" + info.theme);

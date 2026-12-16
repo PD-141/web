@@ -24,23 +24,41 @@
     return c;
   });
 
-  function ellipse(list, cx, cy, rx, ry, rot, count) {
-    const cos = Math.cos(rot);
-    const sin = Math.sin(rot);
-    for (let i = 0; i < count; i += 1) {
-      const a = Math.random() * TAU;
-      const r = i % 2 ? 1 : Math.sqrt(Math.random());
-      const ex = Math.cos(a) * rx * r;
-      const ey = Math.sin(a) * ry * r;
-      list.push([cx + ex * cos - ey * sin, cy + ex * sin + ey * cos, 0.7 + Math.random() * 0.6]);
+  // Đường viền một bên cánh (cánh trên + cánh dưới), mỗi đoạn là một đường cong Bezier
+  const CURVES = [
+    [[0.03, -0.12], [0.3, -0.62], [0.78, -0.92], [1.02, -0.66]],
+    [[1.02, -0.66], [1.16, -0.44], [0.86, -0.06], [0.48, 0.02]],
+    [[0.48, 0.02], [0.82, 0.12], [0.78, 0.56], [0.48, 0.62]],
+    [[0.48, 0.62], [0.24, 0.66], [0.07, 0.36], [0.03, 0.12]]
+  ];
+  const OUTLINE = CURVES.flatMap(([p0, p1, p2, p3]) =>
+    Array.from({ length: 14 }, (_, i) => {
+      const t = i / 14;
+      const u = 1 - t;
+      return [0, 1].map((k) => u * u * u * p0[k] + 3 * u * u * t * p1[k] + 3 * u * t * t * p2[k] + t * t * t * p3[k]);
+    })
+  );
+  OUTLINE.push(CURVES[CURVES.length - 1][3]);
+  const EDGE_WIDTH = 1.5; // độ dày nét viền (px), bằng nhau cho mọi con
+
+  function inside(x, y) {
+    let hit = false;
+    for (let i = 0, j = OUTLINE.length - 1; i < OUTLINE.length; j = i, i += 1) {
+      const [xi, yi] = OUTLINE[i];
+      const [xj, yj] = OUTLINE[j];
+      if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) hit = !hit;
     }
+    return hit;
   }
 
-  // Ít hạt hơn (trước: 84 + 54) để cánh trông mỏng hơn
+  // Hạt lấp lánh chỉ nằm bên trong viền để mép cánh không bị lem
   function makeWing() {
     const list = [];
-    ellipse(list, 0.52, -0.32, 0.52, 0.36, -0.55, 44);
-    ellipse(list, 0.36, 0.3, 0.34, 0.28, 0.5, 28);
+    while (list.length < 48) {
+      const x = Math.random() * 1.1;
+      const y = -0.85 + Math.random() * 1.5;
+      if (inside(x, y)) list.push([x, y, 0.7 + Math.random() * 0.6]);
+    }
     return list;
   }
 
@@ -168,6 +186,29 @@
             ctx.drawImage(sprite, sx - r, sy - r, r * 2, r * 2);
           });
         });
+
+        // Viền cánh: tô nền nhạt, quầng màu rồi nét sáng mảnh ở trên cùng
+        const rgb = PALETTE[f.color];
+        ctx.globalCompositeOperation = "source-over";
+        ctx.lineJoin = ctx.lineCap = "round";
+        [1, -1].forEach((side) => {
+          const dim = side * f.sinR > 0 ? 0.8 : 1;
+          ctx.beginPath();
+          OUTLINE.forEach(([lx, ly]) => ctx.lineTo(...place(wingX(lx, side), ly)));
+          ctx.closePath();
+          ctx.globalAlpha = f.alpha * dim * 0.2;
+          ctx.fillStyle = `rgb(${rgb})`;
+          ctx.fill();
+          ctx.globalAlpha = f.alpha * dim * 0.55;
+          ctx.strokeStyle = `rgb(${rgb})`;
+          ctx.lineWidth = EDGE_WIDTH * 2.6;
+          ctx.stroke();
+          ctx.globalAlpha = f.alpha * dim;
+          ctx.strokeStyle = `rgb(${rgb.map((v) => Math.round(v + (255 - v) * 0.6))})`;
+          ctx.lineWidth = EDGE_WIDTH;
+          ctx.stroke();
+        });
+        ctx.globalCompositeOperation = "lighter";
 
         // Thân: 7 hạt (trước: 9)
         for (let i = -3; i <= 3; i += 1) {

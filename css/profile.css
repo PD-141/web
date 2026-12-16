@@ -339,6 +339,37 @@
 }
 .game-card--jade .game-card__rank { color: #fff; text-shadow: 0 1px 3px rgba(50,30,10,.9), 0 0 2px rgba(50,30,10,.7); }
 
+/* Chủ đề hoàng hôn: xanh tím trời + hồng mận + cam nắng + đỏ rượu (theo ảnh Mors) */
+.game-card--dusk .game-card__ranks {
+  border-color: rgba(196,190,240,.65);
+  background:
+    radial-gradient(ellipse at 20% 50%, rgba(126,149,210,.9) 0, rgba(126,149,210,0) 42%),
+    radial-gradient(ellipse at 78% 40%, rgba(255,186,140,.9) 0, rgba(255,186,140,0) 38%),
+    radial-gradient(ellipse at 50% 100%, rgba(214,130,160,.55) 0, rgba(214,130,160,0) 45%),
+    linear-gradient(90deg, #3a0a12, #5d6fb4 28%, #a8708c 52%, #8c2a36 76%, #3a0a12);
+  background-size: 220% 100%, 200% 100%, 240% 100%, 100% 100%;
+  box-shadow: 0 0 12px rgba(126,149,210,.5), 0 0 16px rgba(190,110,140,.4), inset 0 0 12px rgba(20,5,20,.45);
+}
+.game-card--dusk .game-card__rank { color: #fff; text-shadow: 0 1px 3px rgba(30,5,20,.95), 0 0 2px rgba(30,5,20,.8); }
+/* Chủ đề xanh chuối + đỏ + vàng (theo ảnh Play Together) */
+.game-card--lime .game-card__ranks {
+  border-color: rgba(250,255,170,.75);
+  background:
+    radial-gradient(ellipse at 20% 50%, rgba(190,225,40,.9) 0, rgba(190,225,40,0) 42%),
+    radial-gradient(ellipse at 78% 40%, rgba(255,205,30,.9) 0, rgba(255,205,30,0) 38%),
+    radial-gradient(ellipse at 50% 100%, rgba(255,255,190,.55) 0, rgba(255,255,190,0) 45%),
+    linear-gradient(90deg, #5f8a00, #9cc414 28%, #e5261a 52%, #f0a800 76%, #5f8a00);
+  background-size: 220% 100%, 200% 100%, 240% 100%, 100% 100%;
+  box-shadow: 0 0 12px rgba(200,230,40,.55), 0 0 16px rgba(255,80,40,.35), inset 0 0 12px rgba(60,70,0,.35);
+}
+.game-card--lime .game-card__rank { color: #fff; text-shadow: 0 1px 3px rgba(60,20,0,.95), 0 0 3px rgba(60,20,0,.85); }
+.game-card--pending {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+  background: rgba(10,12,28,.72); cursor: default;
+}
+.game-card--pending img { width: 62%; height: auto; }
+.game-card__pending-title { margin: 0; padding: 0 8px; text-align: center; font-size: clamp(.92rem, 1.5vw, 1.12rem); font-weight: 900; }
+
 /* Ảnh ly tâm: nền và nhân vật là hai lớp trượt ngược chiều nhau, luôn nằm gọn trong khung thẻ.
    Hai lớp cùng kích thước/gốc phóng to nên khớp nhau khi đứng yên, chỉ lệch khi chuyển động. */
 .game-card--depth {

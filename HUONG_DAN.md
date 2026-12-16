@@ -84,6 +84,8 @@ Mọi thứ nằm ở `js/config.js`:
 - Mở `data/notifications.json` để sửa nội dung bảng thông báo. Đặt `"enabled": "on"` để hiện bảng khi vào trang chủ hoặc `"off"` để tắt. Mỗi dấu `;` trong `content` sẽ tạo một dòng mới.
 - Dải thông báo chạy lấy tên truy cập đã lưu và số Zalo/email được cấu hình trong `js/announcements.js`; nhấn vào số điện thoại hoặc email để sao chép.
 - Mở `data/game-info.json` để thêm/sửa thẻ info game. Mỗi mục gồm `name`, `gameId`, `image` và mảng `ranks`. Đặt ảnh trong `assets/images/`; ảnh nên có tỷ lệ 9:16.
+- **Ghi chú: Mỗi info sẽ có màu thanh dải nội dung riêng dựa theo ảnh.** Khi thêm info mới, chọn màu theo ảnh của info đó, khai báo `theme` trong `data/game-info.json` và thêm khối `.game-card--<theme>` trong `css/profile.css`. Dải màu của các info cũ đã được duyệt, chỉ đổi khi chủ trang yêu cầu.
+- Mục có `"pending": true` hiển thị thẻ "Đang cập nhật" (gif + tên), không có dải nội dung.
 - Nút **Thông số** trên menu cuộn tới phần Professional Skills. Nút dấu chân bên phải menu mở bảng đổi pet cursor.
 
 ## Lưu ý
