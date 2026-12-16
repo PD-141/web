@@ -585,6 +585,18 @@
 
     bindInterface();
     bindAudio();
+    // Trong app Android: tạm dừng nhạc khi ẩn app, mở lại thì phát tiếp
+    if (navigator.userAgent.includes("PDSyunApp")) {
+      let resume = false;
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+          resume = !audio.paused;
+          audio.pause();
+        } else if (resume) {
+          audio.play().catch(() => {});
+        }
+      });
+    }
     setupWave();
     unlockOnGesture();
     updateMeta();

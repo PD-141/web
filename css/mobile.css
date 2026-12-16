@@ -1,0 +1,19 @@
+/* Tối ưu cho điện thoại (nạp sau cùng để ghi đè các file CSS khác) */
+html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+@media (max-width: 640px) {
+  /* Thanh menu 2 hàng: hàng trên là logo + nút, hàng dưới là menu vuốt ngang */
+  .navbar { flex-wrap: wrap; align-content: center; justify-content: space-between; row-gap: 6px; }
+  .navbar__brand { height: 40px; margin-right: auto; }
+  .navbar__menu { order: 3; flex: 0 0 100%; }
+  .navbar__link { padding: 7px 12px; }
+
+  /* 6 icon liên kết nằm gọn một hàng */
+  .socials { gap: 10px; }
+  .socials__item { width: 46px; height: 46px; }
+}
+
+@media (max-width: 360px) {
+  .socials { gap: 8px; }
+  .socials__item { width: 42px; height: 42px; }
+}

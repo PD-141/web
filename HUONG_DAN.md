@@ -93,3 +93,12 @@ Mọi thứ nằm ở `js/config.js`:
 - Trình duyệt thường chặn tự phát nhạc khi chưa tương tác. Nếu bị chặn, nhạc sẽ phát ngay khi người dùng nhấp hoặc nhấn phím lần đầu (người dùng mới thì thao tác ở bảng nhập tên đã đủ).
 - Sóng nhạc chuyển động theo âm thanh thật khi chạy qua máy chủ (`http://`). Mở thẳng `index.html` bằng `file://` thì sóng chuyển động giả lập và không quét được thư mục nhạc.
 - Tên truy cập lưu trong `localStorage`. Xóa cache/dữ liệu trang để nhập lại.
+
+## App điện thoại
+
+App mở thẳng `https://pd-syun.vercel.app/`, nên sửa web là app tự có bản mới.
+
+- **Android:** cài file `PD-Syun.apk`. Mã nguồn ở `android/`, đóng gói bằng `android/build.sh`. Chỉ cần đóng gói lại khi đổi tên, icon, địa chỉ web hoặc mã trong `android/` (nhớ tăng `versionCode` và dùng đúng keystore cũ).
+- **iPhone:** mở web bằng Safari → nút Chia sẻ → **Thêm vào MH chính**.
+- Keystore và mật khẩu **không** được đưa lên repo.
+- Giao diện riêng cho điện thoại nằm ở `css/mobile.css`.
