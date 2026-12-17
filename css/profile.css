@@ -67,7 +67,7 @@
   color: var(--text-dim);
   white-space: nowrap;
   text-shadow: 0 0 10px rgba(195, 233, 255, .55);
-  transform: translateY(-50%);
+  transform: translateY(calc(-50% + 2px));
 }
 
 /* Màn hẹp: thu cỡ chữ ký để vẫn nằm một dòng bên phải tên */
