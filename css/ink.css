@@ -1,0 +1,63 @@
+/* Trang "Tài liệu" phong cách thủy mặc */
+#ink {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+#inkSplash {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 60;
+  pointer-events: none;
+}
+
+#ink[hidden],
+#inkSplash[hidden] { display: none; }
+
+/* Lạc khoản viết dọc kèm ấn son, không có tiêu đề */
+.ink-page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: max-content;
+  margin: 8vh auto 0;
+  color: #1b1c20;
+  font-family: "Times New Roman", "Noto Serif", serif;
+  opacity: 0;
+}
+
+body.ink-mode .ink-page { animation: ink-appear 2.4s ease 5.6s forwards; }
+
+.ink-page__note {
+  margin: 0;
+  font-size: 1.1rem;
+  font-style: italic;
+  letter-spacing: .12em;
+  writing-mode: vertical-rl;
+}
+
+.ink-page__seal {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  background: #a8322a;
+  color: #f6efe0;
+  font-size: .85rem;
+  font-weight: 700;
+  transform: rotate(-4deg);
+}
+
+@keyframes ink-appear {
+  from { opacity: 0; filter: blur(7px); transform: translateY(8px); }
+  to { opacity: 1; filter: blur(0); transform: none; }
+}
