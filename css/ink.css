@@ -28,13 +28,17 @@
   align-items: center;
   gap: 12px;
   width: max-content;
-  margin: 4vh 17% 0 auto;
+  margin: 4vh 35% 0 auto;
   color: #1b1c20;
   font-family: "Times New Roman", "Noto Serif", serif;
   opacity: 0;
 }
 
-body.ink-mode .ink-page { animation: ink-appear 2.4s ease 8s forwards; }
+body.ink-mode .ink-page { animation: ink-appear 2.4s ease 15s forwards; }
+
+@media (max-width: 700px) {
+  .ink-page { margin-right: 46%; }
+}
 
 .ink-page__note {
   margin: 0;
