@@ -1,6 +1,6 @@
 // 12 chòm sao hoàng đạo hiện ngẫu nhiên trên nền trời:
 // sao bật sáng -> tơ mỏng nối lần lượt -> hạt tụ lại thành hình tượng trưng -> tan ra
-// Hình nằm ở assets/images/zodiac/1.webp ... 12.webp, đúng thứ tự trong SIGNS
+// Hình tượng trưng là ký hiệu cung, vẽ bằng nét trong GLYPHS
 (function (App) {
   const TAU = Math.PI * 2;
 
@@ -60,39 +60,67 @@
     g.fillRect(0, 0, 32, 32);
   }
 
-  // Tải hình và lấy mẫu các điểm sáng để làm đích cho hạt
+  // Ký hiệu 12 cung (vẽ trong khung 100x100), đúng thứ tự trong SIGNS
+  const GLYPHS = [
+    "M50 86 V40 C50 22 40 14 29 16 C16 19 14 38 28 44 M50 40 C50 22 60 14 71 16 C84 19 86 38 72 44",
+    "M26 14 C36 14 38 40 50 40 C62 40 64 14 74 14 M50 40 a23 23 0 1 0 0.1 0",
+    "M20 16 Q50 30 80 16 M20 84 Q50 70 80 84 M36 23 V77 M64 23 V77",
+    "M86 30 C68 14 34 16 16 36 M30 29 a11 11 0 1 0 0.1 0 M14 70 C32 86 66 84 84 64 M70 49 a11 11 0 1 0 0.1 0",
+    "M32 54 a12 12 0 1 0 0.1 0 M42 62 C40 46 30 32 38 22 C48 8 70 16 68 34 C66 50 54 62 60 76 C64 86 76 86 82 76",
+    "M14 28 Q22 18 24 34 V76 M24 36 C30 18 42 18 42 36 V76 M42 36 C48 18 60 18 60 36 V70 C60 82 68 88 76 90 M60 48 C72 34 86 42 82 56 C78 70 68 78 52 86",
+    "M14 82 H86 M14 66 H36 C22 52 26 22 50 22 C74 22 78 52 64 66 H86",
+    "M12 28 Q20 18 22 34 V74 M22 36 C28 18 40 18 40 36 V74 M40 36 C46 18 58 18 58 36 V66 C58 80 70 80 86 74 M76 64 L88 73 L78 84",
+    "M18 82 L82 18 M52 18 H82 V48 M28 46 L54 72",
+    "M14 22 Q26 18 28 34 L36 70 L46 34 C50 18 66 22 66 40 C66 56 62 66 62 76 C62 92 40 92 42 80 M62 66 C68 52 88 56 86 70 C84 84 68 84 62 74",
+    "M12 42 L28 28 L40 42 L56 28 L68 42 L86 28 M12 72 L28 58 L40 72 L56 58 L68 72 L86 58",
+    "M24 14 C44 32 44 68 24 86 M76 14 C56 32 56 68 76 86 M18 50 H82"
+  ];
+
+  // Vẽ ký hiệu phát sáng ra ảnh đệm rồi lấy mẫu các điểm làm đích cho hạt
   function load(sign) {
     if (sign.art) return sign.art;
-    const art = { img: new Image(), dots: [], ready: false };
-    art.img.onload = () => {
-      const w = 110;
-      const h = Math.round((w * art.img.height) / art.img.width);
-      const temp = document.createElement("canvas");
-      temp.width = w;
-      temp.height = h;
-      const g = temp.getContext("2d");
-      g.drawImage(art.img, 0, 0, w, h);
-      const data = g.getImageData(0, 0, w, h).data;
-      const bright = [];
-      for (let i = 0; i < w * h; i += 1) {
-        const light = data[i * 4] * 0.3 + data[i * 4 + 1] * 0.5 + data[i * 4 + 2] * 0.2;
-        if (light > 110) bright.push(i);
-      }
-      art.dots = Array.from({ length: Math.min(520, bright.length) }, () => {
-        const i = bright[Math.floor(Math.random() * bright.length)];
-        return {
-          x: (i % w) / w,
-          y: Math.floor(i / w) / h,
-          at: Math.random(),
-          size: random(2.2, 5),
-          phase: random(0, TAU),
-          dx: random(-0.16, 0.16),
-          dy: random(-0.2, 0.1)
-        };
-      });
-      art.ready = true;
-    };
-    art.img.src = `assets/images/zodiac/${SIGNS.indexOf(sign) + 1}.webp`;
+    const img = document.createElement("canvas");
+    img.width = img.height = 320;
+    const pen = img.getContext("2d");
+    pen.translate(64, 64);
+    pen.scale(1.92, 1.92);
+    pen.lineCap = pen.lineJoin = "round";
+    const path = new Path2D(GLYPHS[SIGNS.indexOf(sign)]);
+    pen.shadowColor = "#8a6cff";
+    pen.shadowBlur = 22;
+    pen.strokeStyle = "#b3a2ff";
+    pen.lineWidth = 3.2;
+    pen.stroke(path);
+    pen.shadowBlur = 8;
+    pen.strokeStyle = "#e6e0ff";
+    pen.lineWidth = 1.4;
+    pen.stroke(path);
+    const art = { img, dots: [] };
+    const w = 110;
+    const h = Math.round((w * art.img.height) / art.img.width);
+    const temp = document.createElement("canvas");
+    temp.width = w;
+    temp.height = h;
+    const g = temp.getContext("2d");
+    g.drawImage(img, 0, 0, w, h);
+    const data = g.getImageData(0, 0, w, h).data;
+    const bright = [];
+    for (let i = 0; i < w * h; i += 1) {
+      const light = data[i * 4] * 0.3 + data[i * 4 + 1] * 0.5 + data[i * 4 + 2] * 0.2;
+      if (data[i * 4 + 3] > 150 && light > 110) bright.push(i);
+    }
+    art.dots = Array.from({ length: Math.min(520, bright.length) }, () => {
+      const i = bright[Math.floor(Math.random() * bright.length)];
+      return {
+        x: (i % w) / w,
+        y: Math.floor(i / w) / h,
+        at: Math.random(),
+        size: random(2.2, 5),
+        phase: random(0, TAU),
+        dx: random(-0.16, 0.16),
+        dy: random(-0.2, 0.1)
+      };
+    });
     sign.art = art;
     return art;
   }
@@ -129,11 +157,6 @@
 
   // Trả về true khi chòm sao đã tan hết
   function draw(show) {
-    // Đợi hình tải xong mới bắt đầu
-    if (!show.art.ready) {
-      show.start = Math.max(show.start, clock);
-      return false;
-    }
     const t = clock - show.start;
     if (t < 0) return false;
     if (t > 15) return true;
@@ -168,7 +191,7 @@
     const top = y + (size - h) / 2;
     const solid = ease(clamp((t - 6.2) / 2.2)) * (1 - clamp((t - 11.5) / 1.8));
     if (solid > 0) {
-      ctx.globalAlpha = 0.28 * solid; // mờ để hoà vào nền trời
+      ctx.globalAlpha = 0.42 * solid; // mờ để hoà vào nền trời
       ctx.drawImage(art.img, left, top, w, h);
     }
     const formed = clamp((t - 4.2) / 3.2);
