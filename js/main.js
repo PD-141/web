@@ -18,6 +18,7 @@
     App.constellations.start();
     App.profile.init();
     App.router.init();
+    App.ink.init();
     App.player.init();
     App.gameInfo.init();
     App.petCursor.init();
