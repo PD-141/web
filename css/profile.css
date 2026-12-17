@@ -50,30 +50,35 @@
 
 .profile__title {
   position: relative;
+  margin-top: 16px;
 }
 
-/* Chữ ký mềm mại nằm cạnh tên; đặt tuyệt đối nên tên vẫn ở chính giữa */
+.profile__title .profile__name {
+  margin-top: 0;
+}
+
+/* Chữ ký nét mảnh, thẳng hàng ngang với tên; đặt tuyệt đối nên tên vẫn ở chính giữa */
 .profile__sign {
   position: absolute;
   left: calc(100% + 10px);
   top: 50%;
-  font-family: "Great Vibes", cursive;
-  font-size: 1.3rem;
-  line-height: 1.25;
+  font-size: 1.1rem;
+  font-weight: 300;
   color: var(--text-dim);
   white-space: nowrap;
   text-shadow: 0 0 10px rgba(195, 233, 255, .55);
-  transform: translateY(-50%) rotate(-4deg);
+  transform: translateY(-50%);
 }
 
-/* Màn hẹp: xếp chữ ký thành 2 dòng để vừa chỗ trống bên phải tên */
+/* Màn hẹp: thu cỡ chữ ký để vẫn nằm một dòng bên phải tên */
 @media (max-width: 640px) {
+  .profile__title .profile__name {
+    font-size: 1.55rem;
+  }
+
   .profile__sign {
-    left: calc(100% + 4px);
-    width: 5.4em;
-    font-size: 1.05rem;
-    text-align: center;
-    white-space: normal;
+    left: calc(100% + 3px);
+    font-size: clamp(.5rem, 2.65vw, 1rem);
   }
 }
 
