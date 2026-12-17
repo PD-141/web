@@ -4,7 +4,6 @@
 
   function renderIdentity() {
     $("#profileName").textContent = cfg.profile.name;
-    $("#profileSign").textContent = cfg.profile.signature || "";
     (cfg.profile.caption || []).forEach((line) => {
       const row = document.createElement("span");
       row.textContent = line;
