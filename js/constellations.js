@@ -185,7 +185,7 @@
     ctx.stroke();
 
     // Hạt bay vào đúng chỗ, hình hiện rõ dần, cuối cùng tan thành hạt
-    const w = size * 1.3;
+    const w = size * 0.85; // cỡ ký hiệu so với chòm sao
     const h = (w * art.img.height) / art.img.width;
     const left = x + (size - w) / 2;
     const top = y + (size - h) / 2;
