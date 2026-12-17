@@ -57,28 +57,30 @@
   margin-top: 0;
 }
 
-/* Chữ ký nét mảnh, thẳng hàng ngang với tên; đặt tuyệt đối nên tên vẫn ở chính giữa */
+/* Chữ ký nét mảnh, canh giữa theo hàng của tên; đặt tuyệt đối nên tên vẫn ở chính giữa */
 .profile__sign {
   position: absolute;
   left: calc(100% + 10px);
   top: 50%;
-  font-size: 1.1rem;
+  font-size: 1.6rem;
   font-weight: 300;
+  line-height: 1;
   color: var(--text-dim);
   white-space: nowrap;
   text-shadow: 0 0 10px rgba(195, 233, 255, .55);
-  transform: translateY(calc(-50% + 2px));
+  transform: translateY(calc(-50% + 0.07em));
 }
 
 /* Màn hẹp: thu cỡ chữ ký để vẫn nằm một dòng bên phải tên */
 @media (max-width: 640px) {
   .profile__title .profile__name {
-    font-size: 1.55rem;
+    font-size: 1.35rem;
   }
 
   .profile__sign {
     left: calc(100% + 3px);
-    font-size: clamp(.5rem, 2.65vw, 1rem);
+    transform: translateY(calc(-50% + 0.18em));
+    font-size: clamp(.55rem, 2.95vw, 1.25rem);
   }
 }
 
