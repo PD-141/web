@@ -47,7 +47,12 @@ a {
   color: inherit;
 }
 
-#galaxy {
+#constellations {
+  pointer-events: none;
+}
+
+#galaxy,
+#constellations {
   position: fixed;
   inset: 0;
   width: 100%;

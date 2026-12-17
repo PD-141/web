@@ -15,6 +15,7 @@
 
   async function start() {
     App.galaxy.start();
+    App.constellations.start();
     App.profile.init();
     App.router.init();
     App.player.init();

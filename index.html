@@ -27,6 +27,7 @@
 </head>
 <body>
   <canvas id="galaxy" aria-hidden="true"></canvas>
+  <canvas id="constellations" aria-hidden="true"></canvas>
 
   <section id="gate" class="gate" hidden>
     <div class="gate__box">
@@ -113,7 +114,10 @@
           <div class="profile__avatar led-ring">
             <img src="assets/images/avatar.jpg" alt="Ảnh đại diện">
           </div>
-          <h1 id="profileName" class="profile__name led-text"></h1>
+          <div class="profile__title">
+            <h1 id="profileName" class="profile__name led-text"></h1>
+            <span id="profileSign" class="profile__sign"></span>
+          </div>
           <p id="profileCaption" class="profile__caption"></p>
           <ul id="socials" class="socials"></ul>
         </div>
@@ -241,6 +245,7 @@
   <script src="js/toast.js"></script>
   <script src="js/preloader.js"></script>
   <script src="js/galaxy.js"></script>
+  <script src="js/constellations.js"></script>
   <script src="js/gate.js"></script>
   <script src="js/intro.js"></script>
   <script src="js/intro-control.js"></script>

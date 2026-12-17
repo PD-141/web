@@ -48,6 +48,32 @@
   letter-spacing: 0.05em;
 }
 
+.profile__title {
+  position: relative;
+}
+
+/* Chữ ký mềm mại bên cạnh tên, tên vẫn nằm chính giữa */
+.profile__sign {
+  position: absolute;
+  left: calc(100% + 10px);
+  bottom: 2px;
+  font-family: "Great Vibes", cursive;
+  font-size: 1.3rem;
+  color: var(--text-dim);
+  white-space: nowrap;
+  text-shadow: 0 0 10px rgba(195, 233, 255, .55);
+  transform: rotate(-4deg);
+}
+
+@media (max-width: 640px) {
+  .profile__sign {
+    position: static;
+    display: block;
+    margin: 2px 0 0 72px;
+    text-align: center;
+  }
+}
+
 .profile__caption {
   max-width: 34em;
   margin: 8px 0 0;
