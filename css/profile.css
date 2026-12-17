@@ -52,25 +52,28 @@
   position: relative;
 }
 
-/* Chữ ký mềm mại bên cạnh tên, tên vẫn nằm chính giữa */
+/* Chữ ký mềm mại nằm cạnh tên; đặt tuyệt đối nên tên vẫn ở chính giữa */
 .profile__sign {
   position: absolute;
   left: calc(100% + 10px);
-  bottom: 2px;
+  top: 50%;
   font-family: "Great Vibes", cursive;
   font-size: 1.3rem;
+  line-height: 1.25;
   color: var(--text-dim);
   white-space: nowrap;
   text-shadow: 0 0 10px rgba(195, 233, 255, .55);
-  transform: rotate(-4deg);
+  transform: translateY(-50%) rotate(-4deg);
 }
 
+/* Màn hẹp: xếp chữ ký thành 2 dòng để vừa chỗ trống bên phải tên */
 @media (max-width: 640px) {
   .profile__sign {
-    position: static;
-    display: block;
-    margin: 2px 0 0 72px;
+    left: calc(100% + 4px);
+    width: 5.4em;
+    font-size: 1.05rem;
     text-align: center;
+    white-space: normal;
   }
 }
 
