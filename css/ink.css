@@ -20,44 +20,41 @@
 #ink[hidden],
 #inkSplash[hidden] { display: none; }
 
+/* Lạc khoản viết dọc kèm ấn son, không có tiêu đề */
 .ink-page {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 14px;
-  padding-top: 4vh;
+  gap: 12px;
+  width: max-content;
+  margin: 4vh 17% 0 auto;
   color: #1b1c20;
   font-family: "Times New Roman", "Noto Serif", serif;
   opacity: 0;
 }
 
-body.ink-mode .ink-page { animation: ink-appear 2.2s ease 2.4s forwards; }
+body.ink-mode .ink-page { animation: ink-appear 2.4s ease 8s forwards; }
 
-.ink-page__title {
+.ink-page__note {
   margin: 0;
-  font-size: clamp(2.4rem, 8vw, 4rem);
-  font-weight: 700;
-  letter-spacing: .08em;
-  text-shadow: 0 0 14px rgba(241, 235, 220, .9);
+  font-size: 1.1rem;
+  font-style: italic;
+  letter-spacing: .12em;
+  writing-mode: vertical-rl;
 }
 
 .ink-page__seal {
   display: grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 7px;
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
   background: #a8322a;
   color: #f6efe0;
+  font-size: .85rem;
   font-weight: 700;
   transform: rotate(-4deg);
-}
-
-.ink-page__note {
-  margin: 0;
-  font-size: 1.05rem;
-  font-style: italic;
 }
 
 @keyframes ink-appear {
