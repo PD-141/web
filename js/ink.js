@@ -662,7 +662,12 @@
       ledges.slice(0, 6).forEach(([x, y], i) => {
         const lean = x < cx ? -1 : 1;
         cliffPine(d, x, y + 4, size * rnd(0.8, 1.15), lean * rnd(0.3, 0.8));
-        if (i % 2 === 0) leafTree(d, x - lean * size * 0.55, y + 9, size * 0.6, i % 4 ? "176,112,58" : "62,112,94");
+        if (i % 2 === 0) {
+          // Gốc cây đặt đúng trên sống núi gần đó, chìm vào đá để thân luôn chạm núi
+          const tx = x - lean * size * 0.55;
+          const on = rim.reduce((m, q) => (Math.abs(q[0] - tx) < Math.abs(m[0] - tx) ? q : m));
+          leafTree(d, on[0], on[1] + 7, size * 0.6, i % 4 ? "176,112,58" : "62,112,94");
+        }
       });
     }
     return { rim, summit, base, tall };
