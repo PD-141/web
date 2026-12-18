@@ -4,7 +4,9 @@
   const PAGE = "documents";
   const TAU = Math.PI * 2;
   const DRAW = 2.4; // giây để tranh nền loang hiện
-  const SPLASH = 5.6; // giây cho hiệu ứng giọt mực mở đầu
+  const SPLASH = 5.6; // giây cho hiệu ứng giọt mực toàn màn hình (lần đầu vào)
+  const SEEN = "pd.inkSeen";
+  let splashLen = SPLASH;
 
   let canvas, ctx, splash, sctx, mask, mctx, tint, brushed, paper, mist, petal;
   let raf = 0;
@@ -1116,12 +1118,12 @@
 
   function frame(now) {
     const t = (now - intro) / 1000;
-    if (t < SPLASH) {
+    if (t < splashLen) {
       drawSplash(t);
     } else if (!splash.hidden) {
       splash.hidden = true;
     }
-    if (t >= SPLASH - 0.6) scene(Math.max(0, (now - start) / 1000));
+    if (t >= splashLen - 0.6) scene(Math.max(0, (now - start) / 1000));
     raf = requestAnimationFrame(frame);
   }
 
@@ -1142,14 +1144,30 @@
     compose();
   }
 
+  // Giọt mực toàn màn hình chỉ chạy lần đầu vào web; những lần sau chỉ loang tranh ngay trong trang
+  function firstVisit() {
+    try {
+      if (sessionStorage.getItem(SEEN) === "1") return false;
+      sessionStorage.setItem(SEEN, "1");
+    } catch (e) {
+      // không lưu được thì coi như lần đầu
+    }
+    return true;
+  }
+
   function open() {
+    const full = firstVisit();
+    splashLen = full ? SPLASH : 0;
     document.body.classList.add("ink-mode");
+    document.body.classList.toggle("ink-quick", !full);
     canvas.hidden = false;
-    splash.hidden = false;
-    // Phủ đen ngay, khung hình sau mới dựng tranh
-    sctx.fillStyle = "#050507";
-    sctx.setTransform(1, 0, 0, 1, 0, 0);
-    sctx.fillRect(0, 0, splash.width, splash.height);
+    splash.hidden = !full;
+    if (full) {
+      // Phủ đen ngay, khung hình sau mới dựng tranh
+      sctx.fillStyle = "#050507";
+      sctx.setTransform(1, 0, 0, 1, 0, 0);
+      sctx.fillRect(0, 0, splash.width, splash.height);
+    }
     cancelAnimationFrame(raf);
     raf = requestAnimationFrame(() => {
       if (!blooms.length) {
@@ -1160,13 +1178,13 @@
       prepareDrops();
       ctx.clearRect(0, 0, width, height);
       intro = performance.now();
-      start = intro + (SPLASH - 0.5) * 1000;
+      start = intro + Math.max(0, splashLen - 0.5) * 1000;
       raf = requestAnimationFrame(frame);
     });
   }
 
   function close() {
-    document.body.classList.remove("ink-mode");
+    document.body.classList.remove("ink-mode", "ink-quick");
     canvas.hidden = true;
     splash.hidden = true;
     cancelAnimationFrame(raf);
