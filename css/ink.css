@@ -34,7 +34,7 @@
   opacity: 0;
 }
 
-body.ink-mode .ink-page { animation: ink-appear 2.4s ease 15s forwards; }
+body.ink-mode .ink-page { animation: ink-appear 2.4s ease 7.5s forwards; }
 
 @media (max-width: 700px) {
   .ink-page { margin-right: 46%; }
