@@ -20,7 +20,7 @@
   let petals = [];
   let flecks = [];
   let fall = null;
-  let wisps = [];
+  let smokeSprite = null;
   let seed = 11;
 
   // Ngẫu nhiên có hạt giống để tranh giữ nguyên dáng khi vẽ lại
@@ -889,20 +889,33 @@
     ctx.stroke();
   }
 
-  // Dải khói mực mềm như tà lụa uốn lượn
-  function ribbon(t, y, sprite, phase, alpha) {
-    const at = (x) => height * y + Math.sin((x / width) * 5.2 - t * 0.42 + phase) * height * 0.055 + Math.sin((x / width) * 11 + t * 0.3 + phase) * height * 0.018;
-    const step = width / 22;
-    for (let i = -1; i <= 23; i += 1) {
-      const x = i * step + ((t * 9) % step);
-      const thick = height * (0.035 + 0.03 * Math.abs(Math.sin(i * 0.6 + phase - t * 0.25)));
-      ctx.save();
-      ctx.globalAlpha = alpha;
-      ctx.translate(x, at(x));
-      ctx.rotate(Math.atan2(at(x + 12) - at(x - 12), 24));
-      ctx.drawImage(sprite, -step * 1.6, -thick, step * 3.2, thick * 2);
-      ctx.restore();
-    }
+  // Làn khói mực xám đen mờ: nhiều cụm khói mềm trôi chậm, đậm nhạt thở theo nhịp
+  function makeSmoke() {
+    const [c, g] = sheet(256, 128, 1);
+    const core = g.createRadialGradient(128, 64, 0, 128, 64, 128);
+    core.addColorStop(0, "rgba(58,64,70,.9)");
+    core.addColorStop(0.4, "rgba(58,64,70,.4)");
+    core.addColorStop(1, "rgba(58,64,70,0)");
+    g.setTransform(1, 0, 0, 0.5, 0, 32);
+    g.fillStyle = core;
+    g.fillRect(0, 0, 256, 256);
+    return c;
+  }
+
+  function smoke(t, alive) {
+    const lanes = [[0.4, 7, 0.075, 0], [0.58, -5, 0.06, 2.6], [0.5, 4, 0.05, 5.1]];
+    lanes.forEach(([y, v, a, phase], n) => {
+      for (let i = 0; i < 6; i += 1) {
+        const w = width * (0.34 + 0.12 * Math.sin(i * 2.1 + n));
+        const span = width + w;
+        const x = ((((t * v + i * span * 0.17 + n * 90) % span) + span) % span) - w;
+        const cy = height * y + Math.sin(t * 0.22 + i * 1.7 + phase) * height * 0.03 + Math.sin(i * 3.1 + n) * height * 0.035;
+        const breath = 0.6 + 0.4 * Math.sin(t * 0.3 + i * 1.3 + phase);
+        ctx.globalAlpha = a * breath * alive;
+        ctx.drawImage(smokeSprite, x, cy - height * 0.07, w, height * 0.14);
+      }
+    });
+    ctx.globalAlpha = 1;
   }
 
   function scene(t) {
@@ -926,8 +939,7 @@
     paintArt(t);
 
     const alive = ease(clamp((t - 1.4) / 2));
-    ribbon(t, 0.42, wisps[0], 0, 0.06 * alive);
-    ribbon(t, 0.62, wisps[1], 2.4, 0.05 * alive);
+    smoke(t, alive);
 
     // Mây mù lững lờ
     [[0.63, 10, 0.5], [0.72, -7, 0.55], [0.8, 5, 0.45], [0.48, -4, 0.3]].forEach(([y, v, a], i) => {
@@ -1142,7 +1154,7 @@
     raf = requestAnimationFrame(() => {
       if (!blooms.length) {
         blooms = [5, 6, 7].map((k) => makeDrop("255,255,255", k)).concat([8, 9].map((k) => makeDrop("120,138,152", k)));
-        wisps = [makeDrop(BLUE, 12), makeDrop(JADE, 13)];
+        smokeSprite = makeSmoke();
       }
       resize();
       prepareDrops();
