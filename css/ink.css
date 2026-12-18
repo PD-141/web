@@ -69,7 +69,11 @@ body.ink-mode .ink-page { animation: ink-appear 2.4s ease 7.5s forwards; }
 /* Lần vào sau: chữ hiện ngay sau khi tranh loang */
 body.ink-mode.ink-quick .ink-page { animation-delay: 1.4s; }
 
-/* Thanh menu nằm trên lớp sương, mờ rồi ẩn khi chuyển sang Tài liệu */
-.navbar { transition: opacity 1.3s ease; }
-body.ink-fog .navbar { z-index: 65; }
-body.ink-hide-nav .navbar { opacity: 0; pointer-events: none; }
+/* Khi chuyển sang Tài liệu: menu, dải thông báo, trình phát... mờ dần rồi ẩn hẳn, vào xong mới hiện lại */
+.navbar,
+.announcement,
+#player { transition: opacity 0.9s ease; }
+body.ink-hide-nav .navbar,
+body.ink-hide-nav .announcement,
+body.ink-hide-nav #player { opacity: 0; pointer-events: none; }
+body.ink-hide-nav .navbar * { visibility: hidden; transition: visibility 0s linear 0.9s; }
