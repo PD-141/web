@@ -45,7 +45,6 @@ body.ink-mode .ink-page { animation: ink-appear 2.4s ease 7.5s forwards; }
   font-size: 1.1rem;
   font-style: italic;
   letter-spacing: .12em;
-  writing-mode: vertical-rl;
 }
 
 .ink-page__seal {

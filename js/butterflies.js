@@ -175,12 +175,13 @@
         const sprite = sprites[f.color];
         const place = (lx, ly) => [x + (lx * cos - ly * sin) * f.scale, y + (lx * sin + ly * cos) * f.scale];
         // Chiếu điểm cánh theo góc nhìn: roll=0 -> từ trên xuống, roll~90° -> từ bên hông
-        const wingX = (lx, side) => side * lx * cosT * f.cosR + lx * sinT * f.sinR;
+        // Hai cánh đối xứng qua thân, khép/mở cùng một lúc nên không bao giờ đập lệch
+        const wingX = (lx, side) => side * lx * cosT;
 
         f.wing.forEach(([lx, ly, k]) => {
           [1, -1].forEach((side) => {
             const [sx, sy] = place(wingX(lx, side), ly);
-            const far = side * f.sinR > 0; // cánh phía xa người nhìn thì mờ hơn
+            const far = false;
             const r = 1.6 * k * (f.scale / 22) * (far ? 0.9 : 1);
             ctx.globalAlpha = f.alpha * (0.55 + 0.45 * f.flap) * (far ? 0.7 : 1);
             ctx.drawImage(sprite, sx - r, sy - r, r * 2, r * 2);
@@ -192,7 +193,7 @@
         ctx.globalCompositeOperation = "source-over";
         ctx.lineJoin = ctx.lineCap = "round";
         [1, -1].forEach((side) => {
-          const dim = side * f.sinR > 0 ? 0.8 : 1;
+          const dim = 1;
           ctx.beginPath();
           OUTLINE.forEach(([lx, ly]) => ctx.lineTo(...place(wingX(lx, side), ly)));
           ctx.closePath();
