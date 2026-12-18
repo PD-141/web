@@ -10,7 +10,14 @@
   ];
   const FONT = "'Great Vibes', cursive";
   const original = App.announcements.showHomeNotice;
+  // Nhớ trong phiên duyệt web: chuyển trang, quay lại, tải lại đều không chạy lại lời chúc
+  const KEY = "pd.xmasGreeting";
   let played = false;
+  try {
+    played = sessionStorage.getItem(KEY) === "1";
+  } catch (e) {
+    played = false;
+  }
   let active = false;
 
   const onHome = () => ["", "#home"].includes(window.location.hash);
@@ -53,6 +60,11 @@
 
   async function play() {
     played = active = true;
+    try {
+      sessionStorage.setItem(KEY, "1");
+    } catch (e) {
+      // bỏ qua nếu trình duyệt chặn lưu phiên
+    }
     if (App.butterflies) App.butterflies.play();
     const canvas = document.createElement("canvas");
     canvas.setAttribute("role", "img");
