@@ -1120,7 +1120,7 @@
     const t = (now - intro) / 1000;
     if (t < splashLen) {
       drawSplash(t);
-    } else if (!splash.hidden) {
+    } else if (splashLen > 0 && !splash.hidden) {
       splash.hidden = true;
     }
     if (t >= splashLen - 0.6) scene(Math.max(0, (now - start) / 1000));
@@ -1155,32 +1155,86 @@
     return true;
   }
 
+  // Sương mực đen từ các cụm khói loang rộng dần, phủ kín trang rồi chuyển thành nền đen
+  const FOG = 1.7;
+  let fogTimer = 0;
+
+  function drawFog(p) {
+    sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    sctx.globalCompositeOperation = "source-over";
+    sctx.clearRect(0, 0, width, height);
+    const reach = Math.max(width, height) * 0.75;
+    for (let i = 0; i < 18; i += 1) {
+      const q = clamp((p - (i % 6) * 0.04) / 0.8);
+      if (q <= 0) continue;
+      const x = ((i * 0.37 + 0.11) % 1) * width + Math.sin(p * 2 + i) * 30;
+      const y = ((i * 0.61 + 0.07) % 1) * height + Math.cos(p * 1.6 + i) * 24;
+      const size = reach * (0.35 + 0.65 * ease(q)) * (0.8 + (i % 4) * 0.12);
+      sctx.globalAlpha = Math.min(1, ease(q) * 1.1);
+      sctx.drawImage(smokeSprite, x - size / 2, y - size / 4, size, size / 2);
+      sctx.drawImage(smokeSprite, x - size / 3, y - size / 3, size * 0.66, size * 0.5);
+    }
+    sctx.globalAlpha = Math.pow(clamp((p - 0.6) / 0.4), 1.5);
+    sctx.fillStyle = "#050507";
+    sctx.fillRect(0, 0, width, height);
+    sctx.globalAlpha = 1;
+  }
+
   function open() {
     const full = firstVisit();
-    splashLen = full ? SPLASH : 0;
     document.body.classList.add("ink-mode");
     document.body.classList.toggle("ink-quick", !full);
-    canvas.hidden = false;
-    splash.hidden = !full;
-    if (full) {
-      // Phủ đen ngay, khung hình sau mới dựng tranh
-      sctx.fillStyle = "#050507";
-      sctx.setTransform(1, 0, 0, 1, 0, 0);
-      sctx.fillRect(0, 0, splash.width, splash.height);
-    }
+    canvas.hidden = true;
+    splash.hidden = false;
+    splash.style.transition = "none";
+    splash.style.opacity = "1";
+    if (!smokeSprite) smokeSprite = makeSmoke();
+    // Phủ sương ngay khi bấm; việc dựng tranh nặng chạy sau khi màn đã đen kín
+    width = window.innerWidth;
+    height = window.innerHeight;
+    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    splash.width = Math.round(width * dpr);
+    splash.height = Math.round(height * dpr);
     cancelAnimationFrame(raf);
-    raf = requestAnimationFrame(() => {
-      if (!blooms.length) {
-        blooms = [5, 6, 7].map((k) => makeDrop("255,255,255", k)).concat([8, 9].map((k) => makeDrop("120,138,152", k)));
-        smokeSprite = makeSmoke();
+    clearTimeout(fogTimer);
+    const t0 = performance.now();
+    const fogFrame = (now) => {
+      const p = clamp((now - t0) / (FOG * 1000));
+      drawFog(p);
+      if (p < 1) {
+        raf = requestAnimationFrame(fogFrame);
+        return;
       }
-      resize();
-      prepareDrops();
-      ctx.clearRect(0, 0, width, height);
-      intro = performance.now();
-      start = intro + Math.max(0, splashLen - 0.5) * 1000;
-      raf = requestAnimationFrame(frame);
-    });
+      fogTimer = setTimeout(() => build(full), 30);
+    };
+    raf = requestAnimationFrame(fogFrame);
+  }
+
+  function build(full) {
+    if (!blooms.length) {
+      blooms = [5, 6, 7].map((k) => makeDrop("255,255,255", k)).concat([8, 9].map((k) => makeDrop("120,138,152", k)));
+    }
+    resize();
+    prepareDrops();
+    canvas.hidden = false;
+    ctx.clearRect(0, 0, width, height);
+    splashLen = full ? SPLASH : 0;
+    intro = performance.now();
+    start = intro + Math.max(0, splashLen - 0.5) * 1000;
+    if (!full) {
+      // Các lần sau: sương đen tan dần để lộ tranh đang loang
+      sctx.setTransform(1, 0, 0, 1, 0, 0);
+      sctx.fillStyle = "#050507";
+      sctx.fillRect(0, 0, splash.width, splash.height);
+      requestAnimationFrame(() => {
+        splash.style.transition = "opacity 0.9s ease";
+        splash.style.opacity = "0";
+      });
+      fogTimer = setTimeout(() => {
+        splash.hidden = true;
+      }, 1000);
+    }
+    raf = requestAnimationFrame(frame);
   }
 
   function close() {
@@ -1188,6 +1242,8 @@
     canvas.hidden = true;
     splash.hidden = true;
     cancelAnimationFrame(raf);
+    clearTimeout(fogTimer);
+    splash.style.opacity = "1";
     layers = [];
   }
 
