@@ -6,6 +6,11 @@
   const DRAW = 2.4; // giây để tranh nền loang hiện
   const SPLASH = 5.6; // giây cho hiệu ứng giọt mực toàn màn hình (lần đầu vào)
   const SEEN = "pd.inkSeen";
+  // Các lần vào sau: giọt mực chạy nhanh hơn, gói trong một khung giữa trang thay vì phủ cả màn hình
+  const PANEL_SPEED = 1.6;
+  const PANEL_CLIP = "inset(20% 18% 16% 18% round 26px)";
+  let panelMode = false;
+  let ending = false;
   let splashLen = SPLASH;
 
   let canvas, ctx, splash, sctx, mask, mctx, tint, brushed, paper, mist, petal;
@@ -1029,14 +1034,14 @@
 
   // Hiệu ứng mở đầu: các chấm mực nhỏ giọt xuống nền đen, rồi tan dần thành màu giấy
   function prepareDrops() {
-    const R = Math.hypot(width, height);
+    const R = Math.hypot(width, height) * (panelMode ? 0.55 : 1);
     // [x, y, lúc rơi, cỡ chấm, cỡ loang cuối]
     const spots = [
       [0.5, 0.46, 0.15, 74, 1.0], [0.3, 0.33, 0.65, 52, 0.75], [0.69, 0.6, 1.05, 60, 0.8], [0.64, 0.25, 1.4, 38, 0.6],
       [0.33, 0.7, 1.65, 46, 0.7], [0.83, 0.4, 1.85, 30, 0.65], [0.15, 0.53, 2.0, 34, 0.65], [0.52, 0.82, 2.15, 28, 0.7],
       [0.12, 0.14, 2.3, 24, 0.7], [0.89, 0.86, 2.4, 40, 0.7], [0.9, 0.11, 2.5, 26, 0.7], [0.08, 0.9, 2.6, 30, 0.7], [0.46, 0.08, 2.7, 22, 0.65]
     ];
-    drops = spots.map(([x, y, at, dot, size], i) => ({ x: x * width, y: y * height, at, dot, size: size * R, turn: i * 1.9, sprite: blooms[i % 3], halo: blooms[3 + (i % 2)] }));
+    drops = spots.map(([x, y, at, dot, size], i) => ({ x: (panelMode ? 0.2 + x * 0.6 : x) * width, y: (panelMode ? 0.24 + y * 0.56 : y) * height, at, dot: dot * (panelMode ? 0.75 : 1), size: size * R, turn: i * 1.9, sprite: blooms[i % 3], halo: blooms[3 + (i % 2)] }));
   }
 
   function drawSplash(t) {
@@ -1119,11 +1124,23 @@
   function frame(now) {
     const t = (now - intro) / 1000;
     if (t < splashLen) {
-      drawSplash(t);
+      drawSplash(t * (panelMode ? PANEL_SPEED : 1));
     } else if (splashLen > 0 && !splash.hidden) {
-      splash.hidden = true;
-      navFade(false);
+      if (!panelMode) {
+        splash.hidden = true;
+        navFade(false);
+      } else if (!ending) {
+        // Khung giọt mực hòa vào tranh nền
+        ending = true;
+        splash.style.transition = "opacity 0.7s ease";
+        splash.style.opacity = "0";
+        fogTimer = setTimeout(() => {
+          splash.hidden = true;
+          navFade(false);
+        }, 750);
+      }
     }
+    if (t < splashLen - 0.6) ctx.drawImage(paper, 0, 0, width, height);
     if (t >= splashLen - 0.6) scene(Math.max(0, (now - start) / 1000));
     raf = requestAnimationFrame(frame);
   }
@@ -1209,6 +1226,7 @@
     splash.hidden = false;
     splash.style.transition = "none";
     splash.style.opacity = "1";
+    splash.style.clipPath = "none";
   }
 
   function drawFog(p) {
@@ -1280,6 +1298,8 @@
 
   function open() {
     const full = firstVisit();
+    panelMode = !full;
+    ending = false;
     document.body.classList.add("ink-mode");
     document.body.classList.toggle("ink-quick", !full);
     canvas.hidden = true;
@@ -1303,22 +1323,18 @@
     prepareDrops();
     canvas.hidden = false;
     ctx.clearRect(0, 0, width, height);
-    splashLen = full ? SPLASH : 0;
+    splashLen = full ? SPLASH : SPLASH / PANEL_SPEED;
     intro = performance.now();
     start = intro + Math.max(0, splashLen - 0.5) * 1000;
     if (!full) {
-      // Các lần sau: sương đen tan dần để lộ tranh đang loang
+      // Các lần sau: màn đen thu lại thành khung giữa trang, giọt mực rơi trong khung
       sctx.setTransform(1, 0, 0, 1, 0, 0);
       sctx.fillStyle = "#050507";
       sctx.fillRect(0, 0, splash.width, splash.height);
-      requestAnimationFrame(() => {
-        splash.style.transition = "opacity 0.9s ease";
-        splash.style.opacity = "0";
-      });
-      fogTimer = setTimeout(() => {
-        splash.hidden = true;
-        navFade(false);
-      }, 1000);
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        splash.style.transition = "clip-path 0.9s cubic-bezier(.45,0,.2,1)";
+        splash.style.clipPath = PANEL_CLIP;
+      }));
     }
     raf = requestAnimationFrame(frame);
   }
@@ -1332,6 +1348,7 @@
     covered = busy = false;
     navFade(false);
     splash.style.opacity = "1";
+    splash.style.clipPath = "none";
     layers = [];
   }
 

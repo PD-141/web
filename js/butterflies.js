@@ -1,4 +1,6 @@
 (function (App) {
+  // Bật/tắt hiệu ứng bướm: true = bật, false = tắt
+  const ENABLED = false;
   const TAU = Math.PI * 2;
   const COUNT = 16; // trước: 8
   const WING_MAX = 1.35; // biên độ vỗ cánh (rad)
@@ -74,6 +76,7 @@
   }
 
   function play() {
+    if (!ENABLED) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const canvas = document.createElement("canvas");
