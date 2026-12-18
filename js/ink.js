@@ -215,16 +215,12 @@
       limb(g, curve([x, y - s * 0.06], [x + dx * s * 0.25, y], [x + dx * s * 0.7, y + dy * s * 0.2], [x + dx * s, y + dy * s], 14), s * 0.06, 0.6, rgba(bark, 0.92));
     });
     limb(g, spine, s * 0.115, s * 0.022, rgba(bark, 0.95));
-    for (let i = 1; i < 40; i += 1) {
-      const [px, py] = spine[i];
-      const w = s * (0.115 - (0.093 * i) / 44);
-      for (let k = 0; k < 3; k += 1) {
-        g.strokeStyle = rnd() < 0.3 ? "rgba(206,178,140,.55)" : "rgba(14,10,10,.6)";
-        g.lineWidth = rnd(0.6, 1.3);
-        g.beginPath();
-        g.arc(px + rnd(-w, w) * 0.34, py + rnd(-4, 4), w * rnd(0.12, 0.24), rnd(0, 1.2), rnd(2.2, 3.8));
-        g.stroke();
-      }
+    // Vài đường nứt dọc thân, không có vảy
+    for (let i = 0; i < 7; i += 1) {
+      const a = Math.floor(rnd(2, 26));
+      const part = spine.slice(a, a + Math.floor(rnd(4, 9)));
+      const off = rnd(-0.3, 0.3) * s * 0.07 * (1 - a / 44);
+      brush(g, part.map(([x, y]) => [x + off, y]), 1.1, 0.35, "10,8,8");
     }
     const pads = [];
     [[13, lean, 0.5, -0.02], [22, -lean, 0.4, 0.02], [29, lean, 0.34, 0.06], [35, -lean, 0.28, 0.05], [40, lean, 0.2, 0.05]].forEach(([i, side, reach, lift]) => {
@@ -427,23 +423,18 @@
       brush(g, [[ax + q * ah, ay], [(ax + bx) / 2 + q * ((ah + bh) / 2), (ay + by) / 2], [bx + q * bh, by]], rnd(0.6, 1.3), rnd(0.18, 0.45), "70,112,128");
     }
 
-    // Hai vách: các khối đá so le, lấn vào dòng làm mép nước gãy khúc
-    [-1, 1].forEach((side) => {
-      for (let q = -0.08; q < 0.98; q += rnd(0.16, 0.24)) {
-        let j = 0;
-        while (j < path.length - 2 && path[j + 1][1] < top + q * len) j += 1;
-        const [ax, ay, ah] = path[j];
-        const [bx, by, bh] = path[j + 1];
-        const m = clamp((top + q * len - ay) / (by - ay));
-        const half = q < 0 ? 5 * k : ah + (bh - ah) * m;
-        const cx = q < 0 ? x : ax + (bx - ax) * m;
-        const rx = rnd(16, 28) * k;
-        const ry = rnd(34, 56) * k;
-        g.globalAlpha = 0.8;
-        boulder(g, cx + side * (half + rx * 0.82), top + q * len + ry * 0.5, rx, ry);
-        g.globalAlpha = 1;
-        if (rnd() < 0.4) leafTree(g, cx + side * (half + rx), top + q * len - ry * 0.45, rnd(11, 17) * k, rnd() < 0.3 ? "176,112,58" : "52,100,84");
-      }
+    // Hai vách đá ôm lấy dòng nước
+    [[-1, left], [1, right]].forEach(([side, rim]) => {
+      const inner = rim.map(([px, py]) => [px - side * 0.8, py]);
+      const outer = jag([[x + side * 17 * k, top - len * 0.16], [x + side * 40 * k, top + len * 0.22], [x + side * 34 * k, top + len * 0.55], [x + side * 58 * k, top + len * 0.82], [x + side * 52 * k, bottom]], 3, 0.14);
+      const wall = g.createLinearGradient(x, 0, x + side * 54 * k, 0);
+      wall.addColorStop(0, "rgba(22,42,50,.96)");
+      wall.addColorStop(0.45, "rgba(52,92,94,.82)");
+      wall.addColorStop(1, "rgba(96,132,112,0)");
+      g.fillStyle = wall;
+      trace(g, [[x + side * 5 * k, top - len * 0.2]].concat(inner, outer.reverse()));
+      g.fill();
+      brush(g, inner, 2.2, 0.8);
     });
 
     // Phiến đá che nguồn, đá chắn ở mỗi bậc và dưới chân thác
