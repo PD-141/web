@@ -1122,6 +1122,7 @@
       drawSplash(t);
     } else if (splashLen > 0 && !splash.hidden) {
       splash.hidden = true;
+      navFade(false);
     }
     if (t >= splashLen - 0.6) scene(Math.max(0, (now - start) / 1000));
     raf = requestAnimationFrame(frame);
@@ -1216,15 +1217,18 @@
     sctx.clearRect(0, 0, width, height);
     const base = Math.max(width, height);
     for (let i = 0; i < 26; i += 1) {
-      const fx = ((i * 0.381 + 0.07) % 1) * 1.1 - 0.05;
-      const fy = ((i * 0.619 + 0.13) % 1);
-      // Sương dâng từ chân trang lên: lớp thấp hiện trước
-      const q = clamp((p - (1 - fy) * 0.38 - (i % 5) * 0.03) / 0.5);
+      // Tám cụm đầu bám hai mép trái/phải, các cụm còn lại rải khắp trang
+      const edge = i < 8;
+      const fx = edge ? (i % 2 ? 1.02 : -0.02) : ((i * 0.381 + 0.07) % 1) * 1.1 - 0.05;
+      const fy = edge ? (i * 0.37 + 0.15) % 1 : (i * 0.619 + 0.13) % 1;
+      // Sương tỏa từ cả hai bên vào giữa: càng gần mép càng hiện sớm
+      const near = Math.abs(fx - 0.5) * 2;
+      const q = clamp((p - (1 - Math.min(1, near)) * 0.42 - (i % 5) * 0.025) / 0.5);
       if (q <= 0) continue;
       const e = ease(q);
-      const size = base * (0.5 + 0.55 * e) * (0.85 + (i % 4) * 0.12);
-      const x = fx * width + Math.sin(p * 1.7 + i * 1.3) * 26 + (i % 2 ? 1 : -1) * p * 40;
-      const y = fy * height - e * height * 0.08 + Math.cos(p * 1.3 + i) * 14;
+      const size = base * (0.5 + 0.55 * e) * (0.85 + (i % 4) * 0.12) * (edge ? 1.15 : 1);
+      const x = fx * width + (0.5 - fx) * width * 0.16 * e + Math.sin(p * 1.7 + i * 1.3) * 26;
+      const y = fy * height - e * height * 0.03 + Math.cos(p * 1.3 + i) * 14;
       sctx.globalAlpha = Math.min(1, e * 1.05);
       sctx.save();
       sctx.translate(x, y);
@@ -1238,7 +1242,14 @@
     sctx.globalAlpha = 1;
   }
 
+  // Thanh menu nổi trên lớp sương, mờ dần rồi ẩn khi chuyển trang, hiện lại khi vào hẳn trang mới
+  function navFade(hide) {
+    document.body.classList.toggle("ink-fog", hide);
+    document.body.classList.toggle("ink-hide-nav", hide);
+  }
+
   function runFog(done) {
+    navFade(true);
     if (!fogSprites.length) fogSprites = [1, 2, 3].map(makeFog);
     prepSplash();
     cancelAnimationFrame(raf);
@@ -1306,6 +1317,7 @@
       });
       fogTimer = setTimeout(() => {
         splash.hidden = true;
+        navFade(false);
       }, 1000);
     }
     raf = requestAnimationFrame(frame);
@@ -1318,6 +1330,7 @@
     cancelAnimationFrame(raf);
     clearTimeout(fogTimer);
     covered = busy = false;
+    navFade(false);
     splash.style.opacity = "1";
     layers = [];
   }
