@@ -1155,29 +1155,116 @@
     return true;
   }
 
-  // Sương mực đen từ các cụm khói loang rộng dần, phủ kín trang rồi chuyển thành nền đen
-  const FOG = 1.7;
+  // Sương mù mực: mây khói nhiều lớp, mép tan mềm, cuộn dâng từ dưới lên rồi phủ đen kín trang
+  const FOG = 2.1;
   let fogTimer = 0;
+  let fogSprites = [];
+  let covered = false;
+  let busy = false;
+
+  function makeFog(key) {
+    const w = 384;
+    const h = 224;
+    const [c, g] = sheet(w, h, 1);
+    const hash = (x, y) => {
+      const v = Math.sin(x * 127.1 + y * 311.7 + key * 91.3) * 43758.5453;
+      return v - Math.floor(v);
+    };
+    const noise = (x, y) => {
+      const i = Math.floor(x);
+      const j = Math.floor(y);
+      const u = ease(x - i);
+      const v = ease(y - j);
+      return (hash(i, j) * (1 - u) + hash(i + 1, j) * u) * (1 - v) + (hash(i, j + 1) * (1 - u) + hash(i + 1, j + 1) * u) * v;
+    };
+    const fbm = (x, y) => noise(x, y) * 0.5 + noise(x * 2, y * 2) * 0.25 + noise(x * 4, y * 4) * 0.125 + noise(x * 8, y * 8) * 0.0625;
+    const img = g.createImageData(w, h);
+    for (let y = 0; y < h; y += 1) {
+      for (let x = 0; x < w; x += 1) {
+        // Uốn miền nhiễu để khói cuộn xoáy tự nhiên
+        const wx = x / 70 + (fbm(x / 90 + 5, y / 90) - 0.5) * 1.6;
+        const wy = y / 70 + (fbm(x / 90, y / 90 + 9) - 0.5) * 1.6;
+        const d = Math.hypot((x - w / 2) / (w / 2), (y - h / 2) / (h / 2));
+        const dens = fbm(wx + key * 3, wy) * 1.25 - d * 0.95 + 0.34;
+        const a = Math.pow(clamp(dens * 1.6), 1.5) * clamp((1 - d) * 3);
+        const shade = 34 + fbm(wx * 1.7, wy * 1.7 + 4) * 48;
+        const k = (y * w + x) * 4;
+        img.data[k] = shade;
+        img.data[k + 1] = shade + 5;
+        img.data[k + 2] = shade + 10;
+        img.data[k + 3] = 255 * a * 0.8;
+      }
+    }
+    g.putImageData(img, 0, 0);
+    return c;
+  }
+
+  function prepSplash() {
+    width = window.innerWidth;
+    height = window.innerHeight;
+    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    splash.width = Math.round(width * dpr);
+    splash.height = Math.round(height * dpr);
+    splash.hidden = false;
+    splash.style.transition = "none";
+    splash.style.opacity = "1";
+  }
 
   function drawFog(p) {
     sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     sctx.globalCompositeOperation = "source-over";
     sctx.clearRect(0, 0, width, height);
-    const reach = Math.max(width, height) * 0.75;
-    for (let i = 0; i < 18; i += 1) {
-      const q = clamp((p - (i % 6) * 0.04) / 0.8);
+    const base = Math.max(width, height);
+    for (let i = 0; i < 26; i += 1) {
+      const fx = ((i * 0.381 + 0.07) % 1) * 1.1 - 0.05;
+      const fy = ((i * 0.619 + 0.13) % 1);
+      // Sương dâng từ chân trang lên: lớp thấp hiện trước
+      const q = clamp((p - (1 - fy) * 0.38 - (i % 5) * 0.03) / 0.5);
       if (q <= 0) continue;
-      const x = ((i * 0.37 + 0.11) % 1) * width + Math.sin(p * 2 + i) * 30;
-      const y = ((i * 0.61 + 0.07) % 1) * height + Math.cos(p * 1.6 + i) * 24;
-      const size = reach * (0.35 + 0.65 * ease(q)) * (0.8 + (i % 4) * 0.12);
-      sctx.globalAlpha = Math.min(1, ease(q) * 1.1);
-      sctx.drawImage(smokeSprite, x - size / 2, y - size / 4, size, size / 2);
-      sctx.drawImage(smokeSprite, x - size / 3, y - size / 3, size * 0.66, size * 0.5);
+      const e = ease(q);
+      const size = base * (0.5 + 0.55 * e) * (0.85 + (i % 4) * 0.12);
+      const x = fx * width + Math.sin(p * 1.7 + i * 1.3) * 26 + (i % 2 ? 1 : -1) * p * 40;
+      const y = fy * height - e * height * 0.08 + Math.cos(p * 1.3 + i) * 14;
+      sctx.globalAlpha = Math.min(1, e * 1.05);
+      sctx.save();
+      sctx.translate(x, y);
+      sctx.rotate(Math.sin(i * 2.3) * 0.25 + p * (i % 2 ? 0.08 : -0.08));
+      sctx.drawImage(fogSprites[i % 3], -size / 2, -size * 0.3, size, size * 0.6);
+      sctx.restore();
     }
-    sctx.globalAlpha = Math.pow(clamp((p - 0.6) / 0.4), 1.5);
+    sctx.globalAlpha = Math.pow(clamp((p - 0.55) / 0.45), 1.7);
     sctx.fillStyle = "#050507";
     sctx.fillRect(0, 0, width, height);
     sctx.globalAlpha = 1;
+  }
+
+  function runFog(done) {
+    if (!fogSprites.length) fogSprites = [1, 2, 3].map(makeFog);
+    prepSplash();
+    cancelAnimationFrame(raf);
+    clearTimeout(fogTimer);
+    const t0 = performance.now();
+    const fogFrame = (now) => {
+      const p = clamp((now - t0) / (FOG * 1000));
+      drawFog(p);
+      if (p < 1) raf = requestAnimationFrame(fogFrame);
+      else done();
+    };
+    raf = requestAnimationFrame(fogFrame);
+  }
+
+  // Bấm sang Tài liệu: sương phủ đen ngay trên trang đang xem, xong mới chuyển trang
+  function onNavClick(event) {
+    const link = event.target.closest && event.target.closest(`a[href="#${PAGE}"]`);
+    if (!link || window.location.hash === `#${PAGE}`) return;
+    event.preventDefault();
+    if (busy) return;
+    busy = true;
+    runFog(() => {
+      covered = true;
+      busy = false;
+      window.location.hash = PAGE;
+    });
   }
 
   function open() {
@@ -1185,32 +1272,19 @@
     document.body.classList.add("ink-mode");
     document.body.classList.toggle("ink-quick", !full);
     canvas.hidden = true;
-    splash.hidden = false;
-    splash.style.transition = "none";
-    splash.style.opacity = "1";
-    if (!smokeSprite) smokeSprite = makeSmoke();
-    // Phủ sương ngay khi bấm; việc dựng tranh nặng chạy sau khi màn đã đen kín
-    width = window.innerWidth;
-    height = window.innerHeight;
-    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    splash.width = Math.round(width * dpr);
-    splash.height = Math.round(height * dpr);
-    cancelAnimationFrame(raf);
-    clearTimeout(fogTimer);
-    const t0 = performance.now();
-    const fogFrame = (now) => {
-      const p = clamp((now - t0) / (FOG * 1000));
-      drawFog(p);
-      if (p < 1) {
-        raf = requestAnimationFrame(fogFrame);
-        return;
-      }
+    if (covered) {
+      covered = false;
       fogTimer = setTimeout(() => build(full), 30);
-    };
-    raf = requestAnimationFrame(fogFrame);
+      return;
+    }
+    // Vào thẳng bằng đường dẫn hoặc nút quay lại: sương phủ rồi mới dựng tranh
+    runFog(() => {
+      fogTimer = setTimeout(() => build(full), 30);
+    });
   }
 
   function build(full) {
+    if (!smokeSprite) smokeSprite = makeSmoke();
     if (!blooms.length) {
       blooms = [5, 6, 7].map((k) => makeDrop("255,255,255", k)).concat([8, 9].map((k) => makeDrop("120,138,152", k)));
     }
@@ -1243,6 +1317,7 @@
     splash.hidden = true;
     cancelAnimationFrame(raf);
     clearTimeout(fogTimer);
+    covered = busy = false;
     splash.style.opacity = "1";
     layers = [];
   }
@@ -1276,6 +1351,7 @@
     document.body.appendChild(splash);
     sctx = splash.getContext("2d");
 
+    document.addEventListener("click", onNavClick, true);
     window.addEventListener("hashchange", update);
     window.addEventListener("resize", () => {
       // Chỉ dựng lại khi đổi chiều rộng (thanh địa chỉ điện thoại co giãn chiều cao)
