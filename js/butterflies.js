@@ -62,12 +62,23 @@
     return list;
   }
 
+  // Đường bay: xuất phát từ một cạnh bất kỳ, bay xuyên màn hình sang cạnh đối diện ở vị trí ngẫu nhiên,
+  // luân phiên các hướng để bướm rải đều khắp trang chứ không đi chung một đường
+  function route(w, h, i) {
+    const m = 50;
+    const side = (i + Math.floor(Math.random() * 2)) % 4; // 0 trái, 1 dưới, 2 phải, 3 trên
+    const edge = (s, k) => (s === 0 ? [-m, k * h] : s === 1 ? [k * w, h + m] : s === 2 ? [w + m, k * h] : [k * w, -m]);
+    const [x0, y0] = edge(side, 0.08 + Math.random() * 0.84);
+    const [x1, y1] = edge((side + 2 + (Math.random() < 0.3 ? 1 : 0)) % 4, 0.08 + Math.random() * 0.84);
+    return { x0, y0, x1, y1 };
+  }
+
   function play() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const canvas = document.createElement("canvas");
     canvas.setAttribute("aria-hidden", "true");
-    canvas.style.cssText = "position:fixed;inset:0;width:100%;height:100%;z-index:9998;pointer-events:none";
+    canvas.style.cssText = "position:fixed;inset:0;width:100%;height:100%;z-index:55;pointer-events:none";
     document.body.appendChild(canvas);
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -85,7 +96,7 @@
     resize();
     window.addEventListener("resize", resize);
 
-    const size = Math.max(20, Math.min(42, Math.min(w, h) * 0.058));
+    const size = Math.max(16, Math.min(30, Math.min(w, h) * 0.042));
     const flyers = [];
     for (let i = 0; i < COUNT; i += 1) {
       const color = i % PALETTE.length;
@@ -93,18 +104,15 @@
       // ~1.25 rad = gần như nhìn từ bên hông (cánh vỗ lên xuống)
       const roll = (0.1 + Math.random() * 1.15) * (Math.random() < 0.5 ? 1 : -1);
       // Kích cỡ ngẫu nhiên, nhỏ hơn trước (trước: 0.8–1.3 × size)
-      const sizeK = 0.45 + Math.random() * 0.6;
+      const sizeK = 0.4 + Math.random() * 0.45;
       flyers.push({
         color,
         wing: makeWing(),
-        delay: 0.6 + i * 0.5 + Math.random() * 0.6,
-        duration: 7 + Math.random() * 3,
-        x0: -50 + Math.random() * w * 0.16,
-        y0: h * (0.84 + Math.random() * 0.14) + 40,
-        x1: w * (0.84 + Math.random() * 0.14) + 50,
-        y1: -50 + Math.random() * h * 0.16,
-        sway: (0.04 + Math.random() * 0.05) * h,
-        waves: 2 + Math.random() * 2,
+        delay: 0.5 + i * 0.3 + Math.random() * 0.5,
+        duration: 3.6 + Math.random() * 2,
+        ...route(w, h, i),
+        sway: (0.07 + Math.random() * 0.1) * h,
+        waves: 2 + Math.random() * 3,
         seed: Math.random() * TAU,
         rate: 11 + Math.random() * 5,
         roll,
