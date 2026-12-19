@@ -42,6 +42,11 @@
     document.body.appendChild(root);
     root.querySelector(".sv-btn").addEventListener("click", open);
     root.querySelector(".sv-back").addEventListener("click", close);
+    const ttl = root.querySelector(".sv-title");
+    ttl.setAttribute("role", "button");
+    ttl.setAttribute("tabindex", "0");
+    ttl.addEventListener("click", close);
+    ttl.addEventListener("keydown", (e) => (e.key === "Enter" || e.key === " ") && close());
 
     hanzi = document.createElement("div");
     hanzi.className = "sv-hanzi";
@@ -94,10 +99,11 @@
   }
 
   // ---- Sương trắng bao phủ, rơi nhanh xuống ----
-  function runFall(done, reveal) {
+  function runFall(done, reveal, reverse = false) {
     const fogs = App.ink && App.ink.lightFog ? App.ink.lightFog() : [];
     fallCanvas = document.createElement("canvas");
     fallCanvas.id = "svFall";
+    if (reverse) fallCanvas.style.transform = "scaleY(-1)";
     document.body.appendChild(fallCanvas);
     const w = window.innerWidth;
     const h = window.innerHeight;
@@ -173,9 +179,9 @@
       // Dưới màn sương trắng dày: đổi sang tranh đen trắng mới
       if (!swapped && p >= 0.36) {
         swapped = true;
-        if (App.ink && App.ink.setMode) App.ink.setMode("mono");
+        if (App.ink && App.ink.setMode) App.ink.setMode(reverse ? "color" : "mono");
       }
-      if (!revealed && p >= 0.62) {
+      if (!revealed && p >= (reverse ? 0.36 : 0.62)) {
         revealed = true;
         reveal();
       }
@@ -232,15 +238,28 @@
     );
   }
 
+  // Quay lại nền ban đầu: sương trắng bốc ngược lên, đổi lại tranh màu rồi hiện nút
   function close() {
-    if (busy) return;
-    document.body.classList.remove("sv-open");
-    // Hàng thơ mờ đi; cho animation chạy lại ở lần mở sau
-    root.querySelectorAll(".sv-row").forEach((r) => {
-      r.style.animation = "none";
-      void r.offsetWidth;
-      r.style.animation = "";
-    });
+    if (busy || !document.body.classList.contains("sv-open")) return;
+    busy = true;
+    document.body.classList.add("sv-falling");
+    runFall(
+      () => {
+        busy = false;
+        document.body.classList.remove("sv-falling");
+      },
+      () => {
+        clearInterval(spawnTimer);
+        hanzi.textContent = "";
+        document.body.classList.remove("sv-open");
+        root.querySelectorAll(".sv-row").forEach((r) => {
+          r.style.animation = "none";
+          void r.offsetWidth;
+          r.style.animation = "";
+        });
+      },
+      true
+    );
   }
 
   App.sonVanKy = { mount };

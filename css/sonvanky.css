@@ -172,3 +172,5 @@ body.sv-falling .sv-hanzi { opacity: 0; transition: opacity .6s ease; }
   .sv-head { flex-direction: column; align-items: center; }
   .sv-head .sv-back { position: static; transform: none; margin-top: 2px; }
 }
+
+.sv-title { cursor: pointer; }
