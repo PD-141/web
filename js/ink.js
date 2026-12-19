@@ -7,6 +7,7 @@
   const SPLASH = 5.6; // giây cho hiệu ứng giọt mực toàn màn hình (lần đầu vào)
   const SEEN = "pd.inkSeen";
   // Các lần vào sau: giọt mực chạy nhanh hơn, gói trong một khung giữa trang thay vì phủ cả màn hình
+  const FULL_EVERY_TIME = true;
   const PANEL_SPEED = 1.6;
   const PANEL_CLIP = "inset(20% 18% 16% 18% round 26px)";
   let panelMode = false;
@@ -1297,7 +1298,8 @@
   }
 
   function open() {
-    const full = firstVisit();
+    // Giọt mực luôn toàn màn hình (đổi FULL_EVERY_TIME thành false để các lần sau chạy bản khung nhỏ)
+    const full = FULL_EVERY_TIME || firstVisit();
     panelMode = !full;
     ending = false;
     document.body.classList.add("ink-mode");
