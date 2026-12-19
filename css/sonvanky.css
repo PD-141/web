@@ -86,7 +86,8 @@ body.sv-open .sv-btn { opacity: 0; transform: translateX(-50%) scale(1.25); filt
 }
 .sv-panel::-webkit-scrollbar { display: none; }
 body.sv-open .sv-panel { opacity: 1; visibility: visible; transition-delay: 0s; }
-.sv-head { display: flex; align-items: baseline; justify-content: space-between; margin: 0 4px 14px; }
+.sv-head { position: relative; display: flex; align-items: baseline; justify-content: center; margin: 0 4px 14px; }
+.sv-head .sv-back { position: absolute; right: 0; top: 50%; transform: translateY(-50%); }
 .sv-title { margin: 0; font: 400 clamp(2.2rem, 5vw, 3rem)/1.1 "SVK Vibes", cursive; color: #14181b; text-shadow: 0 0 12px rgba(255, 255, 255, .8); }
 .sv-back {
   border: 0;
@@ -165,4 +166,9 @@ body.sv-falling .sv-hanzi { opacity: 0; transition: opacity .6s ease; }
   .sv-btn { top: 22vh; padding-inline: 24px; }
   .sv-btn__vi { font-size: 2.6rem; }
   .sv-panel { top: 128px; }
+}
+
+@media (max-width: 560px) {
+  .sv-head { flex-direction: column; align-items: center; }
+  .sv-head .sv-back { position: static; transform: none; margin-top: 2px; }
 }
