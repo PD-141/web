@@ -78,7 +78,6 @@
   function onReady() {
     active = true;
     document.body.classList.add("sv-ready");
-    startHanzi();
   }
 
   function onClosed() {
@@ -118,6 +117,7 @@
     const streaks = Array.from({ length: 46 }, () => ({ x: Math.random() * w, y0: Math.random() * h * 1.4, len: 0.08 + Math.random() * 0.3, v: 0.9 + Math.random() * 1.3, a: 0.18 + Math.random() * 0.3 }));
     const t0 = performance.now();
     let revealed = false;
+    let swapped = false;
 
     const frame = (now) => {
       const t = (now - t0) / 1000;
@@ -170,6 +170,11 @@
       // Cảnh phóng to dần như đang lao vào
       if (inkEl) inkEl.style.transform = `scale(${1 + 0.32 * ease(clamp(p / 0.7)) * (1 - ease(clamp((p - 0.7) / 0.3)))})`;
 
+      // Dưới màn sương trắng dày: đổi sang tranh đen trắng mới
+      if (!swapped && p >= 0.36) {
+        swapped = true;
+        if (App.ink && App.ink.setMode) App.ink.setMode("mono");
+      }
       if (!revealed && p >= 0.62) {
         revealed = true;
         reveal();
@@ -213,7 +218,10 @@
         busy = false;
         document.body.classList.remove("sv-falling");
       },
-      () => document.body.classList.add("sv-open")
+      () => {
+        document.body.classList.add("sv-open");
+        startHanzi();
+      }
     );
   }
 

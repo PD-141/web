@@ -26,6 +26,10 @@
   let blooms = [];
   let drops = [];
   let lightFog = [];
+  let mode = "color"; // "color": tranh màu ban đầu, "mono": tranh đen trắng sau khi rơi
+  let monoArt = null;
+  let monoFall = null;
+  let monoTop = 0;
   let petals = [];
   let flecks = [];
   let fall = null;
@@ -694,16 +698,16 @@
     const [pc, p] = sheet();
     paper = pc;
     const tone = p.createLinearGradient(0, 0, 0, h);
-    tone.addColorStop(0, "#c4ccd1");
-    tone.addColorStop(0.42, "#e6e9ea");
-    tone.addColorStop(1, "#d3d8da");
+    tone.addColorStop(0, "#dcdcd0");
+    tone.addColorStop(0.42, "#f1ebda");
+    tone.addColorStop(1, "#e0d7c0");
     p.fillStyle = tone;
     p.fillRect(0, 0, w, h);
     for (let i = 0; i < 26; i += 1) {
       wash(p, sprites[i % 4 === 0 ? 3 : 2], rnd(0, w), rnd(0, h), rnd(120, 420), rnd(90, 300), i % 4 ? 0.16 : 0.035);
     }
     for (let i = 0; i < (w * h) / 190; i += 1) {
-      p.strokeStyle = `rgba(80,90,96,${rnd(0.03, 0.1)})`;
+      p.strokeStyle = `rgba(116,96,66,${rnd(0.03, 0.11)})`;
       p.lineWidth = rnd(0.35, 0.9);
       const x = rnd(0, w);
       const y = rnd(0, h);
@@ -713,19 +717,13 @@
       p.stroke();
     }
     const vignette = p.createRadialGradient(w / 2, h * 0.52, Math.min(w, h) * 0.35, w / 2, h * 0.52, Math.hypot(w, h) * 0.62);
-    vignette.addColorStop(0, "rgba(70,80,86,0)");
-    vignette.addColorStop(1, "rgba(70,80,86,.3)");
+    vignette.addColorStop(0, "rgba(110,84,44,0)");
+    vignette.addColorStop(1, "rgba(110,84,44,.24)");
     p.fillStyle = vignette;
     p.fillRect(0, 0, w, h);
 
     // Mây mực trên trời
     const sky = bloomPart([0, 0, w, h * 0.45], 0, 3);
-    if (!lightFog.length) lightFog = [31, 32, 33].map((k) => makeFog(k, true));
-    for (let i = 0; i < 9; i += 1) {
-      sky.globalAlpha = 0.5;
-      sky.drawImage(lightFog[i % 3], rnd(-0.2, 0.9) * w, rnd(0, h * 0.28), rnd(w * 0.5, w * 0.9), rnd(h * 0.2, h * 0.34));
-    }
-    sky.globalAlpha = 1;
     for (let i = 0; i < 12; i += 1) {
       wash(sky, sprites[i % 3 ? 1 : 3], rnd(0, w), rnd(h * 0.04, h * 0.32), rnd(w * 0.2, w * 0.45), rnd(h * 0.04, h * 0.11), rnd(0.07, 0.15), 0);
     }
@@ -774,25 +772,22 @@
     }
     strokePart([0, shore - 4, w, h], 6.4, 2.2, ripples);
 
+    // Tiền cảnh: ghềnh đá, tùng, trúc, sen, cành đào
     const rock = (x, y, half, tall, from) => mountain({ kind: 2, cx: x, base: y, half, tall, from, depth: 2, sprites });
-    // Biển mây phủ chân núi như đoạn mở đầu video: các tầng sương trắng chồng lên nhau
-    const sea = bloomPart([0, h * 0.42, w, h], 7.0, 2.2);
-    for (let i = 0; i < 16; i += 1) {
-      const y = h * (0.5 + (i % 6) * 0.08) + rnd(-20, 20);
-      sea.globalAlpha = 0.5 + 0.2 * ((i % 3) / 2);
-      sea.drawImage(lightFog[i % 3], rnd(-0.25, 0.95) * w, y, rnd(w * 0.55, w * 1.0), rnd(h * 0.2, h * 0.34));
-    }
-    sea.globalAlpha = 1;
-
-    // Tiền cảnh: ghềnh đá và tùng cổ hai bên
     const stand = rock(w * 0.04, h * 1.04, unit * 1.15, unit * 0.75, 7.2);
-    const standR = rock(w * 0.99, h * 1.05, unit * 0.95, unit * 0.6, 7.4);
+    rock(w * 0.99, h * 1.05, unit * 0.95, unit * 0.6, 7.4);
     const s2 = unit * 1.5;
     const perch = bloomPart([0, 0, w, h], 8.1, 2.2);
     pine(perch, stand.summit[0] + unit * 0.05, stand.summit[1] + unit * 0.1, s2, 0.8);
-    pine(perch, standR.summit[0] - unit * 0.1, standR.summit[1] + unit * 0.14, s2 * 0.78, -0.8);
     cliffPine(perch, unit * 0.12, stand.summit[1] + unit * 0.3, unit * 0.34, -0.5);
     boulder(perch, stand.summit[0] + unit * 0.3, stand.summit[1] + unit * 0.3, unit * 0.2, unit * 0.14);
+    const grass = bloomPart([w * 0.93 - unit * 0.9, h - unit * 1.8, w, h], 8.6, 1.8);
+    bamboo(grass, w * 0.93, h * 1.02, unit * 1.3, 1);
+    const pond = bloomPart([0, h * 0.9, w, h], 9, 1.6);
+    [[0.26, 0.95, 0.2], [0.32, 0.975, 0.26], [0.23, 0.99, 0.15], [0.7, 0.965, 0.2], [0.76, 0.99, 0.16]].forEach(([x, y, r]) => lotus(pond, x * w, y * h, unit * r, sprites));
+    const reach = Math.min(unit * 1.7, w * 0.42);
+    const bough = bloomPart([w * 1.01 - reach * 1.15, 0, w, h * 0.15 + reach * 0.8], 9.3, 2.0, [0, 1, 2, 3, 4].map((i) => [w - (i / 4) * reach, h * 0.15 + reach * 0.2, i * 0.12]));
+    blossom(bough, w * 1.01, h * 0.15, reach, -1);
 
     const [mc, mg] = sheet(512, 128, 1);
     const glow = mg.createRadialGradient(64, 64, 0, 64, 64, 64);
@@ -803,8 +798,19 @@
     mg.fillRect(0, 0, 128, 128);
     mist = mc;
 
-    petals = [];
-    flecks = [];
+    const [pt, pg] = sheet(24, 24, 1);
+    pg.fillStyle = "rgba(206,96,110,.85)";
+    pg.beginPath();
+    pg.moveTo(2, 12);
+    pg.bezierCurveTo(6, 2, 20, 3, 22, 10);
+    pg.lineTo(19, 12);
+    pg.lineTo(22, 15);
+    pg.bezierCurveTo(16, 22, 6, 20, 2, 12);
+    pg.fill();
+    petal = pt;
+
+    petals = Array.from({ length: narrow ? 16 : 30 }, () => ({ x: rnd(), y: rnd(), s: rnd(6, 13), v: rnd(0.025, 0.06), p: rnd(0, TAU) }));
+    flecks = Array.from({ length: narrow ? 30 : 60 }, () => ({ x: rnd(), y: rnd(0.1, 0.9), r: rnd(0.6, 1.8), p: rnd(0, TAU) }));
 
     const [ac, ag] = sheet();
     layers.forEach((l) => {
@@ -813,23 +819,7 @@
       l.c.width = l.c.height = 1;
     });
     layers = [];
-    // Đổi cả tranh sang đen trắng thủy mặc, hơi ngả xanh lạnh
-    gray(ac);
-    gray(paper);
     art = ac;
-  }
-
-  function gray(c) {
-    const g = c.getContext("2d");
-    const img = g.getImageData(0, 0, c.width, c.height);
-    const d = img.data;
-    for (let i = 0; i < d.length; i += 4) {
-      const v = d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114;
-      d[i] = v * 0.97;
-      d[i + 1] = v * 0.99;
-      d[i + 2] = Math.min(255, v * 1.03);
-    }
-    g.putImageData(img, 0, 0);
   }
 
   const put = (g, l) => g.drawImage(l.c, l.x, l.y, l.w, l.h);
@@ -941,8 +931,251 @@
     ctx.globalAlpha = 1;
   }
 
+  // ===== Tranh đen trắng sau khi rơi: sương mù dày, vách đá có thác bên trái, tùng cổ hai bên, đảo đá và thuyền nhỏ =====
+  function getLightFog() {
+    if (!lightFog.length) lightFog = [31, 32, 33].map((k) => makeFog(k, true));
+    return lightFog;
+  }
+
+  function gray(c) {
+    const g = c.getContext("2d");
+    const img = g.getImageData(0, 0, c.width, c.height);
+    const d = img.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const v = d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114;
+      d[i] = v * 0.97;
+      d[i + 1] = v * 0.99;
+      d[i + 2] = Math.min(255, v * 1.03);
+    }
+    g.putImageData(img, 0, 0);
+  }
+
+  // Cành tùng vươn từ mép tranh: thân xoắn, nhánh con, tán lá kim sẫm xếp từng tầng
+  function pineBranch(g, x0, y0, len, dir, s, droop, sprites) {
+    const main = curve([x0, y0], [x0 + dir * len * 0.3, y0 - s * 0.1], [x0 + dir * len * 0.66, y0 + droop * 0.6], [x0 + dir * len, y0 + droop], 30);
+    limb(g, main, s * 0.085, 1.2, "rgba(30,26,24,.95)");
+    const pads = [];
+    [0.3, 0.46, 0.62, 0.78, 0.94].forEach((q, n) => {
+      const [bx, by] = main[Math.floor(q * (main.length - 1))];
+      const up = n % 2 ? 1 : -1;
+      const l = s * rnd(0.22, 0.4) * (1 - q * 0.4);
+      const ex = bx + dir * l * rnd(0.6, 1.1);
+      const ey = by + up * s * rnd(0.12, 0.32);
+      limb(g, curve([bx, by], [bx + dir * l * 0.3, by + up * s * 0.05], [bx + dir * l * 0.7, ey - up * s * 0.04], [ex, ey], 14), s * 0.032, 0.8, "rgba(30,26,24,.92)");
+      pads.push([ex, ey - s * 0.02, s * rnd(0.2, 0.3)]);
+    });
+    pads.push([main[main.length - 1][0], main[main.length - 1][1] - s * 0.04, s * 0.28]);
+    pads.forEach(([px, py, half]) => {
+      wash(g, sprites[0], px, py + s * 0.01, half * 3.4, half * 1.7, 0.42, rnd(-0.3, 0.3));
+      // Cành con mảnh xoắn quanh tán
+      for (let k = 0; k < 7; k += 1) {
+        const a = rnd(-0.9, 0.5) + (dir < 0 ? Math.PI : 0);
+        const l = half * rnd(0.7, 1.6);
+        brush(g, curve([px, py + half * 0.2], [px + Math.cos(a) * l * 0.3, py + Math.sin(a) * l * 0.2 + 4], [px + Math.cos(a) * l * 0.7, py + Math.sin(a) * l * 0.5 - 4], [px + Math.cos(a) * l, py + Math.sin(a) * l * 0.55], 9), rnd(0.8, 1.8), rnd(0.5, 0.85), INK);
+      }
+      needlePad(g, px, py, half, s * 0.1);
+      needlePad(g, px - dir * half * 0.35, py + s * 0.035, half * 0.85, s * 0.09);
+      needlePad(g, px + dir * half * 0.3, py - s * 0.03, half * 0.7, s * 0.08);
+    });
+  }
+
+  function composeMono() {
+    seed = 41;
+    layers = [];
+    const w = width;
+    const h = height;
+    monoTop = Math.min(128, h * 0.18);
+    const unit = Math.min(h * 0.22, w * 0.3);
+    const lf = getLightFog();
+    const sprites = [makeBloom(INK, 1), makeBloom(BLUE, 2), makeBloom("240,236,224", 3), makeBloom(JADE, 4)];
+
+    // Trời: xanh xám nhạt ở góc, mây trắng dày, mặt nước trắng ngả lục nhạt
+    const sky = bloomPart([0, 0, w, h], 0, 1);
+    const grad = sky.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, "#a8b8c3");
+    grad.addColorStop(0.3, "#e3e8ea");
+    grad.addColorStop(0.55, "#f2f4f4");
+    grad.addColorStop(0.72, "#d9e8e5");
+    grad.addColorStop(1, "#e6efed");
+    sky.fillStyle = grad;
+    sky.fillRect(0, 0, w, h);
+    const corner = sky.createRadialGradient(w * 0.28, 0, 0, w * 0.28, 0, w * 0.34);
+    corner.addColorStop(0, "rgba(146,172,192,.55)");
+    corner.addColorStop(1, "rgba(146,172,192,0)");
+    sky.fillStyle = corner;
+    sky.fillRect(0, 0, w, h * 0.4);
+    for (let i = 0; i < 12; i += 1) {
+      sky.globalAlpha = 0.5;
+      sky.drawImage(lf[i % 3], rnd(0.05, 0.85) * w, rnd(0, 0.28) * h, rnd(0.35, 0.65) * w, rnd(0.18, 0.3) * h);
+      wash(sky, sprites[0], rnd(0.3, 0.95) * w, rnd(0.04, 0.3) * h, rnd(w * 0.14, w * 0.3), rnd(h * 0.04, h * 0.1), 0.05, 0);
+    }
+    sky.globalAlpha = 1;
+
+    // Núi xa nhiều tầng ở bên phải, tan trong sương
+    const m = (kind, x, y, half, tall, depth) => mountain({ kind, cx: w * x, base: h * y, half: w * half, tall: h * tall, from: 0, depth, sprites });
+    m(0, 0.86, 0.66, 0.3, 0.34, 0);
+    m(1, 0.68, 0.7, 0.2, 0.24, 0);
+    const isle = m(2, 0.585, 0.79, 0.085, 0.085, 2);
+    const top = bloomPart([0, 0, w, h], 0, 1);
+    cliffPine(top, w * 0.58, isle.summit[1] + 6, unit * 0.34, 0.5);
+
+    // Vách đá cao bên trái, thác chảy xuống rồi tan thành sương
+    const cliff = bloomPart([0, 0, w * 0.45, h * 0.8], 0, 1);
+    const edge = jag([[w * 0.27, -4], [w * 0.31, h * 0.04], [w * 0.37, h * 0.085], [w * 0.385, h * 0.14], [w * 0.355, h * 0.24], [w * 0.365, h * 0.4], [w * 0.345, h * 0.55], [w * 0.385, h * 0.66], [w * 0.34, h * 0.76]], 4, 0.05);
+    cliff.save();
+    trace(cliff, [[-10, -10]].concat(edge, [[-10, h * 0.78]]));
+    cliff.clip();
+    const rock = cliff.createLinearGradient(0, 0, w * 0.4, 0);
+    rock.addColorStop(0, "#2f3437");
+    rock.addColorStop(0.55, "#5d6568");
+    rock.addColorStop(1, "#a9b0b2");
+    cliff.fillStyle = rock;
+    cliff.fillRect(0, 0, w * 0.45, h * 0.8);
+    for (let i = 0; i < 260; i += 1) {
+      const x = rnd(0, w * 0.4);
+      const y = rnd(0, h * 0.6);
+      const len = rnd(26, 150);
+      cliff.strokeStyle = rnd() < 0.3 ? `rgba(225,230,232,${rnd(0.06, 0.2)})` : `rgba(14,18,20,${rnd(0.12, 0.4)})`;
+      cliff.lineWidth = rnd(0.6, 1.8);
+      cliff.beginPath();
+      cliff.moveTo(x, y);
+      cliff.lineTo(x + rnd(-6, 8), y + len);
+      cliff.stroke();
+    }
+    // Sương loang trên mặt vách và tan dần về chân
+    for (let i = 0; i < 7; i += 1) {
+      cliff.globalAlpha = 0.55;
+      cliff.drawImage(lf[i % 3], rnd(-0.1, 0.25) * w, h * (0.12 + i * 0.09), w * rnd(0.3, 0.5), h * rnd(0.14, 0.22));
+    }
+    cliff.globalAlpha = 1;
+    cliff.globalCompositeOperation = "destination-out";
+    const melt = cliff.createLinearGradient(0, h * 0.38, 0, h * 0.78);
+    melt.addColorStop(0, "rgba(0,0,0,0)");
+    melt.addColorStop(1, "rgba(0,0,0,1)");
+    cliff.fillStyle = melt;
+    cliff.fillRect(0, h * 0.38, w * 0.45, h * 0.42);
+    cliff.restore();
+    const crest = bloomPart([w * 0.2, 0, w * 0.45, h * 0.3], 0, 1);
+    for (let i = 0; i < 10; i += 1) wash(crest, sprites[0], w * rnd(0.26, 0.38), h * rnd(0.03, 0.12), unit * rnd(0.3, 0.6), unit * rnd(0.12, 0.3), 0.4, rnd(-0.4, 0.4));
+    cliffPine(crest, w * 0.345, h * 0.095, unit * 0.32, 0.8);
+    cliffPine(crest, w * 0.31, h * 0.055, unit * 0.22, 0.6);
+
+    // Thác nước
+    const fx = w * 0.322;
+    const ftop = h * 0.2;
+    const fbot = h * 0.64;
+    const fw = Math.max(5, w * 0.0095);
+    const fall = bloomPart([fx - 120, ftop - 20, fx + 120, fbot + 40], 0, 1);
+    fall.shadowColor = "rgba(255,255,255,.9)";
+    fall.shadowBlur = 16;
+    const fg = fall.createLinearGradient(0, ftop, 0, fbot);
+    fg.addColorStop(0, "rgba(252,252,250,.98)");
+    fg.addColorStop(0.7, "rgba(248,250,250,.85)");
+    fg.addColorStop(1, "rgba(248,250,250,0)");
+    fall.fillStyle = fg;
+    fall.fillRect(fx - fw / 2, ftop, fw, fbot - ftop);
+    fall.shadowBlur = 0;
+    const Y = (y) => monoTop + (y * (h - monoTop)) / h;
+    monoFall = { x: fx, top: Y(ftop), bottom: Y(fbot), w: fw };
+
+    // Biển sương trắng phủ chân núi và mặt hồ
+    const sea = bloomPart([0, h * 0.3, w, h], 0, 1);
+    for (let i = 0; i < 22; i += 1) {
+      const yy = h * (0.38 + (i % 7) * 0.09) + rnd(-18, 18);
+      sea.globalAlpha = 0.5 + 0.3 * ((i % 4) / 3);
+      sea.drawImage(lf[i % 3], rnd(-0.3, 0.9) * w, yy, rnd(0.5, 1.0) * w, rnd(0.2, 0.34) * h);
+    }
+    sea.globalAlpha = 1;
+
+    // Tiền cảnh: tùng cổ vươn từ hai bên, ghềnh đá sẫm góc phải
+    const fgl = bloomPart([0, 0, w, h], 0, 1);
+    pineBranch(fgl, -30, h * 0.52, w * 0.36, 1, unit * 1.5, h * 0.04, sprites);
+    pineBranch(fgl, -30, h * 0.24, w * 0.24, 1, unit * 1.05, h * 0.06, sprites);
+    pineBranch(fgl, -30, h * 0.8, w * 0.17, 1, unit * 0.8, -h * 0.05, sprites);
+    pineBranch(fgl, w + 30, h * 0.1, w * 0.24, -1, unit * 1.2, h * 0.09, sprites);
+    pineBranch(fgl, w + 30, h * 0.66, w * 0.16, -1, unit * 0.9, h * 0.04, sprites);
+    boulder(fgl, w * 0.9, h * 1.02, unit * 1.3, unit * 0.85);
+    boulder(fgl, w * 0.74, h * 1.04, unit * 0.9, unit * 0.45);
+    boulder(fgl, w * 0.99, h * 0.9, unit * 0.7, unit * 0.9);
+
+    const [ac, ag] = sheet();
+    layers.forEach((l) => {
+      if (l.strokes) paintStrokes(l);
+      put(ag, l);
+      l.c.width = l.c.height = 1;
+    });
+    layers = [];
+    // Phần trên cùng bị menu và dải thông báo che, nên nén cả bố cục xuống dưới chúng
+    const [fc, fz] = sheet();
+    fz.drawImage(ac, 0, 0, ac.width, Math.max(2, ac.height * 0.01), 0, 0, w, monoTop + 2);
+    fz.drawImage(ac, 0, 0, ac.width, ac.height, 0, monoTop, w, h - monoTop);
+    gray(fc);
+    monoArt = fc;
+  }
+
+  function setMode(m) {
+    if (m === "mono" && !monoArt) composeMono();
+    mode = m;
+  }
+
+  function sceneMono(t) {
+    ctx.drawImage(monoArt, 0, 0, width, height);
+    const alive = ease(clamp(t / 1.5));
+
+    // Sương trôi chậm qua mặt hồ và chân núi
+    [[0.56, 6, 0.4, 0], [0.7, -4, 0.45, 1], [0.84, 5, 0.4, 2]].forEach(([y, v, a, k], i) => {
+      const bw = width * 0.9;
+      const span = width + bw;
+      const x = ((((t * v + i * span * 0.37) % span) + span) % span) - bw;
+      ctx.globalAlpha = a * alive;
+      ctx.drawImage(lightFog[k % 3], x, height * y - height * 0.12, bw, height * 0.26);
+    });
+
+    // Nước chảy trên thác
+    if (monoFall) {
+      const { x, top, bottom, w } = monoFall;
+      ctx.globalAlpha = alive;
+      ctx.lineCap = "round";
+      for (let i = 0; i < 16; i += 1) {
+        const p = (t * 0.45 + i * 0.0625) % 1;
+        const y = top + p * (bottom - top);
+        ctx.strokeStyle = `rgba(255,255,255,${0.7 * (1 - p)})`;
+        ctx.lineWidth = 1 + (i % 3) * 0.5;
+        ctx.beginPath();
+        ctx.moveTo(x + Math.sin(i * 5) * w * 0.35, y);
+        ctx.lineTo(x + Math.sin(i * 5) * w * 0.35, y + 12 + p * 22);
+        ctx.stroke();
+      }
+    }
+
+    // Thuyền nhỏ giữa biển sương
+    ctx.globalAlpha = alive;
+    const bs = Math.min(Math.max(width * 0.022, 16), 34);
+    boat(width * 0.52 + Math.sin(t * 0.07) * width * 0.02, monoTop + (height - monoTop) * 0.86 + Math.sin(t * 1.1) * 1.2, bs);
+    ctx.globalAlpha = 1;
+  }
+
   function scene(t) {
+    if (mode === "mono" && monoArt) {
+      sceneMono(t);
+      return;
+    }
     ctx.drawImage(paper, 0, 0, width, height);
+
+    // Vầng nhật nhạt có quầng
+    const rise = ease(clamp((t - 0.8) / 2.5));
+    const sx = width * (width < 700 ? 0.26 : 0.31);
+    const sy = height * (width < 700 ? 0.3 : 0.27) + (1 - rise) * 24;
+    const sr = Math.min(width, height) * 0.055;
+    const halo = ctx.createRadialGradient(sx, sy, sr * 0.7, sx, sy, sr * 3.4);
+    halo.addColorStop(0, `rgba(214,128,92,${0.32 * rise})`);
+    halo.addColorStop(1, "rgba(214,128,92,0)");
+    ctx.fillStyle = halo;
+    ctx.fillRect(sx - sr * 4, sy - sr * 4, sr * 8, sr * 8);
+    ctx.fillStyle = `rgba(184,74,54,${0.78 * rise})`;
+    ctx.beginPath();
+    ctx.arc(sx, sy, sr, 0, TAU);
+    ctx.fill();
 
     paintArt(t);
 
@@ -1011,6 +1244,25 @@
       crane(fly + dx, height * 0.27 + dy + Math.sin(t * 0.8 + i) * 8, cs * k, Math.sin(t * 2.6 + i * 1.3));
     });
 
+    // Cánh đào rơi và bụi kim
+    ctx.globalAlpha = alive;
+    petals.forEach((f) => {
+      const y = ((f.y + t * f.v) % 1.1) * height - 24;
+      const x = ((((f.x - t * f.v * 0.45) % 1) + 1) % 1) * width + Math.sin(t * 1.1 + f.p) * 24;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(t * 0.8 + f.p);
+      ctx.scale(1, 0.35 + Math.abs(Math.sin(t * 1.6 + f.p)) * 0.65);
+      ctx.drawImage(petal, -f.s / 2, -f.s / 2, f.s, f.s);
+      ctx.restore();
+    });
+    ctx.fillStyle = "#b9924a";
+    flecks.forEach((f) => {
+      ctx.globalAlpha = alive * (0.15 + 0.5 * Math.max(0, Math.sin(t * 1.4 + f.p)));
+      ctx.beginPath();
+      ctx.arc((f.x * width + t * 5) % width, f.y * height + Math.sin(t * 0.5 + f.p) * 10, f.r, 0, TAU);
+      ctx.fill();
+    });
     ctx.globalAlpha = 1;
   }
 
@@ -1141,6 +1393,8 @@
     tint = sheet(width, height, 1);
     brushed = sheet();
     compose();
+    monoArt = null;
+    if (mode === "mono") composeMono();
   }
 
   // Giọt mực toàn màn hình chỉ chạy lần đầu vào web; những lần sau chỉ loang tranh ngay trong trang
@@ -1323,6 +1577,8 @@
 
   function close() {
     document.body.classList.remove("ink-mode", "ink-quick");
+    mode = "color";
+    monoArt = null;
     window.dispatchEvent(new Event("ink-closed"));
     canvas.hidden = true;
     splash.hidden = true;
@@ -1372,5 +1628,5 @@
     update();
   }
 
-  App.ink = { init, lightFog: () => lightFog };
+  App.ink = { init, lightFog: getLightFog, setMode };
 })(window.App = window.App || {});
