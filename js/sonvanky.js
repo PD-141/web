@@ -23,7 +23,7 @@
       const r = await fetch("data/son-van-ky.json", { cache: "no-store" });
       rowsData = await r.json();
     } catch (e) {
-      rowsData = { title: "Sơn Vân Ký", rows: [{ title: "Đang bổ sung", text: "Những trang tài liệu rồi sẽ về đây, từng dòng một, nhẹ như mây." }] };
+      rowsData = { title: "Sơn Vân Ký", rows: [{ lines: ["Đang bổ sung"], author: "" }] };
     }
     return rowsData;
   }
@@ -201,13 +201,20 @@
         const li = document.createElement("li");
         li.className = "sv-row";
         li.style.setProperty("--i", i);
-        const h = document.createElement("h3");
-        h.className = "sv-row__title";
-        h.textContent = r.title;
         const p = document.createElement("p");
         p.className = "sv-row__text";
-        p.textContent = r.text;
-        li.append(h, p);
+        (r.lines || [r.text]).forEach((ln) => {
+          const sp = document.createElement("span");
+          sp.textContent = ln;
+          p.appendChild(sp);
+        });
+        li.appendChild(p);
+        if (r.author) {
+          const au = document.createElement("span");
+          au.className = "sv-row__author";
+          au.textContent = r.author;
+          li.appendChild(au);
+        }
         list.appendChild(li);
       });
     }
