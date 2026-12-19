@@ -1142,6 +1142,8 @@
       }
     }
     if (t < splashLen - 0.6) ctx.drawImage(paper, 0, 0, width, height);
+    // Gần cuối hiệu ứng giọt mực, menu hiện lại ngay trên lớp mực (không bị che)
+    if (t >= splashLen - 1.4 && document.body.classList.contains("ink-hide-nav")) document.body.classList.remove("ink-hide-nav");
     if (t >= splashLen - 0.6) scene(Math.max(0, (now - start) / 1000));
     raf = requestAnimationFrame(frame);
   }

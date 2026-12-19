@@ -77,3 +77,6 @@ body.ink-hide-nav .navbar,
 body.ink-hide-nav .announcement,
 body.ink-hide-nav #player { opacity: 0; pointer-events: none; }
 body.ink-hide-nav .navbar * { visibility: hidden; transition: visibility 0s linear 0.9s; }
+
+/* Menu nằm trên lớp sương và lớp giọt mực suốt quá trình chuyển trang */
+body.ink-fog .navbar { z-index: 65; }
