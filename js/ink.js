@@ -1344,6 +1344,36 @@
     g.fillStyle = wat;
     g.fillRect(0, h * 0.78, w, h * 0.22);
 
+    // Bóng núi và đảo đá phản chiếu xuống mặt hồ phía phải
+    const rax = h * 0.79;
+    const [sc, sg] = sheet();
+    sg.drawImage(ac, 0, 0, w, h);
+    g.save();
+    g.beginPath();
+    g.rect(w * 0.38, rax, w * 0.62, h - rax);
+    g.clip();
+    g.filter = "blur(2.5px)";
+    g.globalAlpha = 0.5;
+    g.translate(0, 2 * rax);
+    g.scale(1, -1);
+    g.drawImage(sc, 0, 0, w, h);
+    g.restore();
+    const rf = g.createLinearGradient(0, rax, 0, rax + h * 0.16);
+    rf.addColorStop(0, "rgba(222,236,234,.05)");
+    rf.addColorStop(1, "rgba(222,236,234,.92)");
+    g.fillStyle = rf;
+    g.fillRect(w * 0.38, rax, w * 0.62, h * 0.16);
+    for (let i = 0; i < 26; i += 1) {
+      const ly = rax + rnd(2, h * 0.13);
+      const lx = rnd(0.4, 0.95) * w;
+      g.strokeStyle = `rgba(244,249,249,${rnd(0.4, 0.8)})`;
+      g.lineWidth = rnd(0.9, 2.2);
+      g.beginPath();
+      g.moveTo(lx, ly);
+      g.lineTo(lx + rnd(30, 120), ly);
+      g.stroke();
+    }
+
     // Chân vách: đá tảng sẫm chạm mặt nước, gợn sóng và làn sương mỏng
     const [rc, rg] = sheet();
     [[0.31, 0.775, 0.34, 0.17], [0.24, 0.79, 0.4, 0.2], [0.12, 0.8, 0.5, 0.22], [0.355, 0.8, 0.22, 0.12], [0.03, 0.8, 0.5, 0.2]].forEach(([x, y, a, b]) => boulder(rg, w * x, h * y, unit * a, unit * b));
