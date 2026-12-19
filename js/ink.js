@@ -1345,7 +1345,36 @@
     g.fillRect(0, h * 0.78, w, h * 0.22);
 
     // Chân vách: đá tảng sẫm chạm mặt nước, gợn sóng và làn sương mỏng
-    [[0.31, 0.775, 0.34, 0.17], [0.24, 0.79, 0.4, 0.2], [0.12, 0.8, 0.5, 0.22], [0.355, 0.8, 0.22, 0.12], [0.03, 0.8, 0.5, 0.2]].forEach(([x, y, a, b]) => boulder(g, w * x, h * y, unit * a, unit * b));
+    const [rc, rg] = sheet();
+    [[0.31, 0.775, 0.34, 0.17], [0.24, 0.79, 0.4, 0.2], [0.12, 0.8, 0.5, 0.22], [0.355, 0.8, 0.22, 0.12], [0.03, 0.8, 0.5, 0.2]].forEach(([x, y, a, b]) => boulder(rg, w * x, h * y, unit * a, unit * b));
+    // Bóng đá dưới nước: lật ngược, nhòe, mờ dần theo độ sâu và vỡ thành vệt sóng
+    const axis = h * 0.795;
+    g.save();
+    g.beginPath();
+    g.rect(0, axis, w * 0.55, h - axis);
+    g.clip();
+    g.filter = "blur(3px)";
+    g.globalAlpha = 0.55;
+    g.translate(0, 2 * axis);
+    g.scale(1, -1);
+    g.drawImage(rc, 0, 0, w, h);
+    g.restore();
+    const fade = g.createLinearGradient(0, axis, 0, axis + h * 0.1);
+    fade.addColorStop(0, "rgba(222,236,234,0)");
+    fade.addColorStop(1, "rgba(222,236,234,.75)");
+    g.fillStyle = fade;
+    g.fillRect(0, axis, w * 0.55, h * 0.1);
+    for (let i = 0; i < 14; i += 1) {
+      g.strokeStyle = "rgba(240,246,246,.7)";
+      g.lineWidth = rnd(1, 2.2);
+      g.beginPath();
+      const ly = axis + rnd(3, h * 0.07);
+      const lx = rnd(0.03, 0.4) * w;
+      g.moveTo(lx, ly);
+      g.lineTo(lx + rnd(30, 110), ly);
+      g.stroke();
+    }
+    g.drawImage(rc, 0, 0, w, h);
     for (let i = 0; i < 46; i += 1) {
       const rx = rnd(0.02, 0.52) * w;
       const ry = wl + rnd(2, h * 0.2);
