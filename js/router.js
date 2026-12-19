@@ -45,11 +45,41 @@
         '<div class="placeholder">' +
         '<h2 class="placeholder__title"></h2>' +
         '<img alt="">' +
+        '<div class="placeholder__progress" role="progressbar" aria-valuemin="0" aria-valuemax="100">' +
+        '<div class="placeholder__bar"><span></span></div>' +
+        '<div class="placeholder__pct">0%</div>' +
+        "</div>" +
         "</div>";
-      $(".placeholder__title", page).textContent = placeholder.title;
       $("img", page).src = placeholder.image;
+      setupProgress(page, placeholder);
       view.appendChild(page);
     });
+  }
+
+  // Thanh tiến độ: 0% từ ngày bắt đầu, đủ 100% sau số ngày cấu hình
+  function setupProgress(page, ph) {
+    const title = $(".placeholder__title", page);
+    const box = $(".placeholder__progress", page);
+    const fill = $(".placeholder__bar span", page);
+    const pct = $(".placeholder__pct", page);
+    const cfg = ph.progress;
+    if (!cfg) {
+      title.textContent = ph.title;
+      box.hidden = true;
+      return;
+    }
+    const start = new Date(cfg.start[0], cfg.start[1] - 1, cfg.start[2]).getTime();
+    const total = cfg.days * 86400000;
+    const update = () => {
+      const v = Math.min(1, Math.max(0, (Date.now() - start) / total));
+      const shown = v >= 1 ? 100 : Math.floor(v * 1000) / 10;
+      fill.style.width = `${shown}%`;
+      pct.textContent = `${shown}%`;
+      box.setAttribute("aria-valuenow", String(shown));
+      title.textContent = v >= 1 ? cfg.doneTitle : ph.title;
+    };
+    update();
+    window.setInterval(update, 60000);
   }
 
   function resolveId() {

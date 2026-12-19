@@ -10,9 +10,8 @@
   z-index: 3;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 1.6s ease;
 }
-body.sv-ready .sv { opacity: 1; }
+body.sv-ready .sv { opacity: 1; transition: opacity 1.6s ease; }
 .sv > * { pointer-events: auto; }
 
 /* Nút thư pháp ở giữa trời */

@@ -28,13 +28,14 @@
 
     placeholder: {
       title: "Đang bổ sung dữ liệu",
-      image: "assets/images/placeholder.gif"
+      image: "assets/images/placeholder.gif",
+      progress: { start: [2026, 12, 20], days: 60, doneTitle: "Trung tâm đang xử lý quyền truy cập" }
     },
 
     nav: [
       { id: "home", label: "Trang chủ" },
       { id: "projects", label: "Cây Noel", icon: "santaHat", href: "christmas-tree.html" },
-      { id: "documents", label: "Tài liệu" },
+      { id: "documents", label: "Văn Học" },
       { id: "specs", label: "Thông số", target: "professionalSkills" },
       { id: "games", label: "Kho info game" },
       { id: "archive", label: "Kho lưu trữ" }

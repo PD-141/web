@@ -113,6 +113,37 @@ a {
   height: auto;
 }
 
+.placeholder__progress {
+  width: min(320px, 78vw);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.placeholder__bar {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(120, 130, 150, 0.22);
+  overflow: hidden;
+}
+
+.placeholder__bar span {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #6aa8ff, #b58cff);
+  transition: width 1s ease;
+}
+
+.placeholder__pct {
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
 .toast {
   position: fixed;
   left: 50%;

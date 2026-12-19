@@ -90,7 +90,7 @@
 
   function tick() {
     const now = new Date();
-    $("#infoAge").textContent = App.time.age(cfg.profile.birth, now);
+    $("#infoAge").textContent = `${App.time.age(cfg.profile.birth, now)} (14/01/2005)`;
     $("[data-clock]").textContent = App.time.dateTime(now);
   }
 

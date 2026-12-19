@@ -1544,21 +1544,6 @@
     ctx.globalAlpha = 0.55 * alive;
     ctx.drawImage(mist, path[path.length - 1][0] - 70 * k, foot - 14 + Math.sin(t * 2) * 2, 140 * k, 26);
 
-    // Thuyền câu trôi, sóng lăn tăn
-    ctx.globalAlpha = alive;
-    const bs = Math.min(Math.max(width * 0.03, 22), 46);
-    const bx = width * 0.45 + Math.sin(t * 0.07) * width * 0.09;
-    const by = height * 0.9 + Math.sin(t * 1.2) * 1.5;
-    boat(bx, by, bs);
-    ctx.lineWidth = 1;
-    for (let i = 0; i < 3; i += 1) {
-      const p = (t * 0.3 + i / 3) % 1;
-      ctx.strokeStyle = rgba(BLUE, 0.36 * (1 - p));
-      ctx.beginPath();
-      ctx.ellipse(bx, by + bs * 0.2, bs * (0.8 + p * 1.8), bs * (0.08 + p * 0.15), 0, 0.12, Math.PI - 0.12);
-      ctx.stroke();
-    }
-
     // Đàn hạc bay ngang trời
     ctx.globalAlpha = alive;
     const fly = ((t * 30) % (width + 360)) - 180;
