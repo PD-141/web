@@ -1153,7 +1153,7 @@
     smudge(w * 0.76, h * 0.36, w * 0.34, h * 0.07, 0.28, -0.05);
     for (let i = 0; i < 3; i += 1) mist(w * rnd(0.4, 0.9), h * rnd(0.34, 0.46), w * rnd(0.4, 0.6), h * rnd(0.1, 0.16), rnd(0.55, 0.8));
     // Lớp giữa, đỉnh nhọn xanh nhạt phủ tuyết
-    range(w * 0.45, w * 0.95, h * 0.68, h * 0.26, [[0.57, 0.5, 0.06], [0.72, 1, 0.075], [0.86, 0.6, 0.06]], "92,106,116", 190, true);
+    range(w * 0.45, w * 0.95, h * 0.68, h * 0.26, [[0.55, 0.45, 0.05], [0.62, 0.3, 0.03], [0.72, 1, 0.07], [0.79, 0.5, 0.03], [0.86, 0.6, 0.06]], "92,106,116", 190, true);
     smudge(w * 0.7, h * 0.52, w * 0.3, h * 0.05, 0.2, 0.05);
     for (let i = 0; i < 7; i += 1) mist(w * 0.3 + rnd(0, w * 0.2), h * rnd(0.38, 0.66), w * rnd(0.25, 0.4), h * rnd(0.16, 0.26), rnd(0.7, 0.95));
     for (let i = 0; i < 4; i += 1) mist(w * rnd(0.4, 1.0) - w * 0.2, h * rnd(0.42, 0.62), w * rnd(0.4, 0.7), h * rnd(0.14, 0.24), rnd(0.55, 0.85));
@@ -1200,10 +1200,10 @@
       gr.addColorStop(1, c2);
       cg.fillStyle = gr;
       cg.fillRect(0, 0, w * 0.5, h);
-      for (let i = 0; i < 18; i += 1) wash(cg, ink, rnd(x0, x1), rnd(0, h * 0.55), rnd(60, 200), rnd(60, 220), rnd(0.08, 0.22));
+      for (let i = 0; i < 18; i += 1) wash(cg, ink, rnd(x0, x1), rnd(0, h * 0.78), rnd(60, 200), rnd(60, 220), rnd(0.08, 0.22));
       for (let i = 0; i < strokes; i += 1) {
         const sx = rnd(x0, x1);
-        const sy = rnd(-10, h * 0.62);
+        const sy = rnd(-10, h * 0.76);
         const pts2 = [];
         let px = sx;
         let py = sy;
@@ -1220,21 +1220,47 @@
         pts2.forEach(([a, b]) => cg.lineTo(a, b));
         cg.stroke();
       }
+      // Thớ đá ngang xếp tầng và vài mảng sáng nơi ánh sáng chiếu vào
+      for (let i = 0; i < strokes * 0.3; i += 1) {
+        const sx = rnd(x0, x1);
+        const sy = rnd(0, h * 0.78);
+        cg.strokeStyle = rnd() < 0.4 ? `rgba(228,233,235,${rnd(0.06, 0.18)})` : `rgba(10,14,16,${rnd(0.1, 0.3)})`;
+        cg.lineWidth = rnd(0.6, 1.6);
+        cg.beginPath();
+        cg.moveTo(sx, sy);
+        cg.lineTo(sx + rnd(14, 60), sy + rnd(-4, 8));
+        cg.stroke();
+      }
       cg.restore();
     };
-    const backEdge = jag([[w * 0.16, -6], [w * 0.2, h * 0.025], [w * 0.27, h * 0.045], [w * 0.325, h * 0.07], [w * 0.36, h * 0.105], [w * 0.365, h * 0.17], [w * 0.345, h * 0.3], [w * 0.36, h * 0.48], [w * 0.355, h * 0.7], [w * 0.35, h * 0.84], [w * 0.15, h * 0.84]], 4, 0.04);
+    const backEdge = jag([[w * 0.16, -6], [w * 0.2, h * 0.025], [w * 0.27, h * 0.045], [w * 0.325, h * 0.07], [w * 0.36, h * 0.105], [w * 0.365, h * 0.17], [w * 0.345, h * 0.3], [w * 0.36, h * 0.48], [w * 0.355, h * 0.66], [w * 0.375, h * 0.73], [w * 0.35, h * 0.775], [w * 0.15, h * 0.78]], 4, 0.04);
     rockFill(backEdge, "#4a5154", "#8f989b", "#c7cdcf", w * 0.15, w * 0.37, 220);
-    const frontEdge = jag([[-12, -12], [w * 0.17, -12], [w * 0.2, h * 0.05], [w * 0.225, h * 0.17], [w * 0.245, h * 0.3], [w * 0.255, h * 0.4], [w * 0.215, h * 0.5], [w * 0.12, h * 0.6], [-12, h * 0.65]], 4, 0.05);
+    const frontEdge = jag([[-12, -12], [w * 0.17, -12], [w * 0.2, h * 0.05], [w * 0.225, h * 0.17], [w * 0.245, h * 0.3], [w * 0.255, h * 0.4], [w * 0.275, h * 0.55], [w * 0.255, h * 0.67], [w * 0.285, h * 0.74], [w * 0.22, h * 0.775], [w * 0.1, h * 0.77], [-12, h * 0.78]], 4, 0.05);
     rockFill(frontEdge, "#1e2325", "#3b4245", "#7d868a", 0, w * 0.26, 320);
     cg.globalCompositeOperation = "destination-out";
-    const melt = cg.createLinearGradient(0, h * 0.44, 0, h * 0.66);
+    const melt = cg.createLinearGradient(0, h * 0.6, 0, h * 0.78);
     melt.addColorStop(0, "rgba(0,0,0,0)");
-    melt.addColorStop(0.5, "rgba(0,0,0,.55)");
-    melt.addColorStop(1, "rgba(0,0,0,1)");
+    melt.addColorStop(1, "rgba(0,0,0,.28)");
     cg.fillStyle = melt;
-    cg.fillRect(0, h * 0.44, w * 0.5, h * 0.4);
+    cg.fillRect(0, h * 0.6, w * 0.5, h * 0.22);
     cg.globalCompositeOperation = "source-over";
+    // Bóng vách phản chiếu xuống mặt hồ
+    const wl = h * 0.775;
+    g.save();
+    g.beginPath();
+    g.rect(0, wl, w * 0.5, h - wl);
+    g.clip();
+    g.globalAlpha = 0.3;
+    g.translate(0, 2 * wl);
+    g.scale(1, -1);
     g.drawImage(cc, 0, 0, w, h);
+    g.restore();
+    g.drawImage(cc, 0, 0, w, h);
+    // Tùng nhỏ bám trên các gờ đá của vách
+    twig(w * 0.2, h * 0.31, -0.5, unit * 0.2, 2.6, 2, unit * 0.09);
+    twig(w * 0.265, h * 0.43, -2.5, unit * 0.18, 2.2, 2, unit * 0.08);
+    twig(w * 0.12, h * 0.52, -0.6, unit * 0.2, 2.4, 2, unit * 0.09);
+    twig(w * 0.28, h * 0.58, -2.4, unit * 0.15, 2, 1, unit * 0.07);
     // Rừng cây trên đỉnh vách
     for (let i = 0; i < 9; i += 1) foliage(w * rnd(0.27, 0.355), h * rnd(0.055, 0.1), unit * rnd(0.12, 0.22));
     twig(w * 0.345, h * 0.1, -2.2, unit * 0.3, 3, 2, unit * 0.1);
@@ -1244,7 +1270,7 @@
     // Thác nước đổ ra từ khe nứt trên đỉnh vách: có hẻm sẫm, bậc đá, bọt trắng và hơi nước
     const fx = w * 0.322;
     const ftop = h * 0.092;
-    const fbot = h * 0.66;
+    const fbot = h * 0.76;
     const fw = Math.max(6, w * 0.0105);
     const fy = (q) => ftop + (fbot - ftop) * q;
     // Hẻm sẫm hai bên dòng nước
@@ -1311,19 +1337,38 @@
     monoFall = { x: fx, top: Y(ftop), bottom: Y(fbot), w: fw };
 
     // Biển sương trắng phủ chân vách và mặt hồ, mặt nước ngả lục nhạt
-    for (let i = 0; i < 30; i += 1) mist(rnd(-0.3, 0.9) * w, h * (0.56 + (i % 8) * 0.06) + rnd(-14, 14), rnd(0.5, 1.0) * w, rnd(0.18, 0.32) * h, 0.5 + 0.35 * ((i % 4) / 3));
+    for (let i = 0; i < 30; i += 1) mist(rnd(-0.3, 0.9) * w, h * (0.56 + (i % 8) * 0.06) + rnd(-14, 14), rnd(0.5, 1.0) * w, rnd(0.18, 0.32) * h, 0.3 + 0.3 * ((i % 4) / 3));
     const wat = g.createLinearGradient(0, h * 0.78, 0, h);
     wat.addColorStop(0, "rgba(214,234,230,0)");
     wat.addColorStop(1, "rgba(206,230,226,.55)");
     g.fillStyle = wat;
     g.fillRect(0, h * 0.78, w, h * 0.22);
 
+    // Chân vách: đá tảng sẫm chạm mặt nước, gợn sóng và làn sương mỏng
+    [[0.31, 0.775, 0.34, 0.17], [0.24, 0.79, 0.4, 0.2], [0.12, 0.8, 0.5, 0.22], [0.355, 0.8, 0.22, 0.12], [0.03, 0.8, 0.5, 0.2]].forEach(([x, y, a, b]) => boulder(g, w * x, h * y, unit * a, unit * b));
+    for (let i = 0; i < 46; i += 1) {
+      const rx = rnd(0.02, 0.52) * w;
+      const ry = wl + rnd(2, h * 0.2);
+      g.strokeStyle = `rgba(255,255,255,${rnd(0.25, 0.6)})`;
+      g.lineWidth = rnd(0.8, 1.6);
+      g.beginPath();
+      g.moveTo(rx, ry);
+      g.lineTo(rx + rnd(20, 90), ry + rnd(-1, 1));
+      g.stroke();
+      g.strokeStyle = `rgba(80,96,100,${rnd(0.05, 0.14)})`;
+      g.beginPath();
+      g.moveTo(rx + 6, ry + 2);
+      g.lineTo(rx + rnd(30, 80), ry + 2);
+      g.stroke();
+    }
+    for (let i = 0; i < 4; i += 1) mist(rnd(-0.05, 0.3) * w, wl - h * 0.06, w * rnd(0.25, 0.4), h * 0.12, rnd(0.45, 0.7));
+
     // Tiền cảnh: tùng cổ vươn từ hai bên, ghềnh đá sẫm góc phải
     pine(-30, h * 0.66, 1, w * 0.27, unit * 0.09, unit * 0.2, 3);
     pine(-30, h * 0.4, 1, w * 0.12, unit * 0.06, unit * 0.17, 2);
     pine(-30, h * 0.9, 1, w * 0.1, unit * 0.04, unit * 0.12, 2);
-    pine(w + 30, h * 0.1, -1, w * 0.22, unit * 0.08, unit * 0.2, 3);
-    pine(w + 30, h * 0.72, -1, w * 0.15, unit * 0.06, unit * 0.18, 3);
+    pine(w + 30, h * 0.1, -1, w * 0.16, unit * 0.07, unit * 0.18, 3);
+    pine(w + 30, h * 0.74, -1, w * 0.1, unit * 0.05, unit * 0.15, 2);
     const rocks = [[0.92, 1.03, 1.3, 0.8], [0.76, 1.05, 0.9, 0.42], [0.99, 0.9, 0.7, 0.85]];
     rocks.forEach(([x, y, a, b]) => boulder(g, w * x, h * y, unit * a, unit * b));
     for (let i = 0; i < 4; i += 1) mist(w * rnd(0.6, 1.0) - w * 0.2, h * rnd(0.84, 1.0), w * 0.5, h * 0.16, rnd(0.3, 0.5));
