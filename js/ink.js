@@ -1126,24 +1126,20 @@
     const t = (now - intro) / 1000;
     if (t < splashLen) {
       drawSplash(t * (panelMode ? PANEL_SPEED : 1));
-    } else if (splashLen > 0 && !splash.hidden) {
-      if (!panelMode) {
+    }
+    // Cuối hiệu ứng: lớp mực mờ tan dần để lại nền giấy, rồi tranh mới loang hiện
+    if (splashLen > 0 && t >= splashLen - 0.3 && !ending && !splash.hidden) {
+      ending = true;
+      splash.style.transition = "opacity 1.1s ease";
+      splash.style.opacity = "0";
+      fogTimer = setTimeout(() => {
         splash.hidden = true;
         navFade(false);
-      } else if (!ending) {
-        // Khung giọt mực hòa vào tranh nền
-        ending = true;
-        splash.style.transition = "opacity 0.7s ease";
-        splash.style.opacity = "0";
-        fogTimer = setTimeout(() => {
-          splash.hidden = true;
-          navFade(false);
-        }, 750);
-      }
+      }, 1150);
     }
     if (t < splashLen - 0.6) ctx.drawImage(paper, 0, 0, width, height);
     // Gần cuối hiệu ứng giọt mực, menu hiện lại ngay trên lớp mực (không bị che)
-    if (t >= splashLen - 1.4 && document.body.classList.contains("ink-hide-nav")) document.body.classList.remove("ink-hide-nav");
+    if (t >= splashLen - 2.2 && document.body.classList.contains("ink-hide-nav")) document.body.classList.remove("ink-hide-nav");
     if (t >= splashLen - 0.6) scene(Math.max(0, (now - start) / 1000));
     raf = requestAnimationFrame(frame);
   }
@@ -1329,7 +1325,7 @@
     ctx.clearRect(0, 0, width, height);
     splashLen = full ? SPLASH : SPLASH / PANEL_SPEED;
     intro = performance.now();
-    start = intro + Math.max(0, splashLen - 0.5) * 1000;
+    start = intro + (splashLen + 0.3) * 1000;
     if (!full) {
       // Các lần sau: màn đen thu lại thành khung giữa trang, giọt mực rơi trong khung
       sctx.setTransform(1, 0, 0, 1, 0, 0);

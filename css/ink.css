@@ -72,11 +72,11 @@ body.ink-mode.ink-quick .ink-page { animation-delay: 1.4s; }
 /* Khi chuyển sang Tài liệu: menu, dải thông báo, trình phát... mờ dần rồi ẩn hẳn, vào xong mới hiện lại */
 .navbar,
 .announcement,
-#player { transition: opacity 0.9s ease; }
+#player { transition: opacity 1.4s ease; }
 body.ink-hide-nav .navbar,
 body.ink-hide-nav .announcement,
 body.ink-hide-nav #player { opacity: 0; pointer-events: none; }
-body.ink-hide-nav .navbar * { visibility: hidden; transition: visibility 0s linear 0.9s; }
+body.ink-hide-nav .navbar * { visibility: hidden; transition: visibility 0s linear 1.4s; }
 
 /* Menu nằm trên lớp sương và lớp giọt mực suốt quá trình chuyển trang */
 body.ink-fog .navbar { z-index: 65; }
