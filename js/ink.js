@@ -25,6 +25,7 @@
   let art = null;
   let blooms = [];
   let drops = [];
+  let lightFog = [];
   let petals = [];
   let flecks = [];
   let fall = null;
@@ -693,16 +694,16 @@
     const [pc, p] = sheet();
     paper = pc;
     const tone = p.createLinearGradient(0, 0, 0, h);
-    tone.addColorStop(0, "#dcdcd0");
-    tone.addColorStop(0.42, "#f1ebda");
-    tone.addColorStop(1, "#e0d7c0");
+    tone.addColorStop(0, "#c4ccd1");
+    tone.addColorStop(0.42, "#e6e9ea");
+    tone.addColorStop(1, "#d3d8da");
     p.fillStyle = tone;
     p.fillRect(0, 0, w, h);
     for (let i = 0; i < 26; i += 1) {
       wash(p, sprites[i % 4 === 0 ? 3 : 2], rnd(0, w), rnd(0, h), rnd(120, 420), rnd(90, 300), i % 4 ? 0.16 : 0.035);
     }
     for (let i = 0; i < (w * h) / 190; i += 1) {
-      p.strokeStyle = `rgba(116,96,66,${rnd(0.03, 0.11)})`;
+      p.strokeStyle = `rgba(80,90,96,${rnd(0.03, 0.1)})`;
       p.lineWidth = rnd(0.35, 0.9);
       const x = rnd(0, w);
       const y = rnd(0, h);
@@ -712,13 +713,19 @@
       p.stroke();
     }
     const vignette = p.createRadialGradient(w / 2, h * 0.52, Math.min(w, h) * 0.35, w / 2, h * 0.52, Math.hypot(w, h) * 0.62);
-    vignette.addColorStop(0, "rgba(110,84,44,0)");
-    vignette.addColorStop(1, "rgba(110,84,44,.24)");
+    vignette.addColorStop(0, "rgba(70,80,86,0)");
+    vignette.addColorStop(1, "rgba(70,80,86,.3)");
     p.fillStyle = vignette;
     p.fillRect(0, 0, w, h);
 
     // Mây mực trên trời
     const sky = bloomPart([0, 0, w, h * 0.45], 0, 3);
+    if (!lightFog.length) lightFog = [31, 32, 33].map((k) => makeFog(k, true));
+    for (let i = 0; i < 9; i += 1) {
+      sky.globalAlpha = 0.5;
+      sky.drawImage(lightFog[i % 3], rnd(-0.2, 0.9) * w, rnd(0, h * 0.28), rnd(w * 0.5, w * 0.9), rnd(h * 0.2, h * 0.34));
+    }
+    sky.globalAlpha = 1;
     for (let i = 0; i < 12; i += 1) {
       wash(sky, sprites[i % 3 ? 1 : 3], rnd(0, w), rnd(h * 0.04, h * 0.32), rnd(w * 0.2, w * 0.45), rnd(h * 0.04, h * 0.11), rnd(0.07, 0.15), 0);
     }
@@ -767,22 +774,25 @@
     }
     strokePart([0, shore - 4, w, h], 6.4, 2.2, ripples);
 
-    // Tiền cảnh: ghềnh đá, tùng, trúc, sen, cành đào
     const rock = (x, y, half, tall, from) => mountain({ kind: 2, cx: x, base: y, half, tall, from, depth: 2, sprites });
+    // Biển mây phủ chân núi như đoạn mở đầu video: các tầng sương trắng chồng lên nhau
+    const sea = bloomPart([0, h * 0.42, w, h], 7.0, 2.2);
+    for (let i = 0; i < 16; i += 1) {
+      const y = h * (0.5 + (i % 6) * 0.08) + rnd(-20, 20);
+      sea.globalAlpha = 0.5 + 0.2 * ((i % 3) / 2);
+      sea.drawImage(lightFog[i % 3], rnd(-0.25, 0.95) * w, y, rnd(w * 0.55, w * 1.0), rnd(h * 0.2, h * 0.34));
+    }
+    sea.globalAlpha = 1;
+
+    // Tiền cảnh: ghềnh đá và tùng cổ hai bên
     const stand = rock(w * 0.04, h * 1.04, unit * 1.15, unit * 0.75, 7.2);
-    rock(w * 0.99, h * 1.05, unit * 0.95, unit * 0.6, 7.4);
+    const standR = rock(w * 0.99, h * 1.05, unit * 0.95, unit * 0.6, 7.4);
     const s2 = unit * 1.5;
     const perch = bloomPart([0, 0, w, h], 8.1, 2.2);
     pine(perch, stand.summit[0] + unit * 0.05, stand.summit[1] + unit * 0.1, s2, 0.8);
+    pine(perch, standR.summit[0] - unit * 0.1, standR.summit[1] + unit * 0.14, s2 * 0.78, -0.8);
     cliffPine(perch, unit * 0.12, stand.summit[1] + unit * 0.3, unit * 0.34, -0.5);
     boulder(perch, stand.summit[0] + unit * 0.3, stand.summit[1] + unit * 0.3, unit * 0.2, unit * 0.14);
-    const grass = bloomPart([w * 0.93 - unit * 0.9, h - unit * 1.8, w, h], 8.6, 1.8);
-    bamboo(grass, w * 0.93, h * 1.02, unit * 1.3, 1);
-    const pond = bloomPart([0, h * 0.9, w, h], 9, 1.6);
-    [[0.26, 0.95, 0.2], [0.32, 0.975, 0.26], [0.23, 0.99, 0.15], [0.7, 0.965, 0.2], [0.76, 0.99, 0.16]].forEach(([x, y, r]) => lotus(pond, x * w, y * h, unit * r, sprites));
-    const reach = Math.min(unit * 1.7, w * 0.42);
-    const bough = bloomPart([w * 1.01 - reach * 1.15, 0, w, h * 0.15 + reach * 0.8], 9.3, 2.0, [0, 1, 2, 3, 4].map((i) => [w - (i / 4) * reach, h * 0.15 + reach * 0.2, i * 0.12]));
-    blossom(bough, w * 1.01, h * 0.15, reach, -1);
 
     const [mc, mg] = sheet(512, 128, 1);
     const glow = mg.createRadialGradient(64, 64, 0, 64, 64, 64);
@@ -793,19 +803,8 @@
     mg.fillRect(0, 0, 128, 128);
     mist = mc;
 
-    const [pt, pg] = sheet(24, 24, 1);
-    pg.fillStyle = "rgba(206,96,110,.85)";
-    pg.beginPath();
-    pg.moveTo(2, 12);
-    pg.bezierCurveTo(6, 2, 20, 3, 22, 10);
-    pg.lineTo(19, 12);
-    pg.lineTo(22, 15);
-    pg.bezierCurveTo(16, 22, 6, 20, 2, 12);
-    pg.fill();
-    petal = pt;
-
-    petals = Array.from({ length: narrow ? 16 : 30 }, () => ({ x: rnd(), y: rnd(), s: rnd(6, 13), v: rnd(0.025, 0.06), p: rnd(0, TAU) }));
-    flecks = Array.from({ length: narrow ? 30 : 60 }, () => ({ x: rnd(), y: rnd(0.1, 0.9), r: rnd(0.6, 1.8), p: rnd(0, TAU) }));
+    petals = [];
+    flecks = [];
 
     const [ac, ag] = sheet();
     layers.forEach((l) => {
@@ -814,7 +813,23 @@
       l.c.width = l.c.height = 1;
     });
     layers = [];
+    // Đổi cả tranh sang đen trắng thủy mặc, hơi ngả xanh lạnh
+    gray(ac);
+    gray(paper);
     art = ac;
+  }
+
+  function gray(c) {
+    const g = c.getContext("2d");
+    const img = g.getImageData(0, 0, c.width, c.height);
+    const d = img.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const v = d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114;
+      d[i] = v * 0.97;
+      d[i + 1] = v * 0.99;
+      d[i + 2] = Math.min(255, v * 1.03);
+    }
+    g.putImageData(img, 0, 0);
   }
 
   const put = (g, l) => g.drawImage(l.c, l.x, l.y, l.w, l.h);
@@ -929,21 +944,6 @@
   function scene(t) {
     ctx.drawImage(paper, 0, 0, width, height);
 
-    // Vầng nhật nhạt có quầng
-    const rise = ease(clamp((t - 0.8) / 2.5));
-    const sx = width * (width < 700 ? 0.26 : 0.31);
-    const sy = height * (width < 700 ? 0.3 : 0.27) + (1 - rise) * 24;
-    const sr = Math.min(width, height) * 0.055;
-    const halo = ctx.createRadialGradient(sx, sy, sr * 0.7, sx, sy, sr * 3.4);
-    halo.addColorStop(0, `rgba(214,128,92,${0.32 * rise})`);
-    halo.addColorStop(1, "rgba(214,128,92,0)");
-    ctx.fillStyle = halo;
-    ctx.fillRect(sx - sr * 4, sy - sr * 4, sr * 8, sr * 8);
-    ctx.fillStyle = `rgba(184,74,54,${0.78 * rise})`;
-    ctx.beginPath();
-    ctx.arc(sx, sy, sr, 0, TAU);
-    ctx.fill();
-
     paintArt(t);
 
     const alive = ease(clamp((t - 1.4) / 2));
@@ -1011,25 +1011,6 @@
       crane(fly + dx, height * 0.27 + dy + Math.sin(t * 0.8 + i) * 8, cs * k, Math.sin(t * 2.6 + i * 1.3));
     });
 
-    // Cánh đào rơi và bụi kim
-    ctx.globalAlpha = alive;
-    petals.forEach((f) => {
-      const y = ((f.y + t * f.v) % 1.1) * height - 24;
-      const x = ((((f.x - t * f.v * 0.45) % 1) + 1) % 1) * width + Math.sin(t * 1.1 + f.p) * 24;
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(t * 0.8 + f.p);
-      ctx.scale(1, 0.35 + Math.abs(Math.sin(t * 1.6 + f.p)) * 0.65);
-      ctx.drawImage(petal, -f.s / 2, -f.s / 2, f.s, f.s);
-      ctx.restore();
-    });
-    ctx.fillStyle = "#b9924a";
-    flecks.forEach((f) => {
-      ctx.globalAlpha = alive * (0.15 + 0.5 * Math.max(0, Math.sin(t * 1.4 + f.p)));
-      ctx.beginPath();
-      ctx.arc((f.x * width + t * 5) % width, f.y * height + Math.sin(t * 0.5 + f.p) * 10, f.r, 0, TAU);
-      ctx.fill();
-    });
     ctx.globalAlpha = 1;
   }
 
@@ -1135,6 +1116,7 @@
       fogTimer = setTimeout(() => {
         splash.hidden = true;
         navFade(false);
+        window.dispatchEvent(new Event("ink-ready"));
       }, 1150);
     }
     if (t < splashLen - 0.6) ctx.drawImage(paper, 0, 0, width, height);
@@ -1179,7 +1161,7 @@
   let covered = false;
   let busy = false;
 
-  function makeFog(key) {
+  function makeFog(key, light) {
     const w = 384;
     const h = 224;
     const [c, g] = sheet(w, h, 1);
@@ -1204,12 +1186,12 @@
         const d = Math.hypot((x - w / 2) / (w / 2), (y - h / 2) / (h / 2));
         const dens = fbm(wx + key * 3, wy) * 1.25 - d * 0.95 + 0.34;
         const a = Math.pow(clamp(dens * 1.6), 1.5) * clamp((1 - d) * 3);
-        const shade = 34 + fbm(wx * 1.7, wy * 1.7 + 4) * 48;
+        const shade = light ? 206 + fbm(wx * 1.7, wy * 1.7 + 4) * 46 : 34 + fbm(wx * 1.7, wy * 1.7 + 4) * 48;
         const k = (y * w + x) * 4;
         img.data[k] = shade;
         img.data[k + 1] = shade + 5;
         img.data[k + 2] = shade + 10;
-        img.data[k + 3] = 255 * a * 0.8;
+        img.data[k + 3] = 255 * a * (light ? 0.72 : 0.8);
       }
     }
     g.putImageData(img, 0, 0);
@@ -1341,6 +1323,7 @@
 
   function close() {
     document.body.classList.remove("ink-mode", "ink-quick");
+    window.dispatchEvent(new Event("ink-closed"));
     canvas.hidden = true;
     splash.hidden = true;
     cancelAnimationFrame(raf);
@@ -1362,11 +1345,7 @@
   function init() {
     const page = document.querySelector(`.page[data-page="${PAGE}"]`);
     if (!page) return;
-    page.innerHTML =
-      '<div class="ink-page">' +
-      '<p class="ink-page__note">Đang bổ sung dữ liệu</p>' +
-      '<span class="ink-page__seal" aria-hidden="true">PD</span>' +
-      "</div>";
+    if (App.sonVanKy) App.sonVanKy.mount(page);
 
     canvas = document.createElement("canvas");
     canvas.id = "ink";
@@ -1393,5 +1372,5 @@
     update();
   }
 
-  App.ink = { init };
+  App.ink = { init, lightFog: () => lightFog };
 })(window.App = window.App || {});
