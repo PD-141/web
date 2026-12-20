@@ -42,6 +42,39 @@ const POSES = [
   { clip: "city_special_idle_01", t: 5.1, label: "Thu đàn, cầm tia sét" }
 ];
 
+// Biểu cảm: model không có morph, nên điều khiển các xương mắt/miệng
+// m = tỉ lệ xương miệng (x,y,z), pz = dịch miệng, eR/eL = độ nhắm mắt phải/trái (0..0.03), h = nghiêng đầu (độ)
+const EXPRS = [
+  { id: "n", label: "Bình thường", m: [1, 1, 1], pz: 0, eR: 0, eL: 0, h: [0, 0, 0] },
+  { id: "smile", label: "Cười nhẹ", m: [1.12, 1, 1], pz: 0.012, eR: 0, eL: 0, h: [0, 0, 0] },
+  { id: "laugh", label: "Cười tươi", m: [1.2, 0.6, 1.3], pz: 0, eR: 0.012, eL: 0.012, h: [0, 0, 0] },
+  { id: "laugh2", label: "Cười lớn", m: [1.3, 0.7, 1], pz: 0, eR: 0.02, eL: 0.02, h: [0, 0, 0] },
+  { id: "happy", label: "Cười híp mắt", m: [1.2, 1, 1], pz: 0, eR: 0.03, eL: 0.03, h: [0, 0, 0] },
+  { id: "wink", label: "Nháy mắt", m: [1.12, 1, 1], pz: 0.012, eR: 0.03, eL: 0, h: [0, 0, 0] },
+  { id: "close", label: "Nhắm mắt", m: [1, 1, 1], pz: 0, eR: 0.03, eL: 0.03, h: [0, 0, 0] },
+  { id: "sleepy", label: "Buồn ngủ", m: [0.7, 1, 1], pz: 0, eR: 0.018, eL: 0.018, h: [0, 0, 0] },
+  { id: "wow", label: "Ngạc nhiên", m: [0.9, 0.05, 1], pz: 0, eR: -0.012, eL: -0.012, h: [0, 0, 0] },
+  { id: "sad", label: "Buồn", m: [1, 1.8, 1], pz: 0, eR: 0.012, eL: 0.012, h: [0, 0, 0] },
+  { id: "smirk", label: "Nhếch mép", m: [1, 1, 1.4], pz: 0.01, eR: 0.008, eL: 0, h: [0, 0, 0] }
+];
+const FACE = ["Bone_Eye_L_01", "Bone_Eye_L_02", "Bone_Eye_R_01", "Bone_Eye_R_02", "Bone_Mouth_01"];
+
+// Hành động tạo bằng code (không có trong file gốc): mỗi hành động lấy một tư thế nền từ clip rồi
+// "chỉ hướng" các xương tay/chân/cột sống. Hệ toạ độ nhân vật: +x = bên trái của cô ấy, +y = lên, +z = phía trước.
+const PROCS = [
+  { id: "sitguitar", label: "Ngồi đàn guitar (khoanh chân, chống gối)", base: { clip: "city_special_idle_01", t: 3.2 }, guitar: true, fn: "sitGuitar", sit: true },
+  { id: "sitsway", label: "Ngồi xếp bằng đung đưa", base: { clip: "city_idle", t: 1 }, fn: "sitSway", sit: true },
+  { id: "wave", label: "Vẫy tay chào", base: { clip: "city_idle", t: 1 }, fn: "wave" },
+  { id: "bow", label: "Cúi chào", base: { clip: "city_idle", t: 1 }, fn: "bow" },
+  { id: "nod", label: "Gật đầu", base: { clip: "city_idle", t: 1 }, fn: "nod" },
+  { id: "hips", label: "Chống hông", base: { clip: "city_idle", t: 1 }, fn: "hips" },
+  { id: "cross", label: "Khoanh tay", base: { clip: "city_idle", t: 1 }, fn: "cross" },
+  { id: "chin", label: "Tay chống cằm suy nghĩ", base: { clip: "city_idle", t: 1 }, fn: "chin" },
+  { id: "point", label: "Chỉ tay phía trước", base: { clip: "city_idle", t: 1 }, fn: "point" },
+  { id: "clap", label: "Vỗ tay", base: { clip: "city_idle", t: 1 }, fn: "clap" },
+  { id: "cheer", label: "Reo hò giơ tay", base: { clip: "city_idle", t: 1 }, fn: "cheer" }
+];
+
 const JOINTS = [
   ["Bip001_Head", "Đầu"],
   ["Bip001_Neck", "Cổ"],
@@ -89,6 +122,7 @@ export function mount(page) {
       <div class="ml-tabs" role="tablist">
         <button data-tab="act" class="is-on">Hành động</button>
         <button data-tab="pose">Tư thế</button>
+        <button data-tab="expr">Biểu cảm</button>
         <button data-tab="joint">Chỉnh khớp</button>
         <button data-tab="scene">Cảnh</button>
       </div>
@@ -101,6 +135,12 @@ export function mount(page) {
       <section class="ml-tab" data-pane="pose" hidden>
         <p class="ml-note">Chọn một tư thế cố định, sau đó có thể chỉnh thêm từng khớp.</p>
         <div class="ml-poses" id="mlPoses"></div>
+      </section>
+      <section class="ml-tab" data-pane="expr" hidden>
+        <p class="ml-note">Chọn biểu cảm cho khuôn mặt, kết hợp được với mọi hành động.</p>
+        <div class="ml-chips" id="mlExprs"></div>
+        <label class="ml-lab">Cường độ <b id="mlExIV">100%</b><input id="mlExI" type="range" min="0" max="150" step="5" value="100"></label>
+        <label class="ml-check"><input id="mlBlink" type="checkbox" checked> Tự động chớp mắt</label>
       </section>
       <section class="ml-tab" data-pane="joint" hidden>
         <label class="ml-check"><input id="mlDrag" type="checkbox"> Kéo trực tiếp trên model (bấm vào bộ phận rồi kéo)</label>
@@ -115,6 +155,7 @@ export function mount(page) {
         <div class="ml-chips" id="mlScenes"></div>
         <label class="ml-lab">Xoay model <b id="mlRotV">0°</b><input id="mlRot" type="range" min="-180" max="180" step="1" value="0"></label>
         <label class="ml-lab">Kích thước <b id="mlScaleV">100%</b><input id="mlScale" type="range" min="50" max="150" step="1" value="100"></label>
+        <label class="ml-lab">Da trắng mịn <b id="mlSkinV">65%</b><input id="mlSkin" type="range" min="0" max="100" step="1" value="65"></label>
         <label class="ml-lab">Độ sáng <b id="mlLightV">100%</b><input id="mlLight" type="range" min="40" max="180" step="1" value="100"></label>
         <label class="ml-check"><input id="mlSpin" type="checkbox"> Tự xoay quanh model</label>
         <label class="ml-check"><input id="mlHold" type="checkbox" checked> Giữ nhân vật đứng tại chỗ</label>
@@ -188,6 +229,8 @@ export function mount(page) {
     footY: 0,
     run: false,
     spin: false,
+    skinU: { value: 0.65 },
+    ex: { id: "n", cur: [1, 1, 1, 0, 0, 0, 0, 0, 0], k: 1, blink: true, bt: -1, next: 2.5 },
     boltForce: false,
     boltSize: 1,
     drag: false
@@ -267,6 +310,7 @@ export function mount(page) {
   function onLoaded(obj) {
     S.model = obj;
     page.__ml = S;
+    S.camera = camera; S.controls = controls; S.holder = holder; S.THREE = THREE; S.renderNow = () => renderer.render(scene, camera);
     holder.add(obj);
     obj.traverse((n) => {
       if (n.isBone) S.bones[n.name] = n.name in S.bones ? S.bones[n.name] : n;
@@ -288,6 +332,7 @@ export function mount(page) {
             m.alphaTest = 0.4;
             m.transparent = false;
           }
+          if (/^body|_body$|body/i.test(n.name) && m.map && !/FX00/i.test(n.name)) patchSkin(m);
           if (/FX00/i.test(n.name)) {
             m.side = THREE.DoubleSide;
             n.userData.guitar = true;
@@ -313,6 +358,7 @@ export function mount(page) {
     });
     Object.values(S.bones).forEach((b) => S.bind.push([b, b.position.clone(), b.quaternion.clone(), b.scale.clone()]));
 
+    S.bindMap = new Map(S.bind.map((e) => [e[0], e]));
     S.mixer = new THREE.AnimationMixer(obj);
     obj.animations.forEach((c) => {
       c.tracks = c.tracks.filter((t) => !t.name.endsWith(".scale") || /Guitar|Weapon/i.test(t.name));
@@ -321,6 +367,7 @@ export function mount(page) {
     });
     S.clip = S.clips.city_idle ? "city_idle" : Object.keys(S.clips)[0];
     playClip(S.clip, 0, true, SEGMENTS[0]);
+    calibrateBolt();
     syncVisibility();
 
     // đo chiều cao theo xương đầu và bàn chân
@@ -359,6 +406,38 @@ export function mount(page) {
     finish();
   }
 
+  // Làm da sáng, trắng, mịn: nhận diện pixel màu da trong texture (không đụng quần áo, môi, mắt)
+  function patchSkin(m) {
+    m.onBeforeCompile = (sh) => {
+      sh.uniforms.uSkin = S.skinU;
+      sh.fragmentShader = sh.fragmentShader
+        .replace("#include <common>", `#include <common>
+uniform float uSkin;
+float pdSkinMask(vec3 c){
+  float mx = max(c.r, max(c.g, c.b));
+  float mn = min(c.r, min(c.g, c.b));
+  float sat = (mx - mn) / (mx + 1e-4);
+  float order = step(c.g, c.r) * step(c.b, c.g);
+  float s1 = smoothstep(0.06, 0.12, sat) * (1.0 - smoothstep(0.50, 0.68, sat));
+  float s2 = smoothstep(0.30, 0.45, mx);
+  return order * s1 * s2;
+}
+vec3 pdSkinFix(vec3 c, float k){
+  float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+  c = mix(vec3(l), c, 1.0 - 0.3 * k);
+  c = c * (1.0 + 0.45 * k) + vec3(0.04, 0.036, 0.034) * k;
+  return min(c, vec3(1.0));
+}`)
+        .replace("#include <map_fragment>", `#include <map_fragment>
+float pdSkin = pdSkinMask(diffuseColor.rgb) * uSkin;
+diffuseColor.rgb = pdSkinFix(diffuseColor.rgb, pdSkin);`)
+        .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
+totalEmissiveRadiance = pdSkinFix(totalEmissiveRadiance, pdSkin);`)
+        .replace("mapN.xy *= normalScale;", "mapN.xy *= normalScale * (1.0 - 0.7 * pdSkin);");
+    };
+    m.needsUpdate = true;
+  }
+
   function computeRest(obj) {
     obj.updateMatrixWorld(true);
     const rest = new Map();
@@ -388,6 +467,7 @@ export function mount(page) {
 
   // ---- Hành động / tư thế ----
   function playClip(name, t, keepPlaying, seg) {
+    if (S.sit) { S.sit = false; frameModel(true); }
     Object.values(S.actions).forEach((a) => a.stop());
     const a = S.actions[name];
     if (!a) return;
@@ -405,8 +485,32 @@ export function mount(page) {
     S.mixer.update(0);
   }
 
+  function playProc(p, keepPlaying) {
+    Object.values(S.actions).forEach((a) => a.stop());
+    const a = S.actions[p.base.clip];
+    a.reset();
+    a.play();
+    a.time = p.base.t;
+    a.paused = true;
+    S.mixer.update(0);
+    S.procBase = S.bind.map(([b]) => [b, b.position.clone(), b.quaternion.clone(), b.scale.clone()]);
+    if (!!p.sit !== !!S.sit) { S.sit = !!p.sit; frameModel(true); if (S.sit) { const d = S.height * 0.2; camera.position.y -= d; controls.target.y -= d; } }
+    S.mode = "proc";
+    S.proc = p;
+    S.procT = 0;
+    S.seg = null;
+    S.clip = p.base.clip;
+    S.playing = keepPlaying;
+  }
+
   function pickPose(p) {
+    if (p.proc) {
+      playProc(p.proc, false);
+      refreshAct();
+      return;
+    }
     if (p.bind) {
+      if (S.sit) { S.sit = false; frameModel(true); }
       S.mode = "bind";
       Object.values(S.actions).forEach((a) => a.stop());
       S.playing = false;
@@ -420,6 +524,11 @@ export function mount(page) {
   function applyBase(dt) {
     if (S.mode === "bind") {
       S.bind.forEach(([b, p, q, s]) => { b.position.copy(p); b.quaternion.copy(q); b.scale.copy(s); });
+    } else if (S.mode === "proc") {
+      S.procBase.forEach(([b, p, q, s]) => { b.position.copy(p); b.quaternion.copy(q); b.scale.copy(s); });
+      if (S.playing) S.procT += dt * S.speed;
+      S.model.updateMatrixWorld(true);
+      runProc(S.proc, S.procT);
     } else {
       const a = S.actions[S.clip];
       if (a) {
@@ -435,18 +544,111 @@ export function mount(page) {
     }
   }
 
+  function restoreFace() {
+    FACE.forEach((n) => {
+      const e = S.bindMap.get(S.bones[n]);
+      if (e) { e[0].position.copy(e[1]); e[0].quaternion.copy(e[2]); e[0].scale.copy(e[3]); }
+    });
+  }
+
+  const _he = new THREE.Euler();
+  const _hq = new THREE.Quaternion();
+  function applyExpr(dt) {
+    const x = S.ex;
+    const tg = EXPRS.find((e) => e.id === x.id) || EXPRS[0];
+    const k = 1 - Math.exp(-dt * 10);
+    const T = [tg.m[0], tg.m[1], tg.m[2], tg.pz, tg.eR, tg.eL, tg.h[0], tg.h[1], tg.h[2]];
+    if (dt === 0) x.cur = T.slice();
+    else x.cur = x.cur.map((v, i) => v + (T[i] - v) * k);
+    // chớp mắt tự động
+    let blink = 0;
+    if (x.blink && dt > 0) {
+      x.next -= dt;
+      if (x.next <= 0 && x.bt < 0) { x.bt = 0; x.next = 2.2 + Math.random() * 3.5; }
+      if (x.bt >= 0) {
+        x.bt += dt;
+        if (x.bt >= 0.2) x.bt = -1;
+        else blink = Math.sin((Math.PI * x.bt) / 0.2);
+      }
+    }
+    const c = x.cur;
+    const I = S.ex.k;
+    const ml = S.bones.Bone_Mouth_01;
+    if (ml) {
+      ml.scale.set(ml.scale.x * (1 + (c[0] - 1) * I), ml.scale.y * (1 + (c[1] - 1) * I), ml.scale.z * (1 + (c[2] - 1) * I));
+      ml.position.z += c[3] * I;
+    }
+    const er = Math.min(0.03, Math.max(c[4] * I, blink * 0.03));
+    const el = Math.min(0.03, Math.max(c[5] * I, blink * 0.03));
+    if (S.bones.Bone_Eye_R_01) S.bones.Bone_Eye_R_01.position.y += er;
+    if (S.bones.Bone_Eye_L_01) S.bones.Bone_Eye_L_01.position.y += el;
+    if ((c[6] || c[7] || c[8]) && S.bones.Bip001_Head) {
+      _he.set(rad(c[6] * I), rad(c[7] * I), rad(c[8] * I), "XYZ");
+      S.bones.Bip001_Head.quaternion.multiply(_hq.setFromEuler(_he));
+    }
+  }
+
+  function step(dt) {
+    restoreFace();
+    applyBase(dt);
+    applyOffsets();
+    applyExpr(dt);
+    S.model.updateMatrixWorld(true);
+    attachBolt();
+  }
+
   const q1 = new THREE.Quaternion();
   const e1 = new THREE.Euler();
   function applyOffsets() {
-    const wb = S.bones.Bone_Weapon_01;
-    if (wb) {
-      if (S.boltForce) wb.scale.setScalar(1.2);
-      wb.scale.multiplyScalar(S.boltSize);
-    }
     S.off.forEach((q, name) => {
       const b = S.bones[name];
       if (b) b.quaternion.multiply(q);
     });
+  }
+
+  // ---- Tia sét: gắn chặt vào bàn tay phải, chỉ hiện khi animation đang cầm ----
+  const _m1 = new THREE.Matrix4();
+  const _m2 = new THREE.Matrix4();
+  function calibrateBolt() {
+    const prop = S.bones.Bip001_Prop1;
+    const hand = S.bones.Bip001_R_Hand;
+    S.boltRel = null;
+    if (!prop || !hand || !S.actions.city_idle) return;
+    Object.values(S.actions).forEach((a) => a.stop());
+    const a = S.actions.city_idle;
+    a.reset().play();
+    a.time = 0;
+    a.paused = true;
+    S.mixer.update(0);
+    S.model.updateMatrixWorld(true);
+    S.boltRel = _m1.copy(hand.matrixWorld).invert().multiply(prop.matrixWorld).clone();
+    // trạng thái cục bộ của các xương Dummy khi đang cầm (dùng lại cho clip không có track Dummy)
+    S.dummy = [];
+    prop.traverse((n) => { if (n !== prop && n.isBone) S.dummy.push([n, n.position.clone(), n.quaternion.clone(), n.scale.clone()]); });
+    S.dummyTracks = {};
+    for (const [name, c] of Object.entries(S.clips)) {
+      S.dummyTracks[name] = c.tracks.some((t) => /^Dummy\d+\./.test(t.name) && !t.name.startsWith("Dummy025."));
+    }
+  }
+
+  function attachBolt() {
+    const prop = S.bones.Bip001_Prop1;
+    const ws = S.bones.Bone_Weapon_01 ? S.bones.Bone_Weapon_01.scale.x : 1;
+    S.boltAnim = S.mode === "proc" ? !!(S.proc && S.proc.bolt) : S.mode === "clip" && ws > 0.3;
+    if (!prop || !S.boltRel) return;
+    if (S.dummy && !(S.mode === "clip" && S.dummyTracks[S.clip])) {
+      S.dummy.forEach(([n, p, q, sc]) => { n.position.copy(p); n.quaternion.copy(q); n.scale.copy(sc); });
+    }
+    const hand = S.bones.Bip001_R_Hand;
+    hand.updateWorldMatrix(true, false);
+    _m2.copy(hand.matrixWorld).multiply(S.boltRel);
+    prop.parent.updateWorldMatrix(true, false);
+    _m1.copy(prop.parent.matrixWorld).invert().multiply(_m2);
+    _m1.decompose(prop.position, prop.quaternion, prop.scale);
+    prop.scale.multiplyScalar(S.boltSize);
+    prop.updateWorldMatrix(false, true);
+    const show = $("#mlBolt", root).checked && (S.boltForce || S.boltAnim);
+    S.model.traverse((n) => { if (n.userData.bolt) n.visible = show; });
   }
 
   function holdInPlace() {
@@ -458,6 +660,176 @@ export function mount(page) {
     pel.getWorldPosition(v);
     S.model.position.x -= v.x;
     S.model.position.z -= v.z;
+  }
+
+
+  // ---- Hành động tạo bằng code ----
+  const _a = new THREE.Vector3();
+  const _b = new THREE.Vector3();
+  const _d = new THREE.Vector3();
+  const _qa = new THREE.Quaternion();
+  const _qb = new THREE.Quaternion();
+  const _qc = new THREE.Quaternion();
+  const V = (x, y, z) => new THREE.Vector3(x, y, z);
+  function aim(name, child, dir) {
+    const b = S.bones[name];
+    const c = S.bones[child];
+    if (!b || !c) return;
+    b.updateWorldMatrix(true, true);
+    b.getWorldPosition(_a);
+    c.getWorldPosition(_b);
+    _b.sub(_a).normalize();
+    _d.copy(dir).normalize().applyQuaternion(holder.quaternion);
+    _qa.setFromUnitVectors(_b, _d);
+    b.getWorldQuaternion(_qb).premultiply(_qa);
+    b.parent.getWorldQuaternion(_qc);
+    b.quaternion.copy(_qc.invert().multiply(_qb));
+    b.updateWorldMatrix(false, true);
+  }
+  function twist(name, child, ang) {
+    const b = S.bones[name];
+    const c = S.bones[child];
+    if (!b || !c) return;
+    b.updateWorldMatrix(true, true);
+    b.getWorldPosition(_a);
+    c.getWorldPosition(_b);
+    _b.sub(_a).normalize();
+    _qa.setFromAxisAngle(_b, ang);
+    b.getWorldQuaternion(_qb).premultiply(_qa);
+    b.parent.getWorldQuaternion(_qc);
+    b.quaternion.copy(_qc.invert().multiply(_qb));
+    b.updateWorldMatrix(false, true);
+  }
+  function moveWorld(name, dv) {
+    const b = S.bones[name];
+    b.updateWorldMatrix(true, false);
+    b.getWorldPosition(_a).add(_d.copy(dv).applyQuaternion(holder.quaternion));
+    b.position.copy(b.parent.worldToLocal(_a));
+    b.updateWorldMatrix(false, true);
+  }
+  const mir = (side, v) => V(v[0] * (side === "L" ? 1 : -1), v[1], v[2]);
+  function arm(side, u, f, h, tw) {
+    const P = `Bip001_${side}_`;
+    aim(P + "UpperArm", P + "Forearm", mir(side, u));
+    aim(P + "Forearm", P + "Hand", mir(side, f));
+    aim(P + "Hand", P + "Finger2", mir(side, h || f));
+    if (tw) twist(P + "Forearm", P + "Hand", tw * (side === "L" ? 1 : -1));
+  }
+  function leg(side, t, c, f) {
+    const P = `Bip001_${side}_`;
+    aim(P + "Thigh", P + "Calf", mir(side, t));
+    aim(P + "Calf", P + "Foot", mir(side, c));
+    if (f && S.bones[P + "Toe0"]) aim(P + "Foot", P + "Toe0", mir(side, f));
+  }
+  // thân: lean = nghiêng ra trước, side = nghiêng sang trái (+) / phải (-)
+  function torso(lean, side, headTilt) {
+    if (!lean && !side) {
+      if (headTilt) aim("Bip001_Neck", "Bip001_Head", V(headTilt, 1, 0));
+      return;
+    }
+    const k = [0.25, 0.4, 0.2];
+    aim("Bip001_Spine", "Bip001_Spine1", V(side * k[0], 1, lean * k[0]));
+    aim("Bip001_Spine1", "Bip001_Spine2", V(side * k[1], 1, lean * k[1]));
+    aim("Bip001_Spine2", "Bip001_Neck", V(side * k[2], 1, lean * k[2]));
+    aim("Bip001_Neck", "Bip001_Head", V(-side * 0.1 + (headTilt || 0), 1, lean * 0.2));
+  }
+  function sitDown(h) {
+    // hạ xương hông xuống sát sàn: độ cao hông = h × chiều cao nhân vật
+    const H = S.height / 1.18;
+    const pel = S.bones.Bip001_Pelvis;
+    pel.updateWorldMatrix(true, false);
+    pel.getWorldPosition(_b);
+    const root = S.bones.Bip001;
+    const floorY = S.model.getWorldPosition(_a).y;
+    moveWorld("Bip001", V(0, floorY + h * H - _b.y, -0.02 * H));
+  }
+  const ARMS_REST = () => {
+    arm("L", [0.14, -1, 0.05], [0.1, -1, 0.15]);
+    arm("R", [0.14, -1, 0.05], [0.1, -1, 0.15]);
+  };
+  const PROC_FN = {
+    wave(t) {
+      torso(0, 0, 0.04);
+      arm("L", [0.14, -1, 0.05], [0.1, -1, 0.15]);
+      arm("R", [0.8, 0.45, 0.15], [0.25 + 0.5 * Math.sin(t * 7), 1, 0.2], null, 0.4);
+    },
+    bow(t) {
+      const a = 0.5 - 0.5 * Math.cos((t * Math.PI * 2) / 3.2);
+      torso(1.6 * a, 0, 0);
+      arm("L", [0.12, -1, 0.3], [-0.1, -0.5, 1]);
+      arm("R", [0.12, -1, 0.3], [-0.1, -0.5, 1]);
+    },
+    nod(t) {
+      torso(0, 0, 0);
+      aim("Bip001_Neck", "Bip001_Head", V(0, 1, 0.1 + 0.35 * Math.sin(t * 4)));
+      arm("L", [0.12, -1, 0.15], [-0.15, -0.6, 1]);
+      arm("R", [0.12, -1, 0.15], [-0.15, -0.6, 1]);
+    },
+    hips() {
+      torso(0, 0, 0);
+      arm("L", [0.5, -0.85, -0.2], [-0.5, -0.7, 0.4]);
+      arm("R", [0.5, -0.85, -0.2], [-0.5, -0.7, 0.4]);
+    },
+    cross() {
+      torso(0, 0, 0);
+      arm("L", [0.25, -1, 0.3], [-1, 0.12, 0.35]);
+      arm("R", [0.25, -1, 0.3], [-1, 0.0, 0.55]);
+    },
+    chin() {
+      torso(0.05, 0, 0.1);
+      arm("L", [0.15, -1, 0.25], [-1, 0.1, 0.5]);
+      arm("R", [0.2, -0.9, 0.35], [-0.35, 1, 0.35]);
+    },
+    point(t) {
+      torso(0.02, 0, 0);
+      arm("L", [0.5, -0.85, -0.2], [-0.5, -0.7, 0.4]);
+      arm("R", [0.55, 0.12, 0.8 + 0.05 * Math.sin(t * 5)], [0.5, 0.12, 0.85]);
+    },
+    clap(t) {
+      const s = 0.5 + 0.5 * Math.sin(t * 9);
+      torso(0.04, 0, 0);
+      arm("L", [0.35, -0.75, 0.5], [-0.25 - 0.55 * s, 0.4, 0.9]);
+      arm("R", [0.35, -0.75, 0.5], [-0.25 - 0.55 * s, 0.4, 0.9]);
+    },
+    cheer(t) {
+      const j = Math.abs(Math.sin(t * 5));
+      torso(-0.05, 0, 0);
+      arm("L", [0.5, 0.9, 0.05], [0.4 + 0.1 * Math.sin(t * 10), 1, 0.05]);
+      arm("R", [0.5, 0.9, 0.05], [0.4 + 0.1 * Math.sin(t * 10 + 1), 1, 0.05]);
+      moveWorld("Bip001", V(0, 0.045 * (S.height / 1.18) * j, 0));
+    },
+    sitSway(t) {
+      const sw = Math.sin(t * 1.5);
+      sitDown(0.06);
+      leg("L", [0.85, -0.02, 0.5], [-0.9, -0.04, 0.35], [0, 0, 1]);
+      leg("R", [0.85, 0.05, 0.5], [-0.9, 0.0, 0.3], [0, 0, 1]);
+      torso(0.12, 0.16 * sw, -0.12 * sw);
+      arm("L", [0.4, -0.8, 0.3], [-0.1, -0.6, 0.85]);
+      arm("R", [0.4, -0.8, 0.3], [-0.1, -0.6, 0.85]);
+    },
+    sitGuitar(t) {
+      // giữ phần thân trên của tư thế chơi đàn, chỉ thay phần chân
+      const sp = S.bones.Bip001_Spine2;
+      sp.updateWorldMatrix(true, false);
+      const before = sp.matrixWorld.clone();
+      const sw = Math.sin(t * 2.2);
+      sitDown(0.06);
+      // chân trái khoanh (gấp phẳng), chân phải chống gối
+      leg("L", [0.85, -0.02, 0.5], [-0.9, -0.04, 0.35], [0, 0, 1]);
+      leg("R", [0.3, 0.55, 0.78], [-0.05, -0.72, 0.65], [0, -0.3, 1]);
+      sp.updateWorldMatrix(true, false);
+      const gb = S.bones.Bone_Guitar_01;
+      if (gb) {
+        gb.updateWorldMatrix(true, false);
+        _m1.copy(sp.matrixWorld).multiply(_m2.copy(before).invert()).multiply(gb.matrixWorld);
+        gb.parent.updateWorldMatrix(true, false);
+        _m2.copy(gb.parent.matrixWorld).invert().multiply(_m1).decompose(gb.position, gb.quaternion, gb.scale);
+        gb.updateWorldMatrix(false, true);
+      }
+    }
+  };
+  function runProc(p, t) {
+    PROC_FN[p.fn](t);
   }
 
   function syncVisibility() {
@@ -486,12 +858,27 @@ export function mount(page) {
       clips.appendChild(b);
     });
 
+    const sep = document.createElement("div");
+    sep.className = "ml-sep";
+    sep.textContent = "Hành động mới (tạo bằng code)";
+    clips.appendChild(sep);
+    PROCS.forEach((pr) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "ml-item";
+      b.dataset.proc = pr.id;
+      b.textContent = pr.label;
+      b.addEventListener("click", () => { playProc(pr, true); refreshAct(); });
+      clips.appendChild(b);
+    });
+
     $("#mlPlay", root).addEventListener("click", () => {
       if (S.mode === "bind") playClip(S.clip, 0, true);
       S.playing = !S.playing;
       refreshAct();
     });
     $("#mlScrub", root).addEventListener("input", (e) => {
+      if (S.mode === "proc") return;
       if (S.mode === "bind") playClip(S.clip, 0, true);
       S.playing = false;
       const a = S.actions[S.clip];
@@ -568,6 +955,18 @@ export function mount(page) {
       S.boltSize = parseFloat(e.target.value) / 100;
       $("#mlBsV", root).textContent = `${e.target.value}%`;
     });
+    const el = $("#mlExprs", root);
+    EXPRS.forEach((e) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "ml-chip" + (e.id === "n" ? " is-on" : "");
+      b.textContent = e.label;
+      b.addEventListener("click", () => { S.ex.id = e.id; $$(".ml-chip", el).forEach((c) => c.classList.toggle("is-on", c === b)); });
+      el.appendChild(b);
+    });
+    $("#mlExI", root).addEventListener("input", (e) => { S.ex.k = parseFloat(e.target.value) / 100; $("#mlExIV", root).textContent = `${e.target.value}%`; });
+    $("#mlBlink", root).addEventListener("change", (e) => { S.ex.blink = e.target.checked; });
+    $("#mlSkin", root).addEventListener("input", (e) => { S.skinU.value = parseFloat(e.target.value) / 100; $("#mlSkinV", root).textContent = `${e.target.value}%`; });
     $("#mlBolt", root).addEventListener("change", syncVisibility);
     $("#mlGuitar", root).addEventListener("change", syncVisibility);
     $("#mlPet", root).addEventListener("change", syncVisibility);
@@ -585,7 +984,7 @@ export function mount(page) {
   const $$ = (sel, el) => Array.from(el.querySelectorAll(sel));
 
   function refreshAct() {
-    $$(".ml-item", root).forEach((b) => b.classList.toggle("is-on", S.mode === "clip" && S.seg === SEGMENTS[+b.dataset.seg]));
+    $$(".ml-item", root).forEach((b) => b.classList.toggle("is-on", b.dataset.proc ? S.mode === "proc" && S.proc.id === b.dataset.proc : S.mode === "clip" && S.seg === SEGMENTS[+b.dataset.seg]));
     $("#mlPlay", root).textContent = S.playing ? "Tạm dừng" : "Phát";
   }
 
@@ -630,7 +1029,7 @@ export function mount(page) {
     floor.visible = false;
     const petsHidden = [];
     S.model.traverse((n) => { if (n.userData.pet && n.visible) { n.visible = false; petsHidden.push(n); } });
-    POSES.forEach((p) => {
+    POSES.concat(PROCS.map((pr) => ({ proc: pr, label: pr.label }))).forEach((p) => {
       const cell = document.createElement("button");
       cell.type = "button";
       cell.className = "ml-pose";
@@ -657,6 +1056,8 @@ export function mount(page) {
         const p = cell._p;
         if (p.bind) {
           S.mode = "bind";
+        } else if (p.proc) {
+          playProc(p.proc, false);
         } else {
           S.mode = "clip";
           S.clip = p.clip;
@@ -666,7 +1067,7 @@ export function mount(page) {
           a.time = p.t;
           a.paused = true;
         }
-        applyBase(0);
+        step(0);
         holdInPlace();
         S.model.updateMatrixWorld(true);
         renderer.render(scene, camera);
@@ -689,6 +1090,8 @@ export function mount(page) {
       Object.values(S.actions).forEach((a) => a.stop());
       if (keep.mode === "bind") {
         S.mode = "bind";
+      } else if (keep.mode === "proc") {
+        playProc(S.proc, keep.playing);
       } else {
         playClip(keep.clip, keep.t, true, keep.seg);
         S.playing = keep.playing;
@@ -771,8 +1174,7 @@ export function mount(page) {
     raf = requestAnimationFrame(loop);
     const dt = Math.min(clock.getDelta(), 0.1);
     if (S.run) {
-      applyBase(dt);
-      applyOffsets();
+      step(dt);
       holdInPlace();
       if (S.selected && S.bones[S.selected]) {
         S.bones[S.selected].getWorldPosition(v3);
