@@ -281,7 +281,8 @@ export function mount(page) {
             // tự phát sáng nhẹ theo màu texture để màu rực và không bị sỉn
             m.emissiveMap = m.map;
             m.emissive = new THREE.Color(0xffffff);
-            m.emissiveIntensity = EMISSIVE;
+            m.emissiveIntensity = /hair/i.test(n.name) ? 0.8 : EMISSIVE;
+            if (/hair/i.test(n.name)) m.color.setScalar(1.25);
           }
           if (/hair|wawa|waitao/i.test(n.name)) {
             m.alphaTest = 0.4;
