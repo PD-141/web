@@ -36,6 +36,7 @@
       { id: "home", label: "Trang chủ" },
       { id: "projects", label: "Cây Noel", icon: "santaHat", href: "christmas-tree.html" },
       { id: "documents", label: "Văn Học" },
+      { id: "melissa", label: "Melissa" },
       { id: "specs", label: "Thông số", target: "professionalSkills" },
       { id: "games", label: "Kho info game" },
       { id: "archive", label: "Kho lưu trữ" }

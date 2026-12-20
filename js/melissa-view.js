@@ -1,0 +1,809 @@
+// Trang Melissa: xem model 3D (FBX), chọn hành động, tư thế, chỉnh khớp bằng tay
+import * as THREE from "three";
+import { FBXLoader } from "../assets/vendor/three/jsm/loaders/FBXLoader.js";
+import { OrbitControls } from "../assets/vendor/three/jsm/controls/OrbitControls.js";
+
+const MODEL = "assets/melissa/melissa.fbx";
+const EMISSIVE = 0.32;
+
+// Các đoạn hành động cắt từ clip gốc (guitar và tia sét hiện/ẩn theo animation)
+const SEGMENTS = [
+  { clip: "city_idle", from: 0, to: 2.03, label: "Đứng nghỉ" },
+  { clip: "city_action", from: 0, to: 14, label: "Hành động đầy đủ" },
+  { clip: "city_action", from: 0, to: 3, label: "Mở màn: xoay người" },
+  { clip: "city_action", from: 3, to: 11.3, label: "Chơi đàn guitar" },
+  { clip: "city_action", from: 11.3, to: 14, label: "Vung tia sét kết thúc" },
+  { clip: "city_special_idle_01", from: 0, to: 5.33, label: "Đứng nghỉ đặc biệt (đầy đủ)" },
+  { clip: "city_special_idle_01", from: 0, to: 0.8, label: "Rút tia sét" },
+  { clip: "city_special_idle_01", from: 0.8, to: 4.8, label: "Đứng chơi đàn" },
+  { clip: "city_special_idle_01", from: 4.8, to: 5.33, label: "Thu đàn, cầm tia sét" }
+];
+
+const POSES = [
+  { id: "bind", label: "Tư thế gốc (T)", bind: true },
+  { clip: "city_idle", t: 0, label: "Đứng cầm tia sét" },
+  { clip: "city_idle", t: 1.0, label: "Đứng thư giãn" },
+  { clip: "city_action", t: 0.2, label: "Xoay lưng" },
+  { clip: "city_action", t: 1.5, label: "Hất tay" },
+  { clip: "city_action", t: 3.2, label: "Giơ đàn lên cao" },
+  { clip: "city_action", t: 4.0, label: "Nghiêng đàn" },
+  { clip: "city_action", t: 5.0, label: "Chơi đàn" },
+  { clip: "city_action", t: 6.0, label: "Gảy đàn" },
+  { clip: "city_action", t: 7.0, label: "Đá chân chơi đàn" },
+  { clip: "city_action", t: 8.0, label: "Đàn trước ngực" },
+  { clip: "city_action", t: 9.0, label: "Vung đàn" },
+  { clip: "city_action", t: 10.0, label: "Giơ tay lên" },
+  { clip: "city_action", t: 12.0, label: "Giơ tia sét cao" },
+  { clip: "city_action", t: 13.8, label: "Cầm tia sét" },
+  { clip: "city_special_idle_01", t: 0.2, label: "Rút tia sét" },
+  { clip: "city_special_idle_01", t: 2.0, label: "Dạng chân chơi đàn" },
+  { clip: "city_special_idle_01", t: 3.2, label: "Chơi đàn 2" },
+  { clip: "city_special_idle_01", t: 4.4, label: "Chơi đàn 3" },
+  { clip: "city_special_idle_01", t: 5.1, label: "Thu đàn, cầm tia sét" }
+];
+
+const JOINTS = [
+  ["Bip001_Head", "Đầu"],
+  ["Bip001_Neck", "Cổ"],
+  ["Bip001_Spine2", "Ngực"],
+  ["Bip001_Spine1", "Eo"],
+  ["Bip001_Pelvis", "Hông"],
+  ["Bip001_L_Clavicle", "Vai trái"],
+  ["Bip001_R_Clavicle", "Vai phải"],
+  ["Bip001_L_UpperArm", "Cánh tay trái"],
+  ["Bip001_R_UpperArm", "Cánh tay phải"],
+  ["Bip001_L_Forearm", "Khuỷu trái"],
+  ["Bip001_R_Forearm", "Khuỷu phải"],
+  ["Bip001_L_Hand", "Bàn tay trái"],
+  ["Bip001_R_Hand", "Bàn tay phải"],
+  ["Bip001_L_Thigh", "Đùi trái"],
+  ["Bip001_R_Thigh", "Đùi phải"],
+  ["Bip001_L_Calf", "Cẳng chân trái"],
+  ["Bip001_R_Calf", "Cẳng chân phải"],
+  ["Bip001_L_Foot", "Bàn chân trái"],
+  ["Bip001_R_Foot", "Bàn chân phải"]
+];
+
+const SCENES = [
+  { id: "night", label: "Đêm sao", css: "radial-gradient(ellipse at 50% 30%, #3a2a6a 0%, #151431 55%, #07060f 100%)" },
+  { id: "ink", label: "Thủy mặc", css: "radial-gradient(ellipse at 50% 35%, #f3f4f2 0%, #cfd4d3 60%, #98a2a4 100%)" },
+  { id: "dusk", label: "Hoàng hôn", css: "linear-gradient(180deg, #2b1f4a 0%, #a24b6b 55%, #f2a56e 100%)" },
+  { id: "light", label: "Sáng", css: "radial-gradient(ellipse at 50% 30%, #ffffff 0%, #e6ecf5 70%, #cdd6e4 100%)" }
+];
+
+const $ = (sel, el) => el.querySelector(sel);
+const deg = (v) => (v * 180) / Math.PI;
+const rad = (v) => (v * Math.PI) / 180;
+
+export function mount(page) {
+  page.innerHTML = `
+  <div class="ml">
+    <div class="ml-stage">
+      <canvas class="ml-canvas"></canvas>
+      <div class="ml-load"><div class="ml-load__t">Đang tải model Melissa…</div><div class="ml-load__bar"><span></span></div></div>
+      <div class="ml-hint">Kéo chuột để xoay · cuộn để phóng to · chuột phải để dời</div>
+      <button class="ml-fab" type="button" aria-label="Mở bảng điều khiển">☰</button>
+    </div>
+    <aside class="ml-side">
+      <h2 class="ml-title">Melissa</h2>
+      <div class="ml-tabs" role="tablist">
+        <button data-tab="act" class="is-on">Hành động</button>
+        <button data-tab="pose">Tư thế</button>
+        <button data-tab="joint">Chỉnh khớp</button>
+        <button data-tab="scene">Cảnh</button>
+      </div>
+      <section class="ml-tab" data-pane="act">
+        <div class="ml-list" id="mlClips"></div>
+        <div class="ml-row"><button id="mlPlay" type="button" class="ml-btn">Tạm dừng</button><span id="mlTime" class="ml-mono">0.00s</span></div>
+        <label class="ml-lab">Thời điểm<input id="mlScrub" type="range" min="0" max="1" step="0.001" value="0"></label>
+        <label class="ml-lab">Tốc độ <b id="mlSpeedV">1.0×</b><input id="mlSpeed" type="range" min="0.2" max="2" step="0.05" value="1"></label>
+      </section>
+      <section class="ml-tab" data-pane="pose" hidden>
+        <p class="ml-note">Chọn một tư thế cố định, sau đó có thể chỉnh thêm từng khớp.</p>
+        <div class="ml-poses" id="mlPoses"></div>
+      </section>
+      <section class="ml-tab" data-pane="joint" hidden>
+        <label class="ml-check"><input id="mlDrag" type="checkbox"> Kéo trực tiếp trên model (bấm vào bộ phận rồi kéo)</label>
+        <div class="ml-chips" id="mlJoints"></div>
+        <div class="ml-sel">Đang chọn: <b id="mlSelName">—</b></div>
+        <label class="ml-lab">Xoay trục X <b id="mlXv">0°</b><input id="mlX" type="range" min="-180" max="180" step="1" value="0"></label>
+        <label class="ml-lab">Xoay trục Y <b id="mlYv">0°</b><input id="mlY" type="range" min="-180" max="180" step="1" value="0"></label>
+        <label class="ml-lab">Xoay trục Z <b id="mlZv">0°</b><input id="mlZ" type="range" min="-180" max="180" step="1" value="0"></label>
+        <div class="ml-row"><button id="mlResetJ" type="button" class="ml-btn">Đặt lại khớp này</button><button id="mlResetAll" type="button" class="ml-btn">Đặt lại tất cả</button></div>
+      </section>
+      <section class="ml-tab" data-pane="scene" hidden>
+        <div class="ml-chips" id="mlScenes"></div>
+        <label class="ml-lab">Xoay model <b id="mlRotV">0°</b><input id="mlRot" type="range" min="-180" max="180" step="1" value="0"></label>
+        <label class="ml-lab">Kích thước <b id="mlScaleV">100%</b><input id="mlScale" type="range" min="50" max="150" step="1" value="100"></label>
+        <label class="ml-lab">Độ sáng <b id="mlLightV">100%</b><input id="mlLight" type="range" min="40" max="180" step="1" value="100"></label>
+        <label class="ml-check"><input id="mlSpin" type="checkbox"> Tự xoay quanh model</label>
+        <label class="ml-check"><input id="mlHold" type="checkbox" checked> Giữ nhân vật đứng tại chỗ</label>
+        <label class="ml-check"><input id="mlBolt" type="checkbox" checked> Tia sét trên tay (theo animation)</label>
+        <label class="ml-check"><input id="mlBoltForce" type="checkbox"> Luôn cầm tia sét (kể cả lúc animation cất đi)</label>
+        <label class="ml-lab">Cỡ tia sét <b id="mlBsV">100%</b><input id="mlBs" type="range" min="50" max="250" step="5" value="100"></label>
+        <label class="ml-check"><input id="mlGuitar" type="checkbox" checked> Cây đàn guitar (theo animation)</label>
+        <label class="ml-check"><input id="mlPet" type="checkbox" checked> Búp bê Wawa đi kèm</label>
+        <div class="ml-row"><button id="mlShot" type="button" class="ml-btn">Chụp ảnh</button><button id="mlCam" type="button" class="ml-btn">Đặt lại góc nhìn</button></div>
+      </section>
+    </aside>
+  </div>`;
+
+  const root = $(".ml", page);
+  page.__ml = null;
+  const stage = $(".ml-stage", root);
+  const canvas = $(".ml-canvas", root);
+  const loadEl = $(".ml-load", root);
+  const loadBar = $(".ml-load__bar span", root);
+
+  // ---- Renderer, cảnh, đèn ----
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: false });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.toneMappingExposure = 1.12;
+  renderer.setClearColor(0x000000, 0);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 5000);
+  const hemi = new THREE.HemisphereLight(0xffffff, 0x8a7a9a, 1.5);
+  const key = new THREE.DirectionalLight(0xfff4e6, 2.6);
+  const rim = new THREE.DirectionalLight(0xb8ccff, 1.6);
+  const fill = new THREE.DirectionalLight(0xffe0ee, 0.9);
+  scene.add(hemi, key, rim, fill);
+
+  const holder = new THREE.Group();
+  scene.add(holder);
+
+  const controls = new OrbitControls(camera, canvas);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.08;
+  controls.minPolarAngle = 0.15;
+  controls.maxPolarAngle = Math.PI - 0.25;
+
+  // sàn bóng mờ
+  const floor = new THREE.Mesh(
+    new THREE.CircleGeometry(1, 64),
+    new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.28, depthWrite: false })
+  );
+  floor.rotation.x = -Math.PI / 2;
+  scene.add(floor);
+
+  // ---- Trạng thái ----
+  const S = {
+    model: null,
+    mixer: null,
+    actions: {},
+    clips: {},
+    bind: [],
+    bones: {},
+    off: new Map(),
+    mode: "clip",
+    clip: "city_idle",
+    playing: true,
+    speed: 1,
+    hold: true,
+    selected: null,
+    size: 1,
+    height: 1,
+    footY: 0,
+    run: false,
+    spin: false,
+    boltForce: false,
+    boltSize: 1,
+    drag: false
+  };
+
+  const marker = new THREE.Mesh(
+    new THREE.SphereGeometry(1, 16, 12),
+    new THREE.MeshBasicMaterial({ color: 0xffd36b, transparent: true, opacity: 0.85, depthTest: false })
+  );
+  marker.renderOrder = 999;
+  marker.visible = false;
+  scene.add(marker);
+
+  function resize() {
+    const w = stage.clientWidth || 600;
+    const h = stage.clientHeight || 600;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+
+  function frameModel(reset) {
+    const hgt = S.height;
+    const narrow = camera.aspect < 0.8;
+    const dist = (hgt * 0.62) / Math.tan((camera.fov * Math.PI) / 360) * (narrow ? 1.5 : 1.12);
+    if (reset) {
+      camera.position.set(dist * 0.18, S.footY + hgt * 0.55, dist);
+      controls.target.set(0, S.footY + hgt * 0.5, 0);
+    }
+    controls.minDistance = hgt * 0.5;
+    controls.maxDistance = hgt * 6;
+    controls.update();
+    key.position.set(hgt * 1.5, hgt * 2.2, hgt * 2);
+    rim.position.set(-hgt * 1.8, hgt * 1.4, -hgt * 1.6);
+    fill.position.set(-hgt * 1.5, hgt * 0.6, hgt * 1.5);
+    floor.scale.setScalar(hgt * 0.42);
+    floor.position.y = S.footY + hgt * 0.002;
+    marker.scale.setScalar(hgt * 0.022);
+  }
+
+  // ---- Nạp model ----
+  const manager = new THREE.LoadingManager();
+  // Chỉ dùng bản màu (_d) và pháp tuyến (_n); các ảnh mặt nạ khác không dùng đến nên trả về ảnh 1×1
+  const BLANK = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
+  manager.setURLModifier((url) => (/\.png$/i.test(url) && !/_(d|n)\.png$/i.test(url) ? BLANK : url));
+  let fbxPct = 0;
+  let texDone = 0;
+  let texTotal = 0;
+  const paintLoad = () => {
+    loadBar.style.width = `${Math.min(99, fbxPct * 60 + (texTotal ? (texDone / texTotal) * 40 : 0))}%`;
+  };
+  let texReady = false;
+  let modelReady = false;
+  const finish = () => {
+    if (!texReady || !modelReady || S.finished) return;
+    S.finished = true;
+    loadBar.style.width = "100%";
+    loadEl.classList.add("is-done");
+    window.setTimeout(() => (loadEl.hidden = true), 700);
+    window.setTimeout(makeThumbs, 120);
+  };
+  manager.onLoad = () => { texReady = true; finish(); };
+  manager.onStart = (url, a, b) => { texTotal = b; paintLoad(); };
+  manager.onProgress = (url, a, b) => { texDone = a; texTotal = b; paintLoad(); };
+
+  const loader = new FBXLoader(manager);
+  loader.load(
+    MODEL,
+    (obj) => onLoaded(obj),
+    (ev) => { if (ev.total) { fbxPct = ev.loaded / ev.total; paintLoad(); } },
+    (err) => {
+      console.error(err);
+      $(".ml-load__t", root).textContent = "Không tải được model. Hãy tải lại trang.";
+    }
+  );
+
+  function onLoaded(obj) {
+    S.model = obj;
+    page.__ml = S;
+    holder.add(obj);
+    obj.traverse((n) => {
+      if (n.isBone) S.bones[n.name] = n.name in S.bones ? S.bones[n.name] : n;
+      if (n.isMesh || n.isSkinnedMesh) {
+        n.frustumCulled = false;
+        const mats = Array.isArray(n.material) ? n.material : [n.material];
+        mats.forEach((m) => {
+          m.shininess = 30;
+          m.specular = new THREE.Color(0x404048);
+          if (m.map) {
+            m.map.anisotropy = 8;
+            // tự phát sáng nhẹ theo màu texture để màu rực và không bị sỉn
+            m.emissiveMap = m.map;
+            m.emissive = new THREE.Color(0xffffff);
+            m.emissiveIntensity = EMISSIVE;
+          }
+          if (/hair|wawa|waitao/i.test(n.name)) {
+            m.alphaTest = 0.4;
+            m.transparent = false;
+          }
+          if (/FX00/i.test(n.name)) {
+            m.side = THREE.DoubleSide;
+            n.userData.guitar = true;
+          }
+          if (/weapon/i.test(n.name)) {
+            // tia sét không kèm texture trong file: dùng vật liệu vàng phát sáng
+            const bolt = new THREE.MeshBasicMaterial({ color: 0xffd426, side: THREE.DoubleSide, toneMapped: false });
+            if (Array.isArray(n.material)) n.material = n.material.map(() => bolt);
+            else n.material = bolt;
+            n.userData.bolt = true;
+          }
+          if (/wawa/i.test(n.name)) n.userData.pet = true;
+          m.side = m.side === THREE.DoubleSide ? m.side : THREE.FrontSide;
+          m.needsUpdate = true;
+        });
+      }
+    });
+    // FBXLoader để bindMatrix là ma trận đơn vị trong khi node mesh bị xoay -90° (áo khoác, tóc, váy…),
+    // nên khi có animation các mesh này méo thành dải. Gắn lại bindMatrix = ma trận thế giới của mesh.
+    obj.updateMatrixWorld(true);
+    obj.traverse((m) => {
+      if (m.isSkinnedMesh) m.bind(m.skeleton, m.matrixWorld.clone());
+    });
+    Object.values(S.bones).forEach((b) => S.bind.push([b, b.position.clone(), b.quaternion.clone(), b.scale.clone()]));
+
+    S.mixer = new THREE.AnimationMixer(obj);
+    obj.animations.forEach((c) => {
+      c.tracks = c.tracks.filter((t) => !t.name.endsWith(".scale") || /Guitar|Weapon/i.test(t.name));
+      S.clips[c.name] = c;
+      S.actions[c.name] = S.mixer.clipAction(c);
+    });
+    S.clip = S.clips.city_idle ? "city_idle" : Object.keys(S.clips)[0];
+    playClip(S.clip, 0, true, SEGMENTS[0]);
+    syncVisibility();
+
+    // đo chiều cao theo xương đầu và bàn chân
+    obj.updateMatrixWorld(true);
+    S.mixer.update(0);
+    obj.updateMatrixWorld(true);
+    const head = new THREE.Vector3();
+    const foot = new THREE.Vector3();
+    (S.bones.Bip001_Head || obj).getWorldPosition(head);
+    const fl = new THREE.Vector3();
+    const fr = new THREE.Vector3();
+    (S.bones.Bip001_L_Foot || obj).getWorldPosition(fl);
+    (S.bones.Bip001_R_Foot || obj).getWorldPosition(fr);
+    foot.copy(fl).add(fr).multiplyScalar(0.5);
+    let up = "y";
+    const dy = Math.abs(head.y - foot.y);
+    const dz = Math.abs(head.z - foot.z);
+    if (dz > dy) {
+      up = "z";
+      obj.rotation.x = -Math.PI / 2;
+    }
+    obj.updateMatrixWorld(true);
+    (S.bones.Bip001_Head || obj).getWorldPosition(head);
+    (S.bones.Bip001_L_Foot || obj).getWorldPosition(fl);
+    (S.bones.Bip001_R_Foot || obj).getWorldPosition(fr);
+    const footY = Math.min(fl.y, fr.y);
+    S.height = (head.y - footY) * 1.18;
+    obj.position.y -= footY;
+    S.footY = 0;
+    S.up = up;
+    resize();
+    frameModel(true);
+    buildUi();
+    S.run = true;
+    modelReady = true;
+    finish();
+  }
+
+  function computeRest(obj) {
+    obj.updateMatrixWorld(true);
+    const rest = new Map();
+    obj.traverse((m) => {
+      if (!m.isSkinnedMesh) return;
+      m.skeleton.bones.forEach((b, i) => {
+        const o = b.parent && b.parent.name === b.name ? b.parent : b;
+        if (!rest.has(o)) rest.set(o, m.matrixWorld.clone().multiply(m.skeleton.boneInverses[i].clone().invert()));
+      });
+    });
+    const mw = new THREE.Matrix4();
+    const pw = new THREE.Matrix4();
+    const lp = new THREE.Matrix4();
+    const walk = (n) => {
+      if (n.isBone && rest.has(n)) {
+        n.parent.updateMatrixWorld(true);
+        pw.copy(n.parent.matrixWorld).invert();
+        lp.multiplyMatrices(pw, rest.get(n));
+        lp.decompose(n.position, n.quaternion, n.scale);
+        n.updateMatrixWorld(true);
+      }
+      n.children.forEach(walk);
+    };
+    walk(obj);
+    obj.updateMatrixWorld(true);
+  }
+
+  // ---- Hành động / tư thế ----
+  function playClip(name, t, keepPlaying, seg) {
+    Object.values(S.actions).forEach((a) => a.stop());
+    const a = S.actions[name];
+    if (!a) return;
+    S.mode = "clip";
+    S.clip = name;
+    S.seg = seg || null;
+    S.from = seg ? seg.from : 0;
+    S.to = seg ? seg.to : S.clips[name].duration;
+    a.reset();
+    a.setLoop(THREE.LoopRepeat, Infinity);
+    a.play();
+    a.time = t || 0;
+    a.paused = false;
+    S.playing = keepPlaying !== false ? S.playing : false;
+    S.mixer.update(0);
+  }
+
+  function pickPose(p) {
+    if (p.bind) {
+      S.mode = "bind";
+      Object.values(S.actions).forEach((a) => a.stop());
+      S.playing = false;
+    } else {
+      playClip(p.clip, p.t, false);
+      S.playing = false;
+    }
+    refreshAct();
+  }
+
+  function applyBase(dt) {
+    if (S.mode === "bind") {
+      S.bind.forEach(([b, p, q, s]) => { b.position.copy(p); b.quaternion.copy(q); b.scale.copy(s); });
+    } else {
+      const a = S.actions[S.clip];
+      if (a) {
+        a.paused = !S.playing;
+        a.timeScale = S.speed;
+        S.mixer.update(S.playing ? dt : 0);
+        if (S.playing && S.to - S.from < S.clips[S.clip].duration - 0.01 && (a.time >= S.to || a.time < S.from)) {
+          const len = S.to - S.from;
+          a.time = S.from + ((((a.time - S.from) % len) + len) % len);
+          S.mixer.update(0);
+        }
+      }
+    }
+  }
+
+  const q1 = new THREE.Quaternion();
+  const e1 = new THREE.Euler();
+  function applyOffsets() {
+    const wb = S.bones.Bone_Weapon_01;
+    if (wb) {
+      if (S.boltForce) wb.scale.setScalar(1.2);
+      wb.scale.multiplyScalar(S.boltSize);
+    }
+    S.off.forEach((q, name) => {
+      const b = S.bones[name];
+      if (b) b.quaternion.multiply(q);
+    });
+  }
+
+  function holdInPlace() {
+    if (!S.hold || !S.model) return;
+    S.model.updateMatrixWorld(true);
+    const pel = S.bones.Bip001_Pelvis || S.bones.Bip001;
+    if (!pel) return;
+    const v = new THREE.Vector3();
+    pel.getWorldPosition(v);
+    S.model.position.x -= v.x;
+    S.model.position.z -= v.z;
+  }
+
+  function syncVisibility() {
+    if (!S.model) return;
+    const bolt = $("#mlBolt", root).checked;
+    const guitar = $("#mlGuitar", root).checked;
+    const pet = $("#mlPet", root).checked;
+    S.model.traverse((n) => {
+      if (n.userData.pet) n.visible = pet;
+      if (n.userData.bolt) n.visible = bolt;
+      if (n.userData.guitar) n.visible = guitar;
+    });
+  }
+
+  // ---- Giao diện ----
+  function buildUi() {
+    const clips = $("#mlClips", root);
+    SEGMENTS.forEach((seg, i) => {
+      if (!S.clips[seg.clip]) return;
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "ml-item";
+      b.dataset.seg = String(i);
+      b.textContent = `${seg.label} (${(Math.min(seg.to, S.clips[seg.clip].duration) - seg.from).toFixed(1)}s)`;
+      b.addEventListener("click", () => { playClip(seg.clip, seg.from, true, seg); S.playing = true; refreshAct(); });
+      clips.appendChild(b);
+    });
+
+    $("#mlPlay", root).addEventListener("click", () => {
+      if (S.mode === "bind") playClip(S.clip, 0, true);
+      S.playing = !S.playing;
+      refreshAct();
+    });
+    $("#mlScrub", root).addEventListener("input", (e) => {
+      if (S.mode === "bind") playClip(S.clip, 0, true);
+      S.playing = false;
+      const a = S.actions[S.clip];
+      a.time = S.from + parseFloat(e.target.value) * (S.to - S.from);
+      refreshAct();
+    });
+    $("#mlSpeed", root).addEventListener("input", (e) => {
+      S.speed = parseFloat(e.target.value);
+      $("#mlSpeedV", root).textContent = `${S.speed.toFixed(1)}×`;
+    });
+
+    const jl = $("#mlJoints", root);
+    JOINTS.forEach(([id, label]) => {
+      if (!S.bones[id]) return;
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "ml-chip";
+      b.dataset.joint = id;
+      b.textContent = label;
+      b.addEventListener("click", () => selectJoint(id));
+      jl.appendChild(b);
+    });
+    ["X", "Y", "Z"].forEach((ax) => {
+      $(`#ml${ax}`, root).addEventListener("input", () => {
+        if (!S.selected) return;
+        const v = (n) => rad(parseFloat($(`#ml${n}`, root).value));
+        e1.set(v("X"), v("Y"), v("Z"), "XYZ");
+        S.off.set(S.selected, new THREE.Quaternion().setFromEuler(e1));
+        readSliders();
+      });
+    });
+    $("#mlResetJ", root).addEventListener("click", () => {
+      if (S.selected) S.off.delete(S.selected);
+      readSliders();
+    });
+    $("#mlResetAll", root).addEventListener("click", () => { S.off.clear(); readSliders(); });
+    $("#mlDrag", root).addEventListener("change", (e) => { S.drag = e.target.checked; canvas.style.cursor = S.drag ? "crosshair" : ""; });
+
+    const sc = $("#mlScenes", root);
+    SCENES.forEach((s, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "ml-chip" + (i === 0 ? " is-on" : "");
+      b.textContent = s.label;
+      b.addEventListener("click", () => {
+        stage.style.background = s.css;
+        $$(".ml-chip", sc).forEach((c) => c.classList.toggle("is-on", c === b));
+        floor.material.opacity = s.id === "light" || s.id === "ink" ? 0.18 : 0.3;
+      });
+      sc.appendChild(b);
+    });
+    stage.style.background = SCENES[0].css;
+
+    $("#mlRot", root).addEventListener("input", (e) => {
+      holder.rotation.y = rad(parseFloat(e.target.value));
+      $("#mlRotV", root).textContent = `${e.target.value}°`;
+    });
+    $("#mlScale", root).addEventListener("input", (e) => {
+      holder.scale.setScalar(parseFloat(e.target.value) / 100);
+      $("#mlScaleV", root).textContent = `${e.target.value}%`;
+    });
+    $("#mlLight", root).addEventListener("input", (e) => {
+      const k = parseFloat(e.target.value) / 100;
+      hemi.intensity = 1.5 * k;
+      key.intensity = 2.6 * k;
+      rim.intensity = 1.6 * k;
+      fill.intensity = 0.9 * k;
+      $("#mlLightV", root).textContent = `${e.target.value}%`;
+    });
+    $("#mlSpin", root).addEventListener("change", (e) => { controls.autoRotate = e.target.checked; controls.autoRotateSpeed = 2.2; });
+    $("#mlHold", root).addEventListener("change", (e) => { S.hold = e.target.checked; });
+    $("#mlBoltForce", root).addEventListener("change", (e) => { S.boltForce = e.target.checked; });
+    $("#mlBs", root).addEventListener("input", (e) => {
+      S.boltSize = parseFloat(e.target.value) / 100;
+      $("#mlBsV", root).textContent = `${e.target.value}%`;
+    });
+    $("#mlBolt", root).addEventListener("change", syncVisibility);
+    $("#mlGuitar", root).addEventListener("change", syncVisibility);
+    $("#mlPet", root).addEventListener("change", syncVisibility);
+    $("#mlCam", root).addEventListener("click", () => frameModel(true));
+    $("#mlShot", root).addEventListener("click", () => {
+      render();
+      const a = document.createElement("a");
+      a.download = "melissa.png";
+      a.href = canvas.toDataURL("image/png");
+      a.click();
+    });
+    refreshAct();
+  }
+
+  const $$ = (sel, el) => Array.from(el.querySelectorAll(sel));
+
+  function refreshAct() {
+    $$(".ml-item", root).forEach((b) => b.classList.toggle("is-on", S.mode === "clip" && S.seg === SEGMENTS[+b.dataset.seg]));
+    $("#mlPlay", root).textContent = S.playing ? "Tạm dừng" : "Phát";
+  }
+
+  function selectJoint(id) {
+    S.selected = id;
+    $$(".ml-chip[data-joint]", root).forEach((c) => c.classList.toggle("is-on", c.dataset.joint === id));
+    const j = JOINTS.find((x) => x[0] === id);
+    $("#mlSelName", root).textContent = j ? j[1] : id;
+    readSliders();
+  }
+
+  function readSliders() {
+    const q = S.selected && S.off.get(S.selected);
+    if (q) e1.setFromQuaternion(q, "XYZ");
+    else e1.set(0, 0, 0);
+    [["X", e1.x], ["Y", e1.y], ["Z", e1.z]].forEach(([ax, v]) => {
+      const d = Math.round(deg(v));
+      $(`#ml${ax}`, root).value = d;
+      $(`#ml${ax}v`, root).textContent = `${d}°`;
+    });
+  }
+
+  // tab
+  $$(".ml-tabs button", root).forEach((b) => {
+    b.addEventListener("click", () => {
+      $$(".ml-tabs button", root).forEach((x) => x.classList.toggle("is-on", x === b));
+      $$(".ml-tab", root).forEach((p) => (p.hidden = p.dataset.pane !== b.dataset.tab));
+    });
+  });
+  $(".ml-fab", root).addEventListener("click", () => root.classList.toggle("is-sheet"));
+
+  // ảnh thu nhỏ cho các tư thế
+  function makeThumbs() {
+    const box = $("#mlPoses", root);
+    const tw = 150;
+    const th = 200;
+    const old = { pos: camera.position.clone(), tgt: controls.target.clone() };
+    const keep = { mode: S.mode, clip: S.clip, seg: S.seg, t: S.actions[S.clip] ? S.actions[S.clip].time : 0, playing: S.playing };
+    const offKeep = new Map(S.off);
+    S.off.clear();
+    marker.visible = false;
+    floor.visible = false;
+    const petsHidden = [];
+    S.model.traverse((n) => { if (n.userData.pet && n.visible) { n.visible = false; petsHidden.push(n); } });
+    POSES.forEach((p) => {
+      const cell = document.createElement("button");
+      cell.type = "button";
+      cell.className = "ml-pose";
+      const c = document.createElement("canvas");
+      c.width = tw * 1.5;
+      c.height = th * 1.5;
+      cell.appendChild(c);
+      const lab = document.createElement("span");
+      lab.textContent = p.label;
+      cell.appendChild(lab);
+      cell.addEventListener("click", () => { pickPose(p); $$(".ml-pose", root).forEach((x) => x.classList.toggle("is-on", x === cell)); });
+      box.appendChild(cell);
+      cell._p = p;
+    });
+    // vẽ ảnh: dùng đúng đường render chính, cắt vùng giữa tỉ lệ 3:4
+    try {
+      const hgt = S.height;
+      const dist = (hgt * 0.62) / Math.tan((camera.fov * Math.PI) / 360) * 1.08;
+      camera.position.set(0, hgt * 0.5, dist);
+      camera.lookAt(0, hgt * 0.5, 0);
+      camera.updateMatrixWorld(true);
+      holder.rotation.y = 0;
+      $$(".ml-pose", root).forEach((cell) => {
+        const p = cell._p;
+        if (p.bind) {
+          S.mode = "bind";
+        } else {
+          S.mode = "clip";
+          S.clip = p.clip;
+          Object.values(S.actions).forEach((a) => a.stop());
+          const a = S.actions[p.clip];
+          a.reset().play();
+          a.time = p.t;
+          a.paused = true;
+        }
+        applyBase(0);
+        holdInPlace();
+        S.model.updateMatrixWorld(true);
+        renderer.render(scene, camera);
+        const W = canvas.width;
+        const H = canvas.height;
+        const sw = Math.min(W, H * 0.75);
+        const dst = cell.firstChild;
+        const ctx2 = dst.getContext("2d");
+        ctx2.clearRect(0, 0, dst.width, dst.height);
+        ctx2.drawImage(canvas, (W - sw) / 2, 0, sw, H, 0, 0, dst.width, dst.height);
+      });
+    } finally {
+      camera.position.copy(old.pos);
+      controls.target.copy(old.tgt);
+      holder.rotation.y = rad(parseFloat($("#mlRot", root).value));
+      floor.visible = true;
+      petsHidden.forEach((n) => (n.visible = true));
+      resize();
+      S.off = offKeep;
+      Object.values(S.actions).forEach((a) => a.stop());
+      if (keep.mode === "bind") {
+        S.mode = "bind";
+      } else {
+        playClip(keep.clip, keep.t, true, keep.seg);
+        S.playing = keep.playing;
+      }
+      controls.update();
+    }
+  }
+
+  // ---- Kéo trực tiếp trên model để xoay khớp ----
+  const ray = new THREE.Raycaster();
+  const ndc = new THREE.Vector2();
+  let dragging = null;
+
+  canvas.addEventListener(
+    "pointerdown",
+    (e) => {
+      if (!S.drag || !S.model || e.button !== 0) return;
+      const r = canvas.getBoundingClientRect();
+      ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+      ray.setFromCamera(ndc, camera);
+      const meshes = [];
+      S.model.traverse((n) => { if ((n.isSkinnedMesh || n.isMesh) && n.visible && !n.userData.bolt) meshes.push(n); });
+      const hit = ray.intersectObjects(meshes, false)[0];
+      if (!hit) return;
+      let best = null;
+      let bd = Infinity;
+      const v = new THREE.Vector3();
+      JOINTS.forEach(([id]) => {
+        const b = S.bones[id];
+        if (!b) return;
+        b.getWorldPosition(v);
+        const d = v.distanceToSquared(hit.point);
+        if (d < bd) { bd = d; best = id; }
+      });
+      if (!best) return;
+      controls.enabled = false;
+      selectJoint(best);
+      dragging = { x: e.clientX, y: e.clientY, id: e.pointerId };
+      canvas.setPointerCapture(e.pointerId);
+    },
+    true
+  );
+  canvas.addEventListener("pointermove", (e) => {
+    if (!dragging || !S.selected) return;
+    const dx = e.clientX - dragging.x;
+    const dy = e.clientY - dragging.y;
+    dragging.x = e.clientX;
+    dragging.y = e.clientY;
+    const b = S.bones[S.selected];
+    if (!b) return;
+    const camQ = camera.quaternion;
+    const up = new THREE.Vector3(0, 1, 0).applyQuaternion(camQ);
+    const right = new THREE.Vector3(1, 0, 0).applyQuaternion(camQ);
+    const dw = new THREE.Quaternion()
+      .setFromAxisAngle(up, dx * 0.012)
+      .multiply(new THREE.Quaternion().setFromAxisAngle(right, dy * 0.012));
+    const bw = new THREE.Quaternion();
+    b.getWorldQuaternion(bw);
+    const local = bw.clone().invert().multiply(dw).multiply(bw);
+    const cur = S.off.get(S.selected) || new THREE.Quaternion();
+    S.off.set(S.selected, cur.clone().multiply(local).normalize());
+    readSliders();
+  });
+  const endDrag = () => {
+    if (!dragging) return;
+    dragging = null;
+    controls.enabled = true;
+  };
+  canvas.addEventListener("pointerup", endDrag);
+  canvas.addEventListener("pointercancel", endDrag);
+
+  // ---- Vòng lặp ----
+  const clock = new THREE.Clock();
+  let raf = 0;
+  const v3 = new THREE.Vector3();
+  function render() {
+    renderer.render(scene, camera);
+  }
+  function loop() {
+    raf = requestAnimationFrame(loop);
+    const dt = Math.min(clock.getDelta(), 0.1);
+    if (S.run) {
+      applyBase(dt);
+      applyOffsets();
+      holdInPlace();
+      if (S.selected && S.bones[S.selected]) {
+        S.bones[S.selected].getWorldPosition(v3);
+        marker.position.copy(v3);
+        marker.visible = !$(".ml-tab[data-pane=joint]", root).hidden;
+      } else marker.visible = false;
+      const a = S.actions[S.clip];
+      if (S.mode === "clip" && a && S.playing) {
+        const d = S.clips[S.clip].duration;
+        const tt = a.time % d;
+        $("#mlScrub", root).value = Math.min(1, Math.max(0, (tt - S.from) / (S.to - S.from)));
+        $("#mlTime", root).textContent = `${tt.toFixed(2)}s`;
+      }
+    }
+    controls.update();
+    render();
+  }
+
+  new ResizeObserver(() => { resize(); if (S.run) frameModel(false); }).observe(stage);
+  resize();
+
+  return {
+    resume() {
+      if (!raf) {
+        clock.getDelta();
+        loop();
+      }
+      resize();
+    },
+    pause() {
+      cancelAnimationFrame(raf);
+      raf = 0;
+    }
+  };
+}

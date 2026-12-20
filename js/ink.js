@@ -1085,7 +1085,7 @@
     const range = (x0, x1, base, H, peaks, tone, hatch, snow) => {
       const ys = [];
       const xs = [];
-      const step = w * 0.012;
+      const step = Math.max(2, w * 0.012);
       for (let x = x0; x <= x1; x += step) {
         let y = 0;
         peaks.forEach(([px, ph, pw]) => {
@@ -1441,7 +1441,10 @@
   }
 
   function setMode(m) {
-    if (m === "mono" && !monoArt) composeMono();
+    if (m === "mono" && !monoArt) {
+      if (!width) return;
+      composeMono();
+    }
     mode = m;
   }
 

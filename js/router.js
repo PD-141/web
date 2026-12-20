@@ -41,6 +41,10 @@
       const page = document.createElement("section");
       page.className = "page";
       page.dataset.page = item.id;
+      if (item.id === "melissa") {
+        view.appendChild(page);
+        return;
+      }
       page.innerHTML =
         '<div class="placeholder">' +
         '<h2 class="placeholder__title"></h2>' +
@@ -120,6 +124,7 @@
     buildMenu();
     window.addEventListener("hashchange", show);
     show();
+    if (App.melissa) App.melissa.init();
     const petToggle = $("#petToggle");
     const picker = $("#petPicker");
     petToggle.addEventListener("click", () => { picker.hidden = !picker.hidden; });

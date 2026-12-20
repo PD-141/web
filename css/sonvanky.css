@@ -10,9 +10,11 @@
   z-index: 3;
   pointer-events: none;
   opacity: 0;
+  visibility: hidden;
 }
-body.sv-ready .sv { opacity: 1; transition: opacity 1.6s ease; }
-.sv > * { pointer-events: auto; }
+body.sv-ready .sv { opacity: 1; visibility: visible; transition: opacity 1.6s ease; }
+.sv > * { pointer-events: none; }
+body.sv-ready .sv > * { pointer-events: auto; }
 
 /* Nút thư pháp ở giữa trời */
 .sv-btn {
