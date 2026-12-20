@@ -588,10 +588,50 @@ totalEmissiveRadiance = pdSkinFix(totalEmissiveRadiance, pdSkin);`)
     }
   }
 
+  // xương xoắn (twist) của tay phải đi theo xương chính, nếu không tay áo bị vặn/kéo giãn
+  function syncTwist() {
+    [["L", "Bip001_LUpArmTwist", "Bip001_L_UpperArm"], ["R", "Bip001_RUpArmTwist", "Bip001_R_UpperArm"],
+     ["L", "Bip001_L_ForeTwist", "Bip001_L_Forearm"], ["R", "Bip001_R_ForeTwist", "Bip001_R_Forearm"]].forEach(([, tw, mn]) => {
+      if (S.bones[tw] && S.bones[mn]) S.bones[tw].quaternion.copy(S.bones[mn].quaternion);
+    });
+  }
+
+  // dây vải ở tay áo: cho rủ thẳng xuống theo trọng lực khi tay đổi tư thế
+  function hangCloth() {
+    ["L", "R"].forEach((sd) => aim(`Bone_Cloth_${sd}_03`, `Bone_Cloth_${sd}_04`, V(0, -1, 0.05)));
+  }
+
+  // váy: khi ngồi thì xoè ra quanh hông thay vì rủ thẳng xuống xuyên sàn và chân
+  const _out = new THREE.Vector3();
+  function spreadSkirt() {
+    const pel = S.bones.Bip001_Pelvis;
+    const walk = (b, depth) => {
+      const kid = b.children.find((c) => c.isBone && /^Bone_Skirt/.test(c.name));
+      if (kid) {
+        pel.updateWorldMatrix(true, false);
+        b.updateWorldMatrix(true, true);
+        pel.getWorldPosition(_a);
+        kid.getWorldPosition(_out);
+        _out.sub(_a);
+        _out.y = 0;
+        if (_out.lengthSq() < 1e-6) _out.set(0, 0, 1);
+        _out.normalize();
+        const ang = [0.1, 0.45, 0.8, 1.1][Math.min(depth, 3)];
+        const dir = V(_out.x * Math.cos(ang), -Math.sin(ang), _out.z * Math.cos(ang));
+        // aim() nhận hướng trong hệ nhân vật: đổi ngược holder để ra đúng hướng thế giới
+        dir.applyQuaternion(holder.quaternion.clone().invert());
+        aim(b.name, kid.name, dir);
+        walk(kid, depth + 1);
+      }
+    };
+    pel.children.filter((c) => c.isBone && /^Bone_Skirt/.test(c.name)).forEach((c) => walk(c, 0));
+  }
+
   function step(dt) {
     restoreFace();
     applyBase(dt);
     applyOffsets();
+    if (S.mode === "proc" || S.off.size) { syncTwist(); if (S.mode === "proc") { hangCloth(); if (S.proc.sit) spreadSkirt(); } }
     applyExpr(dt);
     S.model.updateMatrixWorld(true);
     attachBolt();
@@ -712,7 +752,7 @@ totalEmissiveRadiance = pdSkinFix(totalEmissiveRadiance, pdSkin);`)
     const P = `Bip001_${side}_`;
     aim(P + "UpperArm", P + "Forearm", mir(side, u));
     aim(P + "Forearm", P + "Hand", mir(side, f));
-    aim(P + "Hand", P + "Finger2", mir(side, h || f));
+    if (h) aim(P + "Hand", P + "Finger2", mir(side, h));
     if (tw) twist(P + "Forearm", P + "Hand", tw * (side === "L" ? 1 : -1));
   }
   function leg(side, t, c, f) {
