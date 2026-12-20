@@ -157,6 +157,7 @@ export function mount(page) {
         <label class="ml-lab">Kích thước <b id="mlScaleV">100%</b><input id="mlScale" type="range" min="50" max="150" step="1" value="100"></label>
         <label class="ml-lab">Da trắng mịn <b id="mlSkinV">65%</b><input id="mlSkin" type="range" min="0" max="100" step="1" value="65"></label>
         <label class="ml-lab">Độ sáng <b id="mlLightV">100%</b><input id="mlLight" type="range" min="40" max="180" step="1" value="100"></label>
+        <label class="ml-check"><input id="mlShadow" type="checkbox"> Đổ bóng xuống sàn</label>
         <label class="ml-check"><input id="mlSpin" type="checkbox"> Tự xoay quanh model</label>
         <label class="ml-check"><input id="mlHold" type="checkbox" checked> Giữ nhân vật đứng tại chỗ</label>
         <label class="ml-check"><input id="mlBolt" type="checkbox" checked> Tia sét trên tay (theo animation)</label>
@@ -202,10 +203,15 @@ export function mount(page) {
   controls.maxPolarAngle = Math.PI - 0.25;
 
   // sàn bóng mờ
-  const floor = new THREE.Mesh(
-    new THREE.CircleGeometry(1, 64),
-    new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.28, depthWrite: false })
-  );
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShadowMaterial({ color: 0x000000, opacity: 0.4 }));
+  floor.receiveShadow = true;
+  floor.visible = false;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.bias = -0.0004;
+  key.shadow.normalBias = 0.02;
   floor.rotation.x = -Math.PI / 2;
   scene.add(floor);
 
@@ -231,6 +237,7 @@ export function mount(page) {
     spin: false,
     skinU: { value: 0.65 },
     ex: { id: "n", cur: [1, 1, 1, 0, 0, 0, 0, 0, 0], k: 1, blink: true, bt: -1, next: 2.5 },
+    shadow: false,
     boltForce: false,
     boltSize: 1,
     drag: false
@@ -266,7 +273,13 @@ export function mount(page) {
     key.position.set(hgt * 1.5, hgt * 2.2, hgt * 2);
     rim.position.set(-hgt * 1.8, hgt * 1.4, -hgt * 1.6);
     fill.position.set(-hgt * 1.5, hgt * 0.6, hgt * 1.5);
-    floor.scale.setScalar(hgt * 0.42);
+    floor.scale.setScalar(hgt * 4);
+    const sc = key.shadow.camera;
+    sc.left = sc.bottom = -hgt * 1.1;
+    sc.right = sc.top = hgt * 1.1;
+    sc.near = 0.1;
+    sc.far = hgt * 6;
+    sc.updateProjectionMatrix();
     floor.position.y = S.footY + hgt * 0.002;
     marker.scale.setScalar(hgt * 0.022);
   }
@@ -316,6 +329,7 @@ export function mount(page) {
       if (n.isBone) S.bones[n.name] = n.name in S.bones ? S.bones[n.name] : n;
       if (n.isMesh || n.isSkinnedMesh) {
         n.frustumCulled = false;
+        n.castShadow = true;
         const mats = Array.isArray(n.material) ? n.material : [n.material];
         mats.forEach((m) => {
           m.shininess = 30;
@@ -966,7 +980,7 @@ totalEmissiveRadiance = pdSkinFix(totalEmissiveRadiance, pdSkin);`)
       b.addEventListener("click", () => {
         stage.style.background = s.css;
         $$(".ml-chip", sc).forEach((c) => c.classList.toggle("is-on", c === b));
-        floor.material.opacity = s.id === "light" || s.id === "ink" ? 0.18 : 0.3;
+        floor.material.opacity = s.id === "light" || s.id === "ink" ? 0.28 : 0.45;
       });
       sc.appendChild(b);
     });
@@ -989,6 +1003,7 @@ totalEmissiveRadiance = pdSkinFix(totalEmissiveRadiance, pdSkin);`)
       $("#mlLightV", root).textContent = `${e.target.value}%`;
     });
     $("#mlSpin", root).addEventListener("change", (e) => { controls.autoRotate = e.target.checked; controls.autoRotateSpeed = 2.2; });
+    $("#mlShadow", root).addEventListener("change", (e) => { S.shadow = e.target.checked; floor.visible = S.shadow; });
     $("#mlHold", root).addEventListener("change", (e) => { S.hold = e.target.checked; });
     $("#mlBoltForce", root).addEventListener("change", (e) => { S.boltForce = e.target.checked; });
     $("#mlBs", root).addEventListener("input", (e) => {
@@ -1123,7 +1138,7 @@ totalEmissiveRadiance = pdSkinFix(totalEmissiveRadiance, pdSkin);`)
       camera.position.copy(old.pos);
       controls.target.copy(old.tgt);
       holder.rotation.y = rad(parseFloat($("#mlRot", root).value));
-      floor.visible = true;
+      floor.visible = S.shadow;
       petsHidden.forEach((n) => (n.visible = true));
       resize();
       S.off = offKeep;
