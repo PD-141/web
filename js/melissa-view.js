@@ -42,39 +42,6 @@ const POSES = [
   { clip: "city_special_idle_01", t: 5.1, label: "Thu đàn, cầm tia sét" }
 ];
 
-// Biểu cảm: model không có morph, nên điều khiển các xương mắt/miệng
-// m = tỉ lệ xương miệng (x,y,z), pz = dịch miệng, eR/eL = độ nhắm mắt phải/trái (0..0.03), h = nghiêng đầu (độ)
-const EXPRS = [
-  { id: "n", label: "Bình thường", m: [1, 1, 1], pz: 0, eR: 0, eL: 0, h: [0, 0, 0] },
-  { id: "smile", label: "Cười nhẹ", m: [1.12, 1, 1], pz: 0.012, eR: 0, eL: 0, h: [0, 0, 0] },
-  { id: "laugh", label: "Cười tươi", m: [1.2, 0.6, 1.3], pz: 0, eR: 0.012, eL: 0.012, h: [0, 0, 0] },
-  { id: "laugh2", label: "Cười lớn", m: [1.3, 0.7, 1], pz: 0, eR: 0.02, eL: 0.02, h: [0, 0, 0] },
-  { id: "happy", label: "Cười híp mắt", m: [1.2, 1, 1], pz: 0, eR: 0.03, eL: 0.03, h: [0, 0, 0] },
-  { id: "wink", label: "Nháy mắt", m: [1.12, 1, 1], pz: 0.012, eR: 0.03, eL: 0, h: [0, 0, 0] },
-  { id: "close", label: "Nhắm mắt", m: [1, 1, 1], pz: 0, eR: 0.03, eL: 0.03, h: [0, 0, 0] },
-  { id: "sleepy", label: "Buồn ngủ", m: [0.7, 1, 1], pz: 0, eR: 0.018, eL: 0.018, h: [0, 0, 0] },
-  { id: "wow", label: "Ngạc nhiên", m: [0.9, 0.05, 1], pz: 0, eR: -0.012, eL: -0.012, h: [0, 0, 0] },
-  { id: "sad", label: "Buồn", m: [1, 1.8, 1], pz: 0, eR: 0.012, eL: 0.012, h: [0, 0, 0] },
-  { id: "smirk", label: "Nhếch mép", m: [1, 1, 1.4], pz: 0.01, eR: 0.008, eL: 0, h: [0, 0, 0] }
-];
-const FACE = ["Bone_Eye_L_01", "Bone_Eye_L_02", "Bone_Eye_R_01", "Bone_Eye_R_02", "Bone_Mouth_01"];
-
-// Hành động tạo bằng code (không có trong file gốc): mỗi hành động lấy một tư thế nền từ clip rồi
-// "chỉ hướng" các xương tay/chân/cột sống. Hệ toạ độ nhân vật: +x = bên trái của cô ấy, +y = lên, +z = phía trước.
-const PROCS = [
-  { id: "sitguitar", pt: 0, label: "Ngồi đàn guitar (khoanh chân, chống gối)", base: { clip: "city_special_idle_01", t: 3.2 }, guitar: true, fn: "sitGuitar", sit: true },
-  { id: "sitsway", pt: 0, label: "Ngồi xếp bằng đung đưa", base: { clip: "city_idle", t: 1 }, fn: "sitSway", sit: true },
-  { id: "wave", pt: 0.22, label: "Vẫy tay chào", base: { clip: "city_idle", t: 1 }, fn: "wave" },
-  { id: "bow", pt: 1.6, label: "Cúi chào", base: { clip: "city_idle", t: 1 }, fn: "bow" },
-  { id: "nod", pt: 0.4, label: "Gật đầu", base: { clip: "city_idle", t: 1 }, fn: "nod" },
-  { id: "hips", pt: 0, label: "Chống hông", base: { clip: "city_idle", t: 1 }, fn: "hips" },
-  { id: "cross", pt: 0, label: "Khoanh tay", base: { clip: "city_idle", t: 1 }, fn: "cross" },
-  { id: "chin", pt: 0, label: "Tay chống cằm suy nghĩ", base: { clip: "city_idle", t: 1 }, fn: "chin" },
-  { id: "point", pt: 0, label: "Chỉ tay phía trước", base: { clip: "city_idle", t: 1 }, fn: "point" },
-  { id: "clap", pt: 0.17, label: "Vỗ tay", base: { clip: "city_idle", t: 1 }, fn: "clap" },
-  { id: "cheer", pt: 0, label: "Reo hò giơ tay", base: { clip: "city_idle", t: 1 }, fn: "cheer" }
-];
-
 const JOINTS = [
   ["Bip001_Head", "Đầu"],
   ["Bip001_Neck", "Cổ"],
@@ -122,7 +89,6 @@ export function mount(page) {
       <div class="ml-tabs" role="tablist">
         <button data-tab="act" class="is-on">Hành động</button>
         <button data-tab="pose">Tư thế</button>
-        <button data-tab="expr">Biểu cảm</button>
         <button data-tab="joint">Chỉnh khớp</button>
         <button data-tab="scene">Cảnh</button>
       </div>
@@ -135,12 +101,6 @@ export function mount(page) {
       <section class="ml-tab" data-pane="pose" hidden>
         <p class="ml-note">Chọn một tư thế cố định, sau đó có thể chỉnh thêm từng khớp.</p>
         <div class="ml-poses" id="mlPoses"></div>
-      </section>
-      <section class="ml-tab" data-pane="expr" hidden>
-        <p class="ml-note">Chọn biểu cảm cho khuôn mặt, kết hợp được với mọi hành động.</p>
-        <div class="ml-chips" id="mlExprs"></div>
-        <label class="ml-lab">Cường độ <b id="mlExIV">100%</b><input id="mlExI" type="range" min="0" max="150" step="5" value="100"></label>
-        <label class="ml-check"><input id="mlBlink" type="checkbox" checked> Tự động chớp mắt</label>
       </section>
       <section class="ml-tab" data-pane="joint" hidden>
         <label class="ml-check"><input id="mlDrag" type="checkbox"> Kéo trực tiếp trên model (bấm vào bộ phận rồi kéo)</label>
@@ -156,7 +116,7 @@ export function mount(page) {
         <label class="ml-lab">Xoay model <b id="mlRotV">0°</b><input id="mlRot" type="range" min="-180" max="180" step="1" value="0"></label>
         <label class="ml-lab">Kích thước <b id="mlScaleV">100%</b><input id="mlScale" type="range" min="50" max="150" step="1" value="100"></label>
         <label class="ml-lab">Da trắng mịn <b id="mlSkinV">65%</b><input id="mlSkin" type="range" min="0" max="100" step="1" value="65"></label>
-        <label class="ml-lab">Độ sáng <b id="mlLightV">100%</b><input id="mlLight" type="range" min="40" max="180" step="1" value="100"></label>
+        <label class="ml-lab">Độ sáng <b id="mlLightV">180%</b><input id="mlLight" type="range" min="40" max="180" step="1" value="180"></label>
         <label class="ml-check"><input id="mlShadow" type="checkbox"> Đổ bóng xuống sàn</label>
         <label class="ml-check"><input id="mlSpin" type="checkbox"> Tự xoay quanh model</label>
         <label class="ml-check"><input id="mlHold" type="checkbox" checked> Giữ nhân vật đứng tại chỗ</label>
@@ -236,7 +196,6 @@ export function mount(page) {
     run: false,
     spin: false,
     skinU: { value: 0.65 },
-    ex: { id: "n", cur: [1, 1, 1, 0, 0, 0, 0, 0, 0], k: 1, blink: true, bt: -1, next: 2.5 },
     shadow: false,
     boltForce: false,
     boltSize: 1,
@@ -324,7 +283,6 @@ export function mount(page) {
     S.model = obj;
     page.__ml = S;
     S.camera = camera; S.controls = controls; S.holder = holder; S.THREE = THREE; S.renderNow = () => renderer.render(scene, camera);
-    S.dbg = { step: (dt) => step(dt), hold: () => holdInPlace(), minY: (k, st) => meshMinY(k, st) };
     holder.add(obj);
     obj.traverse((n) => {
       if (n.isBone) S.bones[n.name] = n.name in S.bones ? S.bones[n.name] : n;
@@ -377,16 +335,16 @@ export function mount(page) {
     // tư thế nền (chữ T) trong hệ thế giới lúc nạp: dùng để xoay xương theo "cung ngắn nhất từ tư thế nền",
     // giúp da/áo ở vai không bị xoắn như khi xoay từ một tư thế đang đứng
     obj.updateMatrixWorld(true);
-    S.bindW = new Map();
-    Object.values(S.bones).forEach((b) => S.bindW.set(b, { p: b.getWorldPosition(new THREE.Vector3()), q: b.getWorldQuaternion(new THREE.Quaternion()) }));
     S.mixer = new THREE.AnimationMixer(obj);
     obj.animations.forEach((c) => {
       fixTeleports(c);
+      fixGuitarIntro(c);
       c.tracks = c.tracks.filter((t) => !t.name.endsWith(".scale") || /Guitar|Weapon/i.test(t.name));
       S.clips[c.name] = c;
       S.actions[c.name] = S.mixer.clipAction(c);
     });
     S.clip = S.clips.city_idle ? "city_idle" : Object.keys(S.clips)[0];
+    computeSeams();
     playClip(S.clip, 0, true, SEGMENTS[0]);
     calibrateBolt();
     syncVisibility();
@@ -504,6 +462,63 @@ totalEmissiveRadiance = pdSkinFix(totalEmissiveRadiance, pdSkin);`)
     });
   }
 
+  // Trong clip gốc cây đàn bay từ dưới đất lên tay (cùng lúc với đoạn cảnh cắt). Ta cho đàn không hiện,
+  // giữ nguyên ở vị trí gần tay rồi phóng to hiện ra ngay tại đó (như xuất hiện từ hư không).
+  function fixGuitarIntro(clip) {
+    if (clip.name !== "city_action") return;
+    const T = 2.93;
+    const sc = clip.tracks.find((t) => t.name === "Bone_Guitar_01.scale");
+    if (!sc) return;
+    ["Bone_Guitar_01.position", "Bip001_Prop2.position"].forEach((nm) => {
+      const t = clip.tracks.find((x) => x.name === nm);
+      if (!t) return;
+      const at = Array.from(t.createInterpolant().evaluate(T));
+      for (let k = 0; k < t.times.length; k++) {
+        if (t.times[k] >= T) break;
+        for (let c = 0; c < 3; c++) t.values[k * 3 + c] = at[c];
+      }
+    });
+    const times = [0, T];
+    const vals = [0, 0, 0, 0, 0, 0];
+    const E = T + 0.25;
+    times.push(E);
+    vals.push(1, 1, 1);
+    for (let k = 0; k < sc.times.length; k++) {
+      if (sc.times[k] <= E) continue;
+      times.push(sc.times[k]);
+      vals.push(sc.values[k * 3], sc.values[k * 3 + 1], sc.values[k * 3 + 2]);
+    }
+    const i = clip.tracks.indexOf(sc);
+    clip.tracks[i] = new THREE.VectorKeyframeTrack(sc.name, times, vals);
+  }
+
+  // Đo độ lệch giữa khung đầu và khung cuối của từng đoạn: đoạn nào nối liền khít (như Đứng nghỉ) thì lặp thẳng,
+  // chỉ đoạn nào có "vết nhảy" mới pha trộn ở chỗ lặp (pha trộn ở chỗ khít làm nhân vật bị khựng/run mỗi vòng).
+  function computeSeams() {
+    const names = ["Bip001_Head", "Bip001_Spine2", "Bip001_L_Hand", "Bip001_R_Hand", "Bip001_L_Foot", "Bip001_R_Foot", "Bip001_L_Calf", "Bip001_R_Calf"];
+    const pel = S.bones.Bip001_Pelvis;
+    const v = new THREE.Vector3();
+    const sample = (name, t) => {
+      Object.values(S.actions).forEach((a) => a.stop());
+      const a = S.actions[name];
+      a.reset().play();
+      a.time = t;
+      a.paused = true;
+      S.mixer.update(0);
+      S.model.updateMatrixWorld(true);
+      const p0 = pel.getWorldPosition(new THREE.Vector3());
+      return names.map((n) => S.bones[n].getWorldPosition(v.clone()).sub(new THREE.Vector3(p0.x, 0, p0.z)));
+    };
+    SEGMENTS.forEach((seg) => {
+      if (!S.clips[seg.clip]) return;
+      const to = Math.min(seg.to, S.clips[seg.clip].duration - 1e-4);
+      const a = sample(seg.clip, seg.from);
+      const b = sample(seg.clip, to);
+      seg.seam = Math.max(...a.map((p, i) => p.distanceTo(b[i])));
+    });
+    Object.values(S.actions).forEach((a) => a.stop());
+  }
+
   function computeRest(obj) {
     obj.updateMatrixWorld(true);
     const rest = new Map();
@@ -559,7 +574,6 @@ totalEmissiveRadiance = pdSkinFix(totalEmissiveRadiance, pdSkin);`)
 
   function playClip(name, t, keepPlaying, seg) {
     captureXf(0.35);
-    if (S.sit) { S.sit = false; frameModel(true); }
     Object.values(S.actions).forEach((a) => a.stop());
     const a = S.actions[name];
     if (!a) return;
@@ -577,34 +591,9 @@ totalEmissiveRadiance = pdSkinFix(totalEmissiveRadiance, pdSkin);`)
     S.mixer.update(0);
   }
 
-  function playProc(p, keepPlaying) {
-    captureXf(0.4);
-    Object.values(S.actions).forEach((a) => a.stop());
-    const a = S.actions[p.base.clip];
-    a.reset();
-    a.play();
-    a.time = p.base.t;
-    a.paused = true;
-    S.mixer.update(0);
-    S.procBase = S.bind.map(([b]) => [b, b.position.clone(), b.quaternion.clone(), b.scale.clone()]);
-    if (!!p.sit !== !!S.sit) { S.sit = !!p.sit; frameModel(true); if (S.sit) { const d = S.height * 0.2; camera.position.y -= d; controls.target.y -= d; } }
-    S.mode = "proc";
-    S.proc = p;
-    S.procT = p.pt || 0;
-    S.seg = null;
-    S.clip = p.base.clip;
-    S.playing = keepPlaying;
-  }
-
   function pickPose(p) {
-    if (p.proc) {
-      playProc(p.proc, false);
-      refreshAct();
-      return;
-    }
     if (p.bind) {
-      if (S.sit) { S.sit = false; frameModel(true); }
-      S.mode = "bind";
+        S.mode = "bind";
       Object.values(S.actions).forEach((a) => a.stop());
       S.playing = false;
     } else {
@@ -617,25 +606,12 @@ totalEmissiveRadiance = pdSkinFix(totalEmissiveRadiance, pdSkin);`)
   function applyBase(dt) {
     if (S.mode === "bind") {
       S.bind.forEach(([b, p, q, s]) => { b.position.copy(p); b.quaternion.copy(q); b.scale.copy(s); });
-    } else if (S.mode === "proc") {
-      if (S.playing) S.procT += dt * S.speed;
-      const key = S.proc.id + ":" + S.procT.toFixed(3);
-      if (!S.procCache || S.procCache.key !== key) {
-        // tính tư thế một lần rồi lưu lại, các khung hình sau chỉ chép lại (không tính lại mỗi khung)
-        S.procBase.forEach(([b, p, q, s]) => { b.position.copy(p); b.quaternion.copy(q); b.scale.copy(s); });
-        S.model.updateMatrixWorld(true);
-        runProc(S.proc, S.procT);
-        procFinish();
-        S.procCache = { key, snap: S.bind.map(([b]) => [b, b.position.clone(), b.quaternion.clone(), b.scale.clone()]) };
-      } else {
-        S.procCache.snap.forEach(([b, p, q, s]) => { b.position.copy(p); b.quaternion.copy(q); b.scale.copy(s); });
-      }
     } else {
       const a = S.actions[S.clip];
       if (a) {
         a.paused = !S.playing;
         a.timeScale = S.speed;
-        if (S.playing && !S.xf && a.time + dt * S.speed >= S.to - 1e-3) captureXf(0.3);
+        if (S.playing && !S.xf && !(S.seg && S.seg.seam < 0.03) && a.time + dt * S.speed >= S.to - 1e-3) captureXf(0.3);
         S.mixer.update(S.playing ? dt : 0);
         if (S.playing && S.to - S.from < S.clips[S.clip].duration - 0.01 && (a.time >= S.to || a.time < S.from)) {
           const len = S.to - S.from;
@@ -643,50 +619,6 @@ totalEmissiveRadiance = pdSkinFix(totalEmissiveRadiance, pdSkin);`)
           S.mixer.update(0);
         }
       }
-    }
-  }
-
-  function restoreFace() {
-    FACE.forEach((n) => {
-      const e = S.bindMap.get(S.bones[n]);
-      if (e) { e[0].position.copy(e[1]); e[0].quaternion.copy(e[2]); e[0].scale.copy(e[3]); }
-    });
-  }
-
-  const _he = new THREE.Euler();
-  const _hq = new THREE.Quaternion();
-  function applyExpr(dt) {
-    const x = S.ex;
-    const tg = EXPRS.find((e) => e.id === x.id) || EXPRS[0];
-    const k = 1 - Math.exp(-dt * 10);
-    const T = [tg.m[0], tg.m[1], tg.m[2], tg.pz, tg.eR, tg.eL, tg.h[0], tg.h[1], tg.h[2]];
-    if (dt === 0) x.cur = T.slice();
-    else x.cur = x.cur.map((v, i) => v + (T[i] - v) * k);
-    // chớp mắt tự động
-    let blink = 0;
-    if (x.blink && dt > 0) {
-      x.next -= dt;
-      if (x.next <= 0 && x.bt < 0) { x.bt = 0; x.next = 2.2 + Math.random() * 3.5; }
-      if (x.bt >= 0) {
-        x.bt += dt;
-        if (x.bt >= 0.2) x.bt = -1;
-        else blink = Math.sin((Math.PI * x.bt) / 0.2);
-      }
-    }
-    const c = x.cur;
-    const I = S.ex.k;
-    const ml = S.bones.Bone_Mouth_01;
-    if (ml) {
-      ml.scale.set(ml.scale.x * (1 + (c[0] - 1) * I), ml.scale.y * (1 + (c[1] - 1) * I), ml.scale.z * (1 + (c[2] - 1) * I));
-      ml.position.z += c[3] * I;
-    }
-    const er = Math.min(0.03, Math.max(c[4] * I, blink * 0.03));
-    const el = Math.min(0.03, Math.max(c[5] * I, blink * 0.03));
-    if (S.bones.Bone_Eye_R_01) S.bones.Bone_Eye_R_01.position.y += er;
-    if (S.bones.Bone_Eye_L_01) S.bones.Bone_Eye_L_01.position.y += el;
-    if ((c[6] || c[7] || c[8]) && S.bones.Bip001_Head) {
-      _he.set(rad(c[6] * I), rad(c[7] * I), rad(c[8] * I), "XYZ");
-      S.bones.Bip001_Head.quaternion.multiply(_hq.setFromEuler(_he));
     }
   }
 
@@ -699,69 +631,11 @@ totalEmissiveRadiance = pdSkinFix(totalEmissiveRadiance, pdSkin);`)
   }
 
   // dây vải ở tay áo: cho rủ thẳng xuống theo trọng lực khi tay đổi tư thế
-  function hangCloth() {
-    ["L", "R"].forEach((sd) => aim(`Bone_Cloth_${sd}_03`, `Bone_Cloth_${sd}_04`, V(0, -1, 0.05)));
-  }
-
-  // váy: khi ngồi thì xoè ra quanh hông thay vì rủ thẳng xuống xuyên sàn và chân
-  const _out = new THREE.Vector3();
-  function spreadSkirt() {
-    const pel = S.bones.Bip001_Pelvis;
-    const SK = /^(Bone_Skirt|Bone19[0-9])/;
-    const _ax = new THREE.Vector3();
-    const walk = (b, depth, root) => {
-      b.updateWorldMatrix(true, true);
-      // hướng xoè ra theo vị trí của tấm váy (trước/sau/trái/phải), trong hệ nhân vật
-      const nm = (root || b).name;
-      const dirs = { RF: [-0.7, 0, 0.7], LF: [0.7, 0, 0.7], F: [0, 0, 1], B: [0, 0, -1], L: [1, 0, 0], R: [-1, 0, 0] };
-      const key = /_RF_/.test(nm) ? "RF" : /_LF_/.test(nm) ? "LF" : /_F_/.test(nm) ? "F" : /_B_/.test(nm) ? "B" : /_L_|^Bone19/.test(nm) ? "L" : "R";
-      _out.set(...dirs[key]).normalize().applyQuaternion(holder.quaternion);
-      const ang = (key === "F" ? [0.05, 0.12, 0.2, 0.28] : [0.05, 0.25, 0.45, 0.6])[Math.min(depth, 3)];
-      _d.set(_out.x * Math.cos(ang), -Math.sin(ang), _out.z * Math.cos(ang));
-      // trục chuỗi xương váy là trục x cục bộ: xoay để trục này chỉ theo hướng mong muốn
-      _ax.set(1, 0, 0).applyQuaternion(b.getWorldQuaternion(_qb));
-      _qa.setFromUnitVectors(_ax, _d);
-      b.getWorldQuaternion(_qb).premultiply(_qa);
-      b.parent.getWorldQuaternion(_qc);
-      b.quaternion.copy(_qc.invert().multiply(_qb));
-      b.updateWorldMatrix(false, true);
-      b.children.filter((c) => c.isBone && SK.test(c.name)).forEach((c) => walk(c, depth + 1, root || b));
-    };
-    pel.children.filter((c) => c.isBone && SK.test(c.name)).forEach((c) => walk(c, 0, null));
-  }
-
-  function groundSit() {
-    S.model.updateMatrixWorld(true);
-      const dy = -meshMinY(["body"], 6);
-      if (isFinite(dy)) {
-        moveWorld("Bip001", V(0, dy, 0));
-        // đàn đi theo thân người
-        const gb = S.bones.Bone_Guitar_01;
-        if (gb && S.proc.guitar) {
-          gb.parent.updateWorldMatrix(true, false);
-          gb.getWorldPosition(_a).y += dy;
-          gb.position.copy(gb.parent.worldToLocal(_a));
-          gb.updateWorldMatrix(false, true);
-        }
-      }
-  }
-
-  function procFinish() {
-    syncTwist();
-    hangCloth();
-    if (S.proc.sit) {
-      spreadSkirt();
-      groundSit();
-    }
-  }
-
   function step(dt) {
-    restoreFace();
     applyBase(dt);
     applyXf(dt);
     applyOffsets();
-    if (S.mode === "proc" || S.off.size) syncTwist();
-    applyExpr(dt);
+    if (S.off.size) syncTwist();
     S.model.updateMatrixWorld(true);
     attachBolt();
   }
@@ -803,7 +677,7 @@ totalEmissiveRadiance = pdSkinFix(totalEmissiveRadiance, pdSkin);`)
   function attachBolt() {
     const prop = S.bones.Bip001_Prop1;
     const ws = S.bones.Bone_Weapon_01 ? S.bones.Bone_Weapon_01.scale.x : 1;
-    S.boltAnim = S.mode === "proc" ? !!(S.proc && S.proc.bolt) : S.mode === "clip" && ws > 0.3;
+    S.boltAnim = S.mode === "clip" && ws > 0.3;
     if (!prop || !S.boltRel) return;
     if (S.dummy && !(S.mode === "clip" && S.dummyTracks[S.clip])) {
       S.dummy.forEach(([n, p, q, sc]) => { n.position.copy(p); n.quaternion.copy(q); n.scale.copy(sc); });
@@ -832,61 +706,6 @@ totalEmissiveRadiance = pdSkinFix(totalEmissiveRadiance, pdSkin);`)
   }
 
 
-  // ---- Hành động tạo bằng code ----
-  const _a = new THREE.Vector3();
-  const _b = new THREE.Vector3();
-  const _d = new THREE.Vector3();
-  const _qa = new THREE.Quaternion();
-  const _qb = new THREE.Quaternion();
-  const _qc = new THREE.Quaternion();
-  const V = (x, y, z) => new THREE.Vector3(x, y, z);
-  function aim(name, child, dir) {
-    const b = S.bones[name];
-    const c = S.bones[child];
-    if (!b || !c) return;
-    b.updateWorldMatrix(true, true);
-    b.getWorldPosition(_a);
-    c.getWorldPosition(_b);
-    _b.sub(_a).normalize();
-    _d.copy(dir).normalize().applyQuaternion(holder.quaternion);
-    _qa.setFromUnitVectors(_b, _d);
-    b.getWorldQuaternion(_qb).premultiply(_qa);
-    b.parent.getWorldQuaternion(_qc);
-    b.quaternion.copy(_qc.invert().multiply(_qb));
-    b.updateWorldMatrix(false, true);
-  }
-  // như aim() nhưng tính từ tư thế nền (T) thay vì tư thế hiện tại
-  const _hq0 = new THREE.Quaternion();
-  function aimB(name, child, dir) {
-    const b = S.bones[name];
-    const c = S.bones[child];
-    const bw = b && S.bindW.get(b);
-    const cw = c && S.bindW.get(c);
-    if (!bw || !cw) return aim(name, child, dir);
-    _hq0.copy(holder.quaternion);
-    _a.copy(cw.p).sub(bw.p).normalize().applyQuaternion(_hq0);
-    _d.copy(dir).normalize().applyQuaternion(_hq0);
-    _qa.setFromUnitVectors(_a, _d);
-    _qb.copy(_hq0).multiply(bw.q).premultiply(_qa);
-    b.parent.updateWorldMatrix(true, false);
-    b.parent.getWorldQuaternion(_qc);
-    b.quaternion.copy(_qc.invert().multiply(_qb));
-    b.updateWorldMatrix(false, true);
-  }
-  function twist(name, child, ang) {
-    const b = S.bones[name];
-    const c = S.bones[child];
-    if (!b || !c) return;
-    b.updateWorldMatrix(true, true);
-    b.getWorldPosition(_a);
-    c.getWorldPosition(_b);
-    _b.sub(_a).normalize();
-    _qa.setFromAxisAngle(_b, ang);
-    b.getWorldQuaternion(_qb).premultiply(_qa);
-    b.parent.getWorldQuaternion(_qc);
-    b.quaternion.copy(_qc.invert().multiply(_qb));
-    b.updateWorldMatrix(false, true);
-  }
   const _vv = new THREE.Vector3();
   function meshMinY(keys, step) {
     let mn = Infinity;
@@ -901,174 +720,6 @@ totalEmissiveRadiance = pdSkinFix(totalEmissiveRadiance, pdSkin);`)
       }
     });
     return mn;
-  }
-  // xoay xương quanh trục X thế giới của nhân vật (dương = cúi ra trước)
-  function pitch(name, ang) {
-    const b = S.bones[name];
-    b.updateWorldMatrix(true, false);
-    _d.set(1, 0, 0).applyQuaternion(holder.quaternion);
-    _qa.setFromAxisAngle(_d, ang);
-    b.getWorldQuaternion(_qb).premultiply(_qa);
-    b.parent.getWorldQuaternion(_qc);
-    b.quaternion.copy(_qc.invert().multiply(_qb));
-    b.updateWorldMatrix(false, true);
-  }
-  function moveWorld(name, dv) {
-    const b = S.bones[name];
-    b.updateWorldMatrix(true, false);
-    b.getWorldPosition(_a).add(_d.copy(dv).applyQuaternion(holder.quaternion));
-    b.position.copy(b.parent.worldToLocal(_a));
-    b.updateWorldMatrix(false, true);
-  }
-  const mir = (side, v) => V(v[0] * (side === "L" ? 1 : -1), v[1], v[2]);
-  // hướng xương đòn (hệ nhân vật) theo hướng tay, chọn bằng cách đo độ giãn của lưới áo ở vai:
-  // tay thả: đòn hơi hạ ra sau; tay giơ cao: đòn hạ xuống để vai/áo không bị kéo giãn
-  function clavDir(u) {
-    const k = Math.min(1, Math.max(0, u.y / 0.4));
-    return [0.6 + (0.1 - 0.6) * k, -0.2 + (-0.8 + 0.2) * k, -0.6 + (-0.4 + 0.6) * k];
-  }
-  function arm(side, u, f, h, tw) {
-    const P = `Bip001_${side}_`;
-    // nâng/đẩy xương đòn theo hướng tay để vai và áo không bị kéo giãn khi giơ tay cao
-    const ud = V(u[0], u[1], u[2]).normalize();
-    aimB(P + "Clavicle", P + "UpperArm", mir(side, clavDir(ud)));
-    aimB(P + "UpperArm", P + "Forearm", mir(side, u));
-    aimB(P + "Forearm", P + "Hand", mir(side, f));
-    if (h) aim(P + "Hand", P + "Finger2", mir(side, h));
-    if (tw) twist(P + "Forearm", P + "Hand", tw * (side === "L" ? 1 : -1));
-  }
-  function leg(side, t, c, f) {
-    const P = `Bip001_${side}_`;
-    aim(P + "Thigh", P + "Calf", mir(side, t));
-    aim(P + "Calf", P + "Foot", mir(side, c));
-    if (f && S.bones[P + "Toe0"]) aim(P + "Foot", P + "Toe0", mir(side, f));
-  }
-  // thân: lean = nghiêng ra trước, side = nghiêng sang trái (+) / phải (-)
-  function torso(lean, side, headTilt) {
-    if (!lean && !side) {
-      if (headTilt) aim("Bip001_Neck", "Bip001_Head", V(headTilt, 1, 0));
-      return;
-    }
-    const k = [0.25, 0.4, 0.2];
-    aim("Bip001_Spine", "Bip001_Spine1", V(side * k[0], 1, lean * k[0]));
-    aim("Bip001_Spine1", "Bip001_Spine2", V(side * k[1], 1, lean * k[1]));
-    aim("Bip001_Spine2", "Bip001_Neck", V(side * k[2], 1, lean * k[2]));
-    aim("Bip001_Neck", "Bip001_Head", V(-side * 0.1 + (headTilt || 0), 1, lean * 0.2));
-  }
-  function sitDown(h) {
-    // hạ xương hông xuống sát sàn: độ cao hông = h × chiều cao nhân vật
-    const H = S.height / 1.18;
-    const pel = S.bones.Bip001_Pelvis;
-    pel.updateWorldMatrix(true, false);
-    pel.getWorldPosition(_b);
-    const root = S.bones.Bip001;
-    moveWorld("Bip001", V(0, h * H - _b.y, -0.02 * H));
-    S.sitGround = true;
-  }
-  const ARMS_REST = () => {
-    arm("L", [0.14, -1, 0.05], [0.1, -1, 0.15]);
-    arm("R", [0.14, -1, 0.05], [0.1, -1, 0.15]);
-  };
-  const PROC_FN = {
-    wave(t) {
-      torso(0, 0, 0.04);
-      arm("L", [0.14, -1, 0.05], [0.1, -1, 0.15]);
-      arm("R", [0.8, 0.22, 0.35], [0.2 + 0.5 * Math.sin(t * 7), 1, 0.2], null, 0.4);
-    },
-    bow(t) {
-      const a = 0.5 - 0.5 * Math.cos((t * Math.PI * 2) / 3.2);
-      torso(1.6 * a, 0, 0);
-      moveWorld("Bip001", V(0, 0, -0.1 * (S.height / 1.18) * a));
-      arm("L", [0.12, -1, 0.3], [-0.1, -0.5, 1]);
-      arm("R", [0.12, -1, 0.3], [-0.1, -0.5, 1]);
-    },
-    nod(t) {
-      torso(0, 0, 0);
-      aim("Bip001_Neck", "Bip001_Head", V(0, 1, 0.1 + 0.35 * Math.sin(t * 4)));
-      arm("L", [0.12, -1, 0.15], [-0.15, -0.6, 1]);
-      arm("R", [0.12, -1, 0.15], [-0.15, -0.6, 1]);
-    },
-    hips() {
-      torso(0, 0, 0);
-      arm("L", [0.5, -0.85, -0.2], [-0.5, -0.7, 0.4]);
-      arm("R", [0.5, -0.85, -0.2], [-0.5, -0.7, 0.4]);
-    },
-    cross() {
-      torso(0, 0, 0);
-      arm("L", [0.25, -1, 0.3], [-1, 0.12, 0.35]);
-      arm("R", [0.25, -1, 0.3], [-1, 0.0, 0.55]);
-    },
-    chin() {
-      torso(0.05, 0, 0.1);
-      arm("L", [0.15, -1, 0.25], [-1, 0.1, 0.5]);
-      arm("R", [0.2, -0.9, 0.35], [-0.35, 1, 0.35]);
-    },
-    point(t) {
-      torso(0.02, 0, 0);
-      arm("L", [0.5, -0.85, -0.2], [-0.5, -0.7, 0.4]);
-      arm("R", [0.55, 0.12, 0.8 + 0.05 * Math.sin(t * 5)], [0.5, 0.12, 0.85]);
-    },
-    clap(t) {
-      const s = 0.5 + 0.5 * Math.sin(t * 9);
-      torso(0.04, 0, 0);
-      arm("L", [0.35, -0.75, 0.5], [-0.25 - 0.55 * s, 0.4, 0.9]);
-      arm("R", [0.35, -0.75, 0.5], [-0.25 - 0.55 * s, 0.4, 0.9]);
-    },
-    cheer(t) {
-      const j = Math.abs(Math.sin(t * 5));
-      torso(-0.05, 0, 0);
-      arm("L", [0.75, 0.5, 0.3], [0.45 + 0.1 * Math.sin(t * 10), 1, 0.15]);
-      arm("R", [0.75, 0.5, 0.3], [0.45 + 0.1 * Math.sin(t * 10 + 1), 1, 0.15]);
-      moveWorld("Bip001", V(0, 0.045 * (S.height / 1.18) * j, 0));
-    },
-    sitSway(t) {
-      const sw = Math.sin(t * 1.5);
-      sitDown(0.06);
-      torso(0.12, 0.16 * sw, -0.12 * sw);
-      arm("L", [0.4, -0.8, 0.3], [-0.1, -0.6, 0.85]);
-      arm("R", [0.4, -0.8, 0.3], [-0.1, -0.6, 0.85]);
-      leg("L", [0.85, -0.02, 0.5], [-0.9, -0.04, 0.35], [0, 0, 1]);
-      leg("R", [0.85, 0.05, 0.5], [-0.9, 0.0, 0.3], [0, 0, 1]);
-    },
-    sitGuitar(t) {
-      // giữ phần thân trên của tư thế chơi đàn, chỉ thay phần chân
-      const sp = S.bones.Bip001_Spine2;
-      sp.updateWorldMatrix(true, false);
-      const before = sp.matrixWorld.clone();
-      const sw = Math.sin(t * 2.2);
-      sitDown(0.06);
-      // chân trái khoanh (gấp phẳng), chân phải chống gối
-      pitch("Bip001_Spine", 0.18);
-      pitch("Bip001_Spine1", 0.08);
-      leg("L", [0.85, -0.02, 0.5], [-0.9, -0.04, 0.35], [0, 0, 1]);
-      leg("R", [0.7, 0.5, 0.5], [-0.25, -0.75, 0.55], [0, -0.3, 1]);
-      sp.updateWorldMatrix(true, false);
-      const gb = S.bones.Bone_Guitar_01;
-      if (gb) {
-        gb.updateWorldMatrix(true, false);
-        _m1.copy(sp.matrixWorld).multiply(_m2.copy(before).invert()).multiply(gb.matrixWorld);
-        gb.parent.updateWorldMatrix(true, false);
-        _m2.copy(gb.parent.matrixWorld).invert().multiply(_m1).decompose(gb.position, gb.quaternion, gb.scale);
-        gb.updateWorldMatrix(false, true);
-      }
-    }
-  };
-  const footMinY = () => {
-    S.model.updateMatrixWorld(true);
-    return Math.min(S.bones.Bip001_L_Foot.getWorldPosition(_a).y, S.bones.Bip001_R_Foot.getWorldPosition(_b).y);
-  };
-  function runProc(p, t) {
-    if (p.sit) {
-      PROC_FN[p.fn](t);
-      return;
-    }
-    // tư thế đứng: hông ngang, hai chân thẳng song song, chân chạm sàn
-    const fy0 = footMinY();
-    aim("Bip001_Pelvis", "Bip001_Spine", V(0, 1, 0));
-    PROC_FN[p.fn](t); // xương đùi nằm dưới xương sống trong rig này nên phải đặt chân sau cùng
-    leg("L", [0.07, -1, 0], [0.0, -1, 0.03], [0.1, 0, 1]);
-    leg("R", [0.07, -1, 0], [0.0, -1, 0.03], [0.1, 0, 1]);
-    moveWorld("Bip001", V(0, fy0 - footMinY(), 0));
   }
 
   function syncVisibility() {
@@ -1098,13 +749,11 @@ totalEmissiveRadiance = pdSkinFix(totalEmissiveRadiance, pdSkin);`)
     });
 
     $("#mlPlay", root).addEventListener("click", () => {
-      if (S.mode === "proc") return;
       if (S.mode === "bind") playClip(S.clip, 0, true);
       S.playing = !S.playing;
       refreshAct();
     });
     $("#mlScrub", root).addEventListener("input", (e) => {
-      if (S.mode === "proc") return;
       if (S.mode === "bind") playClip(S.clip, 0, true);
       S.playing = false;
       const a = S.actions[S.clip];
@@ -1174,6 +823,7 @@ totalEmissiveRadiance = pdSkinFix(totalEmissiveRadiance, pdSkin);`)
       fill.intensity = 0.9 * k;
       $("#mlLightV", root).textContent = `${e.target.value}%`;
     });
+    $("#mlLight", root).dispatchEvent(new Event("input"));
     $("#mlSpin", root).addEventListener("change", (e) => { controls.autoRotate = e.target.checked; controls.autoRotateSpeed = 2.2; });
     $("#mlShadow", root).addEventListener("change", (e) => { S.shadow = e.target.checked; floor.visible = S.shadow; key.castShadow = S.shadow; });
     $("#mlHold", root).addEventListener("change", (e) => { S.hold = e.target.checked; });
@@ -1182,17 +832,6 @@ totalEmissiveRadiance = pdSkinFix(totalEmissiveRadiance, pdSkin);`)
       S.boltSize = parseFloat(e.target.value) / 100;
       $("#mlBsV", root).textContent = `${e.target.value}%`;
     });
-    const el = $("#mlExprs", root);
-    EXPRS.forEach((e) => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "ml-chip" + (e.id === "n" ? " is-on" : "");
-      b.textContent = e.label;
-      b.addEventListener("click", () => { S.ex.id = e.id; $$(".ml-chip", el).forEach((c) => c.classList.toggle("is-on", c === b)); });
-      el.appendChild(b);
-    });
-    $("#mlExI", root).addEventListener("input", (e) => { S.ex.k = parseFloat(e.target.value) / 100; $("#mlExIV", root).textContent = `${e.target.value}%`; });
-    $("#mlBlink", root).addEventListener("change", (e) => { S.ex.blink = e.target.checked; });
     $("#mlSkin", root).addEventListener("input", (e) => { S.skinU.value = parseFloat(e.target.value) / 100; $("#mlSkinV", root).textContent = `${e.target.value}%`; });
     $("#mlBolt", root).addEventListener("change", syncVisibility);
     $("#mlGuitar", root).addEventListener("change", syncVisibility);
@@ -1211,7 +850,7 @@ totalEmissiveRadiance = pdSkinFix(totalEmissiveRadiance, pdSkin);`)
   const $$ = (sel, el) => Array.from(el.querySelectorAll(sel));
 
   function refreshAct() {
-    $$(".ml-item", root).forEach((b) => b.classList.toggle("is-on", b.dataset.proc ? S.mode === "proc" && S.proc.id === b.dataset.proc : S.mode === "clip" && S.seg === SEGMENTS[+b.dataset.seg]));
+    $$(".ml-item", root).forEach((b) => b.classList.toggle("is-on", S.mode === "clip" && S.seg === SEGMENTS[+b.dataset.seg]));
     $("#mlPlay", root).textContent = S.playing ? "Tạm dừng" : "Phát";
   }
 
@@ -1256,7 +895,7 @@ totalEmissiveRadiance = pdSkinFix(totalEmissiveRadiance, pdSkin);`)
     floor.visible = false;
     const petsHidden = [];
     S.model.traverse((n) => { if (n.userData.pet && n.visible) { n.visible = false; petsHidden.push(n); } });
-    POSES.concat(PROCS.map((pr) => ({ proc: pr, label: pr.label }))).forEach((p) => {
+    POSES.forEach((p) => {
       const cell = document.createElement("button");
       cell.type = "button";
       cell.className = "ml-pose";
@@ -1283,8 +922,6 @@ totalEmissiveRadiance = pdSkinFix(totalEmissiveRadiance, pdSkin);`)
         const p = cell._p;
         if (p.bind) {
           S.mode = "bind";
-        } else if (p.proc) {
-          playProc(p.proc, false);
         } else {
           S.mode = "clip";
           S.clip = p.clip;
@@ -1317,14 +954,11 @@ totalEmissiveRadiance = pdSkinFix(totalEmissiveRadiance, pdSkin);`)
       Object.values(S.actions).forEach((a) => a.stop());
       if (keep.mode === "bind") {
         S.mode = "bind";
-      } else if (keep.mode === "proc") {
-        playProc(S.proc, keep.playing);
       } else {
         playClip(keep.clip, keep.t, true, keep.seg);
         S.playing = keep.playing;
       }
       S.xf = null;
-      S.procCache = null;
       S.ready = true;
       controls.update();
     }
