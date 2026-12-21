@@ -179,7 +179,7 @@ export function mount(page) {
 
   // ---- Renderer, cảnh, đèn ----
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: false });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 1.12;
@@ -208,7 +208,7 @@ export function mount(page) {
   floor.visible = false;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  key.castShadow = true;
+  key.castShadow = false;
   key.shadow.mapSize.set(2048, 2048);
   key.shadow.bias = -0.0004;
   key.shadow.normalBias = 0.02;
@@ -324,6 +324,7 @@ export function mount(page) {
     S.model = obj;
     page.__ml = S;
     S.camera = camera; S.controls = controls; S.holder = holder; S.THREE = THREE; S.renderNow = () => renderer.render(scene, camera);
+    S.dbg = { step: (dt) => step(dt), hold: () => holdInPlace(), minY: (k, st) => meshMinY(k, st) };
     holder.add(obj);
     obj.traverse((n) => {
       if (n.isBone) S.bones[n.name] = n.name in S.bones ? S.bones[n.name] : n;
@@ -375,6 +376,7 @@ export function mount(page) {
     S.bindMap = new Map(S.bind.map((e) => [e[0], e]));
     S.mixer = new THREE.AnimationMixer(obj);
     obj.animations.forEach((c) => {
+      fixTeleports(c);
       c.tracks = c.tracks.filter((t) => !t.name.endsWith(".scale") || /Guitar|Weapon/i.test(t.name));
       S.clips[c.name] = c;
       S.actions[c.name] = S.mixer.clipAction(c);
@@ -456,6 +458,47 @@ totalEmissiveRadiance = pdSkinFix(totalEmissiveRadiance, pdSkin);`)
     m.needsUpdate = true;
   }
 
+  // Clip gốc có một đoạn (~1.97–2.93s trong city_action, lúc lấy đàn) là "cảnh cắt": cả gốc xương bị dịch xuống
+  // ~3 đơn vị và nhân vật nằm ngang giữa không trung rồi mới trả về. Ta bỏ đoạn đó và nối thẳng hai đầu bằng
+  // nội suy trên toàn bộ xương (xoay người mượt từ trước ra sau).
+  function fixTeleports(clip) {
+    const root = clip.tracks.find((t) => t.name === "Bip001.position");
+    if (!root) return;
+    const v = root.values;
+    const n = root.times.length;
+    const dist = (i, j) => Math.hypot(v[i * 3] - v[j * 3], v[i * 3 + 1] - v[j * 3 + 1], v[i * 3 + 2] - v[j * 3 + 2]);
+    let range = null;
+    for (let i = 1; i < n && !range; i++) {
+      if (dist(i, i - 1) <= 1) continue;
+      for (let k = i + 1; k < n && root.times[k] - root.times[i] < 4; k++) {
+        if (dist(k, i - 1) < 1) { range = [root.times[i - 1], root.times[k]]; break; }
+      }
+    }
+    if (!range) return;
+    const [t0, t1] = range;
+    const q = new THREE.Quaternion();
+    const qa = new THREE.Quaternion();
+    const qb = new THREE.Quaternion();
+    clip.tracks.forEach((t) => {
+      const sz = t.getValueSize();
+      const ip = t.createInterpolant();
+      const v0 = Array.from(ip.evaluate(t0));
+      const v1 = Array.from(ip.evaluate(t1));
+      for (let k = 0; k < t.times.length; k++) {
+        const tt = t.times[k];
+        if (tt <= t0 || tt >= t1) continue;
+        const u = (tt - t0) / (t1 - t0);
+        if (sz === 4) {
+          qa.fromArray(v0);
+          qb.fromArray(v1);
+          q.copy(qa).slerp(qb, u).toArray(t.values, k * 4);
+        } else {
+          for (let c = 0; c < sz; c++) t.values[k * sz + c] = v0[c] + (v1[c] - v0[c]) * u;
+        }
+      }
+    });
+  }
+
   function computeRest(obj) {
     obj.updateMatrixWorld(true);
     const rest = new Map();
@@ -484,7 +527,33 @@ totalEmissiveRadiance = pdSkinFix(totalEmissiveRadiance, pdSkin);`)
   }
 
   // ---- Hành động / tư thế ----
+  // ---- Pha trộn mượt giữa hai tư thế (khi đổi hành động hoặc lặp lại) ----
+  const _xp = new THREE.Vector3();
+  const _xq = new THREE.Quaternion();
+  const NOBLEND = /Eye|Mouth|Guitar|Weapon/;
+  function captureXf(dur) {
+    if (!S.ready) return;
+    S.xf = { t: 0, dur, snap: S.bind.filter(([b]) => !NOBLEND.test(b.name)).map(([b]) => [b, b.position.clone(), b.quaternion.clone(), b.scale.clone()]) };
+  }
+  function applyXf(dt) {
+    const x = S.xf;
+    if (!x) return;
+    x.t += dt;
+    const u = Math.min(1, x.t / x.dur);
+    if (u >= 1) { S.xf = null; return; }
+    const k = u * u * (3 - 2 * u);
+    x.snap.forEach(([b, p, q, sc]) => {
+      _xp.copy(b.position);
+      b.position.lerpVectors(p, _xp, k);
+      _xq.copy(b.quaternion);
+      b.quaternion.copy(q).slerp(_xq, k);
+      _xp.copy(b.scale);
+      b.scale.lerpVectors(sc, _xp, k);
+    });
+  }
+
   function playClip(name, t, keepPlaying, seg) {
+    captureXf(0.35);
     if (S.sit) { S.sit = false; frameModel(true); }
     Object.values(S.actions).forEach((a) => a.stop());
     const a = S.actions[name];
@@ -504,6 +573,7 @@ totalEmissiveRadiance = pdSkinFix(totalEmissiveRadiance, pdSkin);`)
   }
 
   function playProc(p, keepPlaying) {
+    captureXf(0.4);
     Object.values(S.actions).forEach((a) => a.stop());
     const a = S.actions[p.base.clip];
     a.reset();
@@ -543,15 +613,24 @@ totalEmissiveRadiance = pdSkinFix(totalEmissiveRadiance, pdSkin);`)
     if (S.mode === "bind") {
       S.bind.forEach(([b, p, q, s]) => { b.position.copy(p); b.quaternion.copy(q); b.scale.copy(s); });
     } else if (S.mode === "proc") {
-      S.procBase.forEach(([b, p, q, s]) => { b.position.copy(p); b.quaternion.copy(q); b.scale.copy(s); });
       if (S.playing) S.procT += dt * S.speed;
-      S.model.updateMatrixWorld(true);
-      runProc(S.proc, S.procT);
+      const key = S.proc.id + ":" + S.procT.toFixed(3);
+      if (!S.procCache || S.procCache.key !== key) {
+        // tính tư thế một lần rồi lưu lại, các khung hình sau chỉ chép lại (không tính lại mỗi khung)
+        S.procBase.forEach(([b, p, q, s]) => { b.position.copy(p); b.quaternion.copy(q); b.scale.copy(s); });
+        S.model.updateMatrixWorld(true);
+        runProc(S.proc, S.procT);
+        procFinish();
+        S.procCache = { key, snap: S.bind.map(([b]) => [b, b.position.clone(), b.quaternion.clone(), b.scale.clone()]) };
+      } else {
+        S.procCache.snap.forEach(([b, p, q, s]) => { b.position.copy(p); b.quaternion.copy(q); b.scale.copy(s); });
+      }
     } else {
       const a = S.actions[S.clip];
       if (a) {
         a.paused = !S.playing;
         a.timeScale = S.speed;
+        if (S.playing && !S.xf && a.time + dt * S.speed >= S.to - 1e-3) captureXf(0.3);
         S.mixer.update(S.playing ? dt : 0);
         if (S.playing && S.to - S.from < S.clips[S.clip].duration - 0.01 && (a.time >= S.to || a.time < S.from)) {
           const len = S.to - S.from;
@@ -661,11 +740,21 @@ totalEmissiveRadiance = pdSkinFix(totalEmissiveRadiance, pdSkin);`)
       }
   }
 
+  function procFinish() {
+    syncTwist();
+    hangCloth();
+    if (S.proc.sit) {
+      spreadSkirt();
+      groundSit();
+    }
+  }
+
   function step(dt) {
     restoreFace();
     applyBase(dt);
+    applyXf(dt);
     applyOffsets();
-    if (S.mode === "proc" || S.off.size) { syncTwist(); if (S.mode === "proc") { hangCloth(); if (S.proc.sit) { spreadSkirt(); groundSit(); } } }
+    if (S.mode === "proc" || S.off.size) syncTwist();
     applyExpr(dt);
     S.model.updateMatrixWorld(true);
     attachBolt();
@@ -1053,7 +1142,7 @@ totalEmissiveRadiance = pdSkinFix(totalEmissiveRadiance, pdSkin);`)
       $("#mlLightV", root).textContent = `${e.target.value}%`;
     });
     $("#mlSpin", root).addEventListener("change", (e) => { controls.autoRotate = e.target.checked; controls.autoRotateSpeed = 2.2; });
-    $("#mlShadow", root).addEventListener("change", (e) => { S.shadow = e.target.checked; floor.visible = S.shadow; });
+    $("#mlShadow", root).addEventListener("change", (e) => { S.shadow = e.target.checked; floor.visible = S.shadow; key.castShadow = S.shadow; });
     $("#mlHold", root).addEventListener("change", (e) => { S.hold = e.target.checked; });
     $("#mlBoltForce", root).addEventListener("change", (e) => { S.boltForce = e.target.checked; });
     $("#mlBs", root).addEventListener("input", (e) => {
@@ -1201,6 +1290,9 @@ totalEmissiveRadiance = pdSkinFix(totalEmissiveRadiance, pdSkin);`)
         playClip(keep.clip, keep.t, true, keep.seg);
         S.playing = keep.playing;
       }
+      S.xf = null;
+      S.procCache = null;
+      S.ready = true;
       controls.update();
     }
   }
@@ -1277,7 +1369,7 @@ totalEmissiveRadiance = pdSkinFix(totalEmissiveRadiance, pdSkin);`)
   }
   function loop() {
     raf = requestAnimationFrame(loop);
-    const dt = Math.min(clock.getDelta(), 0.1);
+    const dt = Math.min(clock.getDelta(), 0.05);
     if (S.run) {
       step(dt);
       holdInPlace();
