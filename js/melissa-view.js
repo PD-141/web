@@ -574,6 +574,7 @@ totalEmissiveRadiance = pdSkinFix(totalEmissiveRadiance, pdSkin);`)
 
   function playClip(name, t, keepPlaying, seg) {
     captureXf(0.35);
+    S.snap = null;
     Object.values(S.actions).forEach((a) => a.stop());
     const a = S.actions[name];
     if (!a) return;
@@ -612,7 +613,20 @@ totalEmissiveRadiance = pdSkinFix(totalEmissiveRadiance, pdSkin);`)
         a.paused = !S.playing;
         a.timeScale = S.speed;
         if (S.playing && !S.xf && !(S.seg && S.seg.seam < 0.03) && a.time + dt * S.speed >= S.to - 1e-3) captureXf(0.3);
-        S.mixer.update(S.playing ? dt : 0);
+        if (S.playing) {
+          S.mixer.update(dt);
+          S.snap = null;
+        } else {
+          // đang dừng: mixer không ghi lại xương mỗi khung, nên lưu tư thế nền rồi chép lại mỗi khung
+          // (nếu không, độ xoay khớp chỉnh tay sẽ bị cộng dồn liên tục)
+          const key = S.clip + ":" + a.time.toFixed(4);
+          if (!S.snap || S.snap.key !== key) {
+            S.mixer.update(0);
+            S.snap = { key, d: S.bind.map(([b]) => [b, b.position.clone(), b.quaternion.clone(), b.scale.clone()]) };
+          } else {
+            S.snap.d.forEach(([b, p, q, sc]) => { b.position.copy(p); b.quaternion.copy(q); b.scale.copy(sc); });
+          }
+        }
         if (S.playing && S.to - S.from < S.clips[S.clip].duration - 0.01 && (a.time >= S.to || a.time < S.from)) {
           const len = S.to - S.from;
           a.time = S.from + ((((a.time - S.from) % len) + len) % len);
