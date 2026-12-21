@@ -62,17 +62,17 @@ const FACE = ["Bone_Eye_L_01", "Bone_Eye_L_02", "Bone_Eye_R_01", "Bone_Eye_R_02"
 // Hành động tạo bằng code (không có trong file gốc): mỗi hành động lấy một tư thế nền từ clip rồi
 // "chỉ hướng" các xương tay/chân/cột sống. Hệ toạ độ nhân vật: +x = bên trái của cô ấy, +y = lên, +z = phía trước.
 const PROCS = [
-  { id: "sitguitar", label: "Ngồi đàn guitar (khoanh chân, chống gối)", base: { clip: "city_special_idle_01", t: 3.2 }, guitar: true, fn: "sitGuitar", sit: true },
-  { id: "sitsway", label: "Ngồi xếp bằng đung đưa", base: { clip: "city_idle", t: 1 }, fn: "sitSway", sit: true },
-  { id: "wave", label: "Vẫy tay chào", base: { clip: "city_idle", t: 1 }, fn: "wave" },
-  { id: "bow", label: "Cúi chào", base: { clip: "city_idle", t: 1 }, fn: "bow" },
-  { id: "nod", label: "Gật đầu", base: { clip: "city_idle", t: 1 }, fn: "nod" },
-  { id: "hips", label: "Chống hông", base: { clip: "city_idle", t: 1 }, fn: "hips" },
-  { id: "cross", label: "Khoanh tay", base: { clip: "city_idle", t: 1 }, fn: "cross" },
-  { id: "chin", label: "Tay chống cằm suy nghĩ", base: { clip: "city_idle", t: 1 }, fn: "chin" },
-  { id: "point", label: "Chỉ tay phía trước", base: { clip: "city_idle", t: 1 }, fn: "point" },
-  { id: "clap", label: "Vỗ tay", base: { clip: "city_idle", t: 1 }, fn: "clap" },
-  { id: "cheer", label: "Reo hò giơ tay", base: { clip: "city_idle", t: 1 }, fn: "cheer" }
+  { id: "sitguitar", pt: 0, label: "Ngồi đàn guitar (khoanh chân, chống gối)", base: { clip: "city_special_idle_01", t: 3.2 }, guitar: true, fn: "sitGuitar", sit: true },
+  { id: "sitsway", pt: 0, label: "Ngồi xếp bằng đung đưa", base: { clip: "city_idle", t: 1 }, fn: "sitSway", sit: true },
+  { id: "wave", pt: 0.22, label: "Vẫy tay chào", base: { clip: "city_idle", t: 1 }, fn: "wave" },
+  { id: "bow", pt: 1.6, label: "Cúi chào", base: { clip: "city_idle", t: 1 }, fn: "bow" },
+  { id: "nod", pt: 0.4, label: "Gật đầu", base: { clip: "city_idle", t: 1 }, fn: "nod" },
+  { id: "hips", pt: 0, label: "Chống hông", base: { clip: "city_idle", t: 1 }, fn: "hips" },
+  { id: "cross", pt: 0, label: "Khoanh tay", base: { clip: "city_idle", t: 1 }, fn: "cross" },
+  { id: "chin", pt: 0, label: "Tay chống cằm suy nghĩ", base: { clip: "city_idle", t: 1 }, fn: "chin" },
+  { id: "point", pt: 0, label: "Chỉ tay phía trước", base: { clip: "city_idle", t: 1 }, fn: "point" },
+  { id: "clap", pt: 0.17, label: "Vỗ tay", base: { clip: "city_idle", t: 1 }, fn: "clap" },
+  { id: "cheer", pt: 0, label: "Reo hò giơ tay", base: { clip: "city_idle", t: 1 }, fn: "cheer" }
 ];
 
 const JOINTS = [
@@ -410,6 +410,10 @@ export function mount(page) {
     const footY = Math.min(fl.y, fr.y);
     S.height = (head.y - footY) * 1.18;
     obj.position.y -= footY;
+    // đế giày dày nằm dưới xương bàn chân: nâng model để đế giày chạm sàn y = 0
+    obj.updateMatrixWorld(true);
+    const soleY = meshMinY(["body"], 5);
+    if (isFinite(soleY)) obj.position.y -= soleY;
     S.footY = 0;
     S.up = up;
     resize();
@@ -511,7 +515,7 @@ totalEmissiveRadiance = pdSkinFix(totalEmissiveRadiance, pdSkin);`)
     if (!!p.sit !== !!S.sit) { S.sit = !!p.sit; frameModel(true); if (S.sit) { const d = S.height * 0.2; camera.position.y -= d; controls.target.y -= d; } }
     S.mode = "proc";
     S.proc = p;
-    S.procT = 0;
+    S.procT = p.pt || 0;
     S.seg = null;
     S.clip = p.base.clip;
     S.playing = keepPlaying;
@@ -641,11 +645,27 @@ totalEmissiveRadiance = pdSkinFix(totalEmissiveRadiance, pdSkin);`)
     pel.children.filter((c) => c.isBone && /^Bone_Skirt/.test(c.name)).forEach((c) => walk(c, 0));
   }
 
+  function groundSit() {
+    S.model.updateMatrixWorld(true);
+      const dy = -meshMinY(["body"], 6);
+      if (isFinite(dy)) {
+        moveWorld("Bip001", V(0, dy, 0));
+        // đàn đi theo thân người
+        const gb = S.bones.Bone_Guitar_01;
+        if (gb && S.proc.guitar) {
+          gb.parent.updateWorldMatrix(true, false);
+          gb.getWorldPosition(_a).y += dy;
+          gb.position.copy(gb.parent.worldToLocal(_a));
+          gb.updateWorldMatrix(false, true);
+        }
+      }
+  }
+
   function step(dt) {
     restoreFace();
     applyBase(dt);
     applyOffsets();
-    if (S.mode === "proc" || S.off.size) { syncTwist(); if (S.mode === "proc") { hangCloth(); if (S.proc.sit) spreadSkirt(); } }
+    if (S.mode === "proc" || S.off.size) { syncTwist(); if (S.mode === "proc") { hangCloth(); if (S.proc.sit) { spreadSkirt(); groundSit(); } } }
     applyExpr(dt);
     S.model.updateMatrixWorld(true);
     attachBolt();
@@ -754,6 +774,32 @@ totalEmissiveRadiance = pdSkinFix(totalEmissiveRadiance, pdSkin);`)
     b.quaternion.copy(_qc.invert().multiply(_qb));
     b.updateWorldMatrix(false, true);
   }
+  const _vv = new THREE.Vector3();
+  function meshMinY(keys, step) {
+    let mn = Infinity;
+    S.model.traverse((m) => {
+      if (!m.isSkinnedMesh || !keys.some((k) => m.name.endsWith(k) || m.name.includes(k))) return;
+      const pos = m.geometry.attributes.position;
+      m.skeleton.update();
+      for (let i = 0; i < pos.count; i += step) {
+        m.getVertexPosition(i, _vv);
+        _vv.applyMatrix4(m.matrixWorld);
+        if (_vv.y < mn) mn = _vv.y;
+      }
+    });
+    return mn;
+  }
+  // xoay xương quanh trục X thế giới của nhân vật (dương = cúi ra trước)
+  function pitch(name, ang) {
+    const b = S.bones[name];
+    b.updateWorldMatrix(true, false);
+    _d.set(1, 0, 0).applyQuaternion(holder.quaternion);
+    _qa.setFromAxisAngle(_d, ang);
+    b.getWorldQuaternion(_qb).premultiply(_qa);
+    b.parent.getWorldQuaternion(_qc);
+    b.quaternion.copy(_qc.invert().multiply(_qb));
+    b.updateWorldMatrix(false, true);
+  }
   function moveWorld(name, dv) {
     const b = S.bones[name];
     b.updateWorldMatrix(true, false);
@@ -794,8 +840,8 @@ totalEmissiveRadiance = pdSkinFix(totalEmissiveRadiance, pdSkin);`)
     pel.updateWorldMatrix(true, false);
     pel.getWorldPosition(_b);
     const root = S.bones.Bip001;
-    const floorY = S.model.getWorldPosition(_a).y;
-    moveWorld("Bip001", V(0, floorY + h * H - _b.y, -0.02 * H));
+    moveWorld("Bip001", V(0, h * H - _b.y, -0.02 * H));
+    S.sitGround = true;
   }
   const ARMS_REST = () => {
     arm("L", [0.14, -1, 0.05], [0.1, -1, 0.15]);
@@ -810,6 +856,7 @@ totalEmissiveRadiance = pdSkinFix(totalEmissiveRadiance, pdSkin);`)
     bow(t) {
       const a = 0.5 - 0.5 * Math.cos((t * Math.PI * 2) / 3.2);
       torso(1.6 * a, 0, 0);
+      moveWorld("Bip001", V(0, 0, -0.1 * (S.height / 1.18) * a));
       arm("L", [0.12, -1, 0.3], [-0.1, -0.5, 1]);
       arm("R", [0.12, -1, 0.3], [-0.1, -0.5, 1]);
     },
@@ -855,11 +902,11 @@ totalEmissiveRadiance = pdSkinFix(totalEmissiveRadiance, pdSkin);`)
     sitSway(t) {
       const sw = Math.sin(t * 1.5);
       sitDown(0.06);
-      leg("L", [0.85, -0.02, 0.5], [-0.9, -0.04, 0.35], [0, 0, 1]);
-      leg("R", [0.85, 0.05, 0.5], [-0.9, 0.0, 0.3], [0, 0, 1]);
       torso(0.12, 0.16 * sw, -0.12 * sw);
       arm("L", [0.4, -0.8, 0.3], [-0.1, -0.6, 0.85]);
       arm("R", [0.4, -0.8, 0.3], [-0.1, -0.6, 0.85]);
+      leg("L", [0.85, -0.02, 0.5], [-0.9, -0.04, 0.35], [0, 0, 1]);
+      leg("R", [0.85, 0.05, 0.5], [-0.9, 0.0, 0.3], [0, 0, 1]);
     },
     sitGuitar(t) {
       // giữ phần thân trên của tư thế chơi đàn, chỉ thay phần chân
@@ -869,8 +916,10 @@ totalEmissiveRadiance = pdSkinFix(totalEmissiveRadiance, pdSkin);`)
       const sw = Math.sin(t * 2.2);
       sitDown(0.06);
       // chân trái khoanh (gấp phẳng), chân phải chống gối
+      pitch("Bip001_Spine", 0.18);
+      pitch("Bip001_Spine1", 0.08);
       leg("L", [0.85, -0.02, 0.5], [-0.9, -0.04, 0.35], [0, 0, 1]);
-      leg("R", [0.3, 0.55, 0.78], [-0.05, -0.72, 0.65], [0, -0.3, 1]);
+      leg("R", [0.7, 0.5, 0.5], [-0.25, -0.75, 0.55], [0, -0.3, 1]);
       sp.updateWorldMatrix(true, false);
       const gb = S.bones.Bone_Guitar_01;
       if (gb) {
@@ -882,8 +931,22 @@ totalEmissiveRadiance = pdSkinFix(totalEmissiveRadiance, pdSkin);`)
       }
     }
   };
+  const footMinY = () => {
+    S.model.updateMatrixWorld(true);
+    return Math.min(S.bones.Bip001_L_Foot.getWorldPosition(_a).y, S.bones.Bip001_R_Foot.getWorldPosition(_b).y);
+  };
   function runProc(p, t) {
-    PROC_FN[p.fn](t);
+    if (p.sit) {
+      PROC_FN[p.fn](t);
+      return;
+    }
+    // tư thế đứng: hông ngang, hai chân thẳng song song, chân chạm sàn
+    const fy0 = footMinY();
+    aim("Bip001_Pelvis", "Bip001_Spine", V(0, 1, 0));
+    PROC_FN[p.fn](t); // xương đùi nằm dưới xương sống trong rig này nên phải đặt chân sau cùng
+    leg("L", [0.07, -1, 0], [0.0, -1, 0.03], [0.1, 0, 1]);
+    leg("R", [0.07, -1, 0], [0.0, -1, 0.03], [0.1, 0, 1]);
+    moveWorld("Bip001", V(0, fy0 - footMinY(), 0));
   }
 
   function syncVisibility() {
@@ -912,21 +975,8 @@ totalEmissiveRadiance = pdSkinFix(totalEmissiveRadiance, pdSkin);`)
       clips.appendChild(b);
     });
 
-    const sep = document.createElement("div");
-    sep.className = "ml-sep";
-    sep.textContent = "Hành động mới (tạo bằng code)";
-    clips.appendChild(sep);
-    PROCS.forEach((pr) => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "ml-item";
-      b.dataset.proc = pr.id;
-      b.textContent = pr.label;
-      b.addEventListener("click", () => { playProc(pr, true); refreshAct(); });
-      clips.appendChild(b);
-    });
-
     $("#mlPlay", root).addEventListener("click", () => {
+      if (S.mode === "proc") return;
       if (S.mode === "bind") playClip(S.clip, 0, true);
       S.playing = !S.playing;
       refreshAct();
