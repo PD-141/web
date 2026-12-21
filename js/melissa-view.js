@@ -374,6 +374,11 @@ export function mount(page) {
     Object.values(S.bones).forEach((b) => S.bind.push([b, b.position.clone(), b.quaternion.clone(), b.scale.clone()]));
 
     S.bindMap = new Map(S.bind.map((e) => [e[0], e]));
+    // tư thế nền (chữ T) trong hệ thế giới lúc nạp: dùng để xoay xương theo "cung ngắn nhất từ tư thế nền",
+    // giúp da/áo ở vai không bị xoắn như khi xoay từ một tư thế đang đứng
+    obj.updateMatrixWorld(true);
+    S.bindW = new Map();
+    Object.values(S.bones).forEach((b) => S.bindW.set(b, { p: b.getWorldPosition(new THREE.Vector3()), q: b.getWorldQuaternion(new THREE.Quaternion()) }));
     S.mixer = new THREE.AnimationMixer(obj);
     obj.animations.forEach((c) => {
       fixTeleports(c);
@@ -702,26 +707,27 @@ totalEmissiveRadiance = pdSkinFix(totalEmissiveRadiance, pdSkin);`)
   const _out = new THREE.Vector3();
   function spreadSkirt() {
     const pel = S.bones.Bip001_Pelvis;
-    const walk = (b, depth) => {
-      const kid = b.children.find((c) => c.isBone && /^Bone_Skirt/.test(c.name));
-      if (kid) {
-        pel.updateWorldMatrix(true, false);
-        b.updateWorldMatrix(true, true);
-        pel.getWorldPosition(_a);
-        kid.getWorldPosition(_out);
-        _out.sub(_a);
-        _out.y = 0;
-        if (_out.lengthSq() < 1e-6) _out.set(0, 0, 1);
-        _out.normalize();
-        const ang = [0.1, 0.45, 0.8, 1.1][Math.min(depth, 3)];
-        const dir = V(_out.x * Math.cos(ang), -Math.sin(ang), _out.z * Math.cos(ang));
-        // aim() nhận hướng trong hệ nhân vật: đổi ngược holder để ra đúng hướng thế giới
-        dir.applyQuaternion(holder.quaternion.clone().invert());
-        aim(b.name, kid.name, dir);
-        walk(kid, depth + 1);
-      }
+    const SK = /^(Bone_Skirt|Bone19[0-9])/;
+    const _ax = new THREE.Vector3();
+    const walk = (b, depth, root) => {
+      b.updateWorldMatrix(true, true);
+      // hướng xoè ra theo vị trí của tấm váy (trước/sau/trái/phải), trong hệ nhân vật
+      const nm = (root || b).name;
+      const dirs = { RF: [-0.7, 0, 0.7], LF: [0.7, 0, 0.7], F: [0, 0, 1], B: [0, 0, -1], L: [1, 0, 0], R: [-1, 0, 0] };
+      const key = /_RF_/.test(nm) ? "RF" : /_LF_/.test(nm) ? "LF" : /_F_/.test(nm) ? "F" : /_B_/.test(nm) ? "B" : /_L_|^Bone19/.test(nm) ? "L" : "R";
+      _out.set(...dirs[key]).normalize().applyQuaternion(holder.quaternion);
+      const ang = (key === "F" ? [0.05, 0.12, 0.2, 0.28] : [0.05, 0.25, 0.45, 0.6])[Math.min(depth, 3)];
+      _d.set(_out.x * Math.cos(ang), -Math.sin(ang), _out.z * Math.cos(ang));
+      // trục chuỗi xương váy là trục x cục bộ: xoay để trục này chỉ theo hướng mong muốn
+      _ax.set(1, 0, 0).applyQuaternion(b.getWorldQuaternion(_qb));
+      _qa.setFromUnitVectors(_ax, _d);
+      b.getWorldQuaternion(_qb).premultiply(_qa);
+      b.parent.getWorldQuaternion(_qc);
+      b.quaternion.copy(_qc.invert().multiply(_qb));
+      b.updateWorldMatrix(false, true);
+      b.children.filter((c) => c.isBone && SK.test(c.name)).forEach((c) => walk(c, depth + 1, root || b));
     };
-    pel.children.filter((c) => c.isBone && /^Bone_Skirt/.test(c.name)).forEach((c) => walk(c, 0));
+    pel.children.filter((c) => c.isBone && SK.test(c.name)).forEach((c) => walk(c, 0, null));
   }
 
   function groundSit() {
@@ -849,6 +855,24 @@ totalEmissiveRadiance = pdSkinFix(totalEmissiveRadiance, pdSkin);`)
     b.quaternion.copy(_qc.invert().multiply(_qb));
     b.updateWorldMatrix(false, true);
   }
+  // như aim() nhưng tính từ tư thế nền (T) thay vì tư thế hiện tại
+  const _hq0 = new THREE.Quaternion();
+  function aimB(name, child, dir) {
+    const b = S.bones[name];
+    const c = S.bones[child];
+    const bw = b && S.bindW.get(b);
+    const cw = c && S.bindW.get(c);
+    if (!bw || !cw) return aim(name, child, dir);
+    _hq0.copy(holder.quaternion);
+    _a.copy(cw.p).sub(bw.p).normalize().applyQuaternion(_hq0);
+    _d.copy(dir).normalize().applyQuaternion(_hq0);
+    _qa.setFromUnitVectors(_a, _d);
+    _qb.copy(_hq0).multiply(bw.q).premultiply(_qa);
+    b.parent.updateWorldMatrix(true, false);
+    b.parent.getWorldQuaternion(_qc);
+    b.quaternion.copy(_qc.invert().multiply(_qb));
+    b.updateWorldMatrix(false, true);
+  }
   function twist(name, child, ang) {
     const b = S.bones[name];
     const c = S.bones[child];
@@ -897,10 +921,19 @@ totalEmissiveRadiance = pdSkinFix(totalEmissiveRadiance, pdSkin);`)
     b.updateWorldMatrix(false, true);
   }
   const mir = (side, v) => V(v[0] * (side === "L" ? 1 : -1), v[1], v[2]);
+  // hướng xương đòn (hệ nhân vật) theo hướng tay, chọn bằng cách đo độ giãn của lưới áo ở vai:
+  // tay thả: đòn hơi hạ ra sau; tay giơ cao: đòn hạ xuống để vai/áo không bị kéo giãn
+  function clavDir(u) {
+    const k = Math.min(1, Math.max(0, u.y / 0.4));
+    return [0.6 + (0.1 - 0.6) * k, -0.2 + (-0.8 + 0.2) * k, -0.6 + (-0.4 + 0.6) * k];
+  }
   function arm(side, u, f, h, tw) {
     const P = `Bip001_${side}_`;
-    aim(P + "UpperArm", P + "Forearm", mir(side, u));
-    aim(P + "Forearm", P + "Hand", mir(side, f));
+    // nâng/đẩy xương đòn theo hướng tay để vai và áo không bị kéo giãn khi giơ tay cao
+    const ud = V(u[0], u[1], u[2]).normalize();
+    aimB(P + "Clavicle", P + "UpperArm", mir(side, clavDir(ud)));
+    aimB(P + "UpperArm", P + "Forearm", mir(side, u));
+    aimB(P + "Forearm", P + "Hand", mir(side, f));
     if (h) aim(P + "Hand", P + "Finger2", mir(side, h));
     if (tw) twist(P + "Forearm", P + "Hand", tw * (side === "L" ? 1 : -1));
   }
@@ -940,7 +973,7 @@ totalEmissiveRadiance = pdSkinFix(totalEmissiveRadiance, pdSkin);`)
     wave(t) {
       torso(0, 0, 0.04);
       arm("L", [0.14, -1, 0.05], [0.1, -1, 0.15]);
-      arm("R", [0.8, 0.45, 0.15], [0.25 + 0.5 * Math.sin(t * 7), 1, 0.2], null, 0.4);
+      arm("R", [0.8, 0.22, 0.35], [0.2 + 0.5 * Math.sin(t * 7), 1, 0.2], null, 0.4);
     },
     bow(t) {
       const a = 0.5 - 0.5 * Math.cos((t * Math.PI * 2) / 3.2);
@@ -984,8 +1017,8 @@ totalEmissiveRadiance = pdSkinFix(totalEmissiveRadiance, pdSkin);`)
     cheer(t) {
       const j = Math.abs(Math.sin(t * 5));
       torso(-0.05, 0, 0);
-      arm("L", [0.5, 0.9, 0.05], [0.4 + 0.1 * Math.sin(t * 10), 1, 0.05]);
-      arm("R", [0.5, 0.9, 0.05], [0.4 + 0.1 * Math.sin(t * 10 + 1), 1, 0.05]);
+      arm("L", [0.75, 0.5, 0.3], [0.45 + 0.1 * Math.sin(t * 10), 1, 0.15]);
+      arm("R", [0.75, 0.5, 0.3], [0.45 + 0.1 * Math.sin(t * 10 + 1), 1, 0.15]);
       moveWorld("Bip001", V(0, 0.045 * (S.height / 1.18) * j, 0));
     },
     sitSway(t) {
