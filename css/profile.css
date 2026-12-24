@@ -153,8 +153,10 @@
 
 .pixel-heart {
   display: inline-block;
-  vertical-align: -2px;
-  margin-left: 6px;
+  width: 1.05em;
+  height: 0.93em;
+  vertical-align: -0.1em;
+  margin-left: 4px;
   image-rendering: pixelated;
 }
 
