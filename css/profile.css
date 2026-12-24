@@ -485,3 +485,11 @@
   .game-card .game-card__overlay { opacity: 0; }
   .game-card.is-open .game-card__overlay { opacity: 1; }
 }
+
+.holy-beasts {
+  width: 2.1em;
+  height: 2.1em;
+  vertical-align: middle;
+  margin-left: 6px;
+  image-rendering: pixelated;
+}
