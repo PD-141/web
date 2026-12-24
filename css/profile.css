@@ -487,9 +487,9 @@
 }
 
 .holy-beasts {
-  width: 2.1em;
-  height: 2.1em;
-  vertical-align: middle;
-  margin-left: 6px;
+  display: block;
+  width: 96px;
+  height: 96px;
+  margin-top: 8px;
   image-rendering: pixelated;
 }
