@@ -163,13 +163,15 @@ $('bL').onclick=()=>{lang=lang=='vi'?'en':'vi';try{localStorage.lang=lang}catch(
 $('fm').onsubmit=e=>{e.preventDefault();cfg={to:$('iT').value.trim(),gr:$('iG').value.trim(),sig:$('iS').value.trim()};try{localStorage.cfg=JSON.stringify(cfg)}catch(e){}dlg(false);if(gs)greet()};
 addEventListener('keydown',e=>{if(e.target.tagName=='INPUT')return;const k=e.key.toLowerCase();if(k==' '){e.preventDefault();pause()}else if(k=='r')replay();else if(k=='m')sound();else if(k=='g')gtog();else if(k=='c'){codeOn=!codeOn;codeAuto=false}else if(k=='h')document.body.classList.toggle('ui-off')});
 {const u='Cre: PD丶Syun\n\n'+[treeR,sp,fa,burst,launch,pts,txt,gift,cat,bunny,sig,aurora,nota,boom].map(f=>f.toString()).join('\n\n')+'\n\u00a0\n',p=$('cp');for(let i=0;i<2;i++){const s=document.createElement('span');s.style.display='block';s.textContent=u;p.appendChild(s)}}
-const VW={y:0,p:0,z:1,ty:0,tp:0,tz:1},PTR=new Map();let pd=0;
+// Độ xa của góc nhìn khi mới vào trang (số càng lớn càng xa, tối đa 1.7)
+const ZOOM=1.25;
+const VW={y:0,p:0,z:ZOOM,ty:0,tp:0,tz:ZOOM},PTR=new Map();let pd=0;
 const lim=()=>{VW.tp=cl(VW.tp,-.55,.5);VW.tz=cl(VW.tz,.45,1.7)};
 document.addEventListener('pointerdown',e=>{if(e.target.closest('#bar,#dlg,#bM,#bB'))return;PTR.set(e.pointerId,[e.clientX,e.clientY]);if(PTR.size==2){const v=[...PTR.values()];pd=Math.hypot(v[0][0]-v[1][0],v[0][1]-v[1][1])}});
 document.addEventListener('pointermove',e=>{const o=PTR.get(e.pointerId);if(!o)return;const n=[e.clientX,e.clientY];if(PTR.size==1){VW.ty-=(n[0]-o[0])*.006;VW.tp-=(n[1]-o[1])*.004}else if(PTR.size==2){PTR.set(e.pointerId,n);const v=[...PTR.values()],d=Math.hypot(v[0][0]-v[1][0],v[0][1]-v[1][1]);if(pd>0)VW.tz*=pd/d;pd=d}PTR.set(e.pointerId,n);lim()});
 ['pointerup','pointercancel','pointerleave'].forEach(k=>document.addEventListener(k,e=>{PTR.delete(e.pointerId);pd=0}));
 document.addEventListener('wheel',e=>{if(e.target.closest('#dlg'))return;e.preventDefault();VW.tz*=Math.exp(e.deltaY*.001);lim()},{passive:false});
-document.addEventListener('dblclick',e=>{if(e.target.closest('#bar,#dlg,#bM,#bB'))return;VW.y=VW.ty=((VW.y+Math.PI)%TAU+TAU)%TAU-Math.PI;VW.ty=0;VW.tp=0;VW.tz=1});
+document.addEventListener('dblclick',e=>{if(e.target.closest('#bar,#dlg,#bM,#bB'))return;VW.y=VW.ty=((VW.y+Math.PI)%TAU+TAU)%TAU-Math.PI;VW.ty=0;VW.tp=0;VW.tz=ZOOM});
 const CV=new THREE.Vector3();
 function cam(s,dt){const k=1-Math.exp(-8*Math.min(dt||.016,.05));VW.y+=(VW.ty-VW.y)*k;VW.p+=(VW.tp-VW.p)*k;VW.z+=(VW.tz-VW.z)*k;
 const ty=4*s,dx=Math.sin(t*.15)*.6,dy=6-3*s-ty,dz=17+3.5*s,r=Math.hypot(dx,dy,dz)*VW.z,ph=cl(Math.acos(dy/Math.hypot(dx,dy,dz))-VW.p,.25,1.66),th=Math.atan2(dx,dz)+VW.y;
