@@ -19,6 +19,7 @@
 | `js/utils.js` | Hàm dùng chung: lưu trữ, thời gian thực, tính tuổi, copy |
 | `js/icons.js` | Các icon SVG |
 | `js/badges.js`, `css/badges.css` | Huy hiệu cạnh tên; dữ liệu ở `badges` trong `js/config.js` |
+| `js/nav-scroll.js` | Dấu ‹ › ở rìa thanh menu trên điện thoại khi còn mục bị che |
 | `js/toast.js` | Thông báo "Đã copy" |
 | `js/preloader.js` | Tải trước ảnh, cấp dữ liệu thật cho thanh tiến trình intro |
 | `js/galaxy.js` | Nền thiên hà, sao chuyển động, sao phát sáng, sao băng |

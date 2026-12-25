@@ -19,6 +19,7 @@
     App.profile.init();
     App.badges.init();
     App.router.init();
+    App.navScroll.init();
     App.ink.init();
     App.player.init();
     App.gameInfo.init();

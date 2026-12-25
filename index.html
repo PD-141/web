@@ -98,7 +98,11 @@
         <!-- logo cũ: <img src="assets/images/logo.png" alt="Logo"> -->
         <img src="assets/images/logo-menu.gif" alt="Logo">
       </a>
-      <nav id="navMenu" class="navbar__menu"></nav>
+      <div class="navbar__scroll">
+        <button type="button" class="navbar__arrow navbar__arrow--left" aria-label="Kéo menu sang trái" hidden>&#8249;</button>
+        <nav id="navMenu" class="navbar__menu"></nav>
+        <button type="button" class="navbar__arrow navbar__arrow--right" aria-label="Kéo menu sang phải" hidden>&#8250;</button>
+      </div>
       <button id="petToggle" class="pet-toggle" hidden type="button" aria-label="Đổi pet cursor" title="Đổi pet cursor"><img src="assets/images/pets/neko.png" alt=""></button>
       <button id="introToggle" class="intro-toggle" type="button" aria-pressed="false"></button>
       <div id="petPicker" class="pet-picker" hidden>
@@ -267,6 +271,7 @@
   <script src="js/pet-cursor.js"></script>
   <script src="js/melissa.js"></script>
   <script src="js/router.js"></script>
+  <script src="js/nav-scroll.js"></script>
   <script src="js/player.js"></script>
   <script src="js/main.js"></script>
 </body>

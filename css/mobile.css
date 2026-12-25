@@ -5,7 +5,28 @@ html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%;
   /* Thanh menu 2 hàng: hàng trên là logo + nút, hàng dưới là menu vuốt ngang */
   .navbar { flex-wrap: wrap; align-content: center; justify-content: space-between; row-gap: 6px; }
   .navbar__brand { height: 40px; margin-right: auto; }
-  .navbar__menu { order: 3; flex: 0 0 100%; }
+  .navbar__scroll { order: 3; flex: 0 0 100%; }
+  .navbar__arrow {
+    position: absolute;
+    top: 50%;
+    z-index: 1;
+    width: 22px;
+    height: 28px;
+    display: grid;
+    place-items: center;
+    padding: 0 0 3px;
+    border: 0;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.95);
+    color: #0f2a4a;
+    font-size: 1.35rem;
+    font-weight: 800;
+    line-height: 1;
+    box-shadow: 0 0 10px rgba(15, 42, 74, 0.35);
+    transform: translateY(-50%);
+  }
+  .navbar__arrow--left { left: -8px; }
+  .navbar__arrow--right { right: -8px; }
   .navbar__link { padding: 7px 12px; }
 
   /* 6 icon liên kết nằm gọn một hàng */
@@ -22,4 +43,9 @@ html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%;
 @media (max-width: 640px) {
   .profile__caption { max-width: 100%; font-size: min(.86rem, calc((100vw - 36px) / 33)); }
   .profile__caption span { white-space: nowrap; }
+}
+
+/* Đoạn giới thiệu trong About nhỏ lại, tiêu đề "About" giữ nguyên */
+@media (max-width: 640px) {
+  .panel__text { font-size: .82rem; line-height: 1.65; }
 }

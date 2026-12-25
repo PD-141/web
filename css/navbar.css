@@ -34,6 +34,16 @@
   width: auto;
 }
 
+.navbar__scroll {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  position: relative;
+}
+
+/* Dấu báo còn mục bị che, chỉ dùng trên điện thoại (css/mobile.css) */
+.navbar__arrow { display: none; }
+
 .navbar__menu {
   flex: 1;
   display: flex;
