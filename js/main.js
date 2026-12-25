@@ -17,6 +17,7 @@
     App.galaxy.start();
     App.constellations.start();
     App.profile.init();
+    App.badges.init();
     App.router.init();
     App.ink.init();
     App.player.init();

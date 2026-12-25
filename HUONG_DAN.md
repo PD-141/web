@@ -18,6 +18,7 @@
 | `js/config.js` | **Toàn bộ dữ liệu cá nhân và cài đặt** (tên, mô tả, ngày sinh, liên kết, kỹ năng, menu, nhạc) |
 | `js/utils.js` | Hàm dùng chung: lưu trữ, thời gian thực, tính tuổi, copy |
 | `js/icons.js` | Các icon SVG |
+| `js/badges.js`, `css/badges.css` | Huy hiệu cạnh tên; dữ liệu ở `badges` trong `js/config.js` |
 | `js/toast.js` | Thông báo "Đã copy" |
 | `js/preloader.js` | Tải trước ảnh, cấp dữ liệu thật cho thanh tiến trình intro |
 | `js/galaxy.js` | Nền thiên hà, sao chuyển động, sao phát sáng, sao băng |
@@ -86,7 +87,7 @@ Mọi thứ nằm ở `js/config.js`:
 - Mở `data/game-info.json` để thêm/sửa thẻ info game. Mỗi mục gồm `name`, `gameId`, `image` và mảng `ranks`. Đặt ảnh trong `assets/images/`; ảnh nên có tỷ lệ 9:16.
 - **Ghi chú: Mỗi info sẽ có màu thanh dải nội dung riêng dựa theo ảnh.** Khi thêm info mới, chọn màu theo ảnh của info đó, khai báo `theme` trong `data/game-info.json` và thêm khối `.game-card--<theme>` trong `css/profile.css`. Dải màu của các info cũ đã được duyệt, chỉ đổi khi chủ trang yêu cầu.
 - Mục có `"pending": true` hiển thị thẻ "Đang cập nhật" (gif + tên), không có dải nội dung.
-- Nút **Thông số** trên menu cuộn tới phần Professional Skills. Nút dấu chân bên phải menu mở bảng đổi pet cursor.
+- Nút **Thông số** trên menu cuộn tới phần Professional Skills. Nút đổi pet cursor trên menu bật/tắt bằng `petButton` (`"on"` / `"off"`) trong `js/config.js`.
 
 ## Lưu ý
 

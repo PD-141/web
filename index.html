@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="css/intro.css">
   <link rel="stylesheet" href="css/navbar.css">
   <link rel="stylesheet" href="css/profile.css">
+  <link rel="stylesheet" href="css/badges.css">
   <link rel="stylesheet" href="css/info-extra.css">
   <link rel="stylesheet" href="css/player.css">
   <link rel="stylesheet" href="css/mobile.css">
@@ -94,10 +95,11 @@
   <div id="app" class="app" hidden>
     <header class="navbar led-bar">
       <a class="navbar__brand" href="#home" aria-label="Trang chủ">
-        <img src="assets/images/logo.png" alt="Logo">
+        <!-- logo cũ: <img src="assets/images/logo.png" alt="Logo"> -->
+        <img src="assets/images/logo-menu.gif" alt="Logo">
       </a>
       <nav id="navMenu" class="navbar__menu"></nav>
-      <button id="petToggle" class="pet-toggle" type="button" aria-label="Đổi pet cursor" title="Đổi pet cursor"><img src="assets/images/pets/neko.png" alt=""></button>
+      <button id="petToggle" class="pet-toggle" hidden type="button" aria-label="Đổi pet cursor" title="Đổi pet cursor"><img src="assets/images/pets/neko.png" alt=""></button>
       <button id="introToggle" class="intro-toggle" type="button" aria-pressed="false"></button>
       <div id="petPicker" class="pet-picker" hidden>
         <div class="pet-picker__heading">Chọn pet cursor</div>
@@ -118,7 +120,10 @@
           <div class="profile__avatar led-ring">
             <img src="assets/images/avatar.jpg" alt="Ảnh đại diện">
           </div>
-          <h1 id="profileName" class="profile__name led-text"></h1>
+          <div class="profile__heading">
+            <h1 id="profileName" class="profile__name led-text"></h1>
+            <ul id="badges" class="badges" aria-label="Huy hiệu"></ul>
+          </div>
           <p id="profileCaption" class="profile__caption"></p>
           <ul id="socials" class="socials"></ul>
         </div>
@@ -254,6 +259,7 @@
   <script src="js/intro.js"></script>
   <script src="js/intro-control.js"></script>
   <script src="js/profile.js"></script>
+  <script src="js/badges.js"></script>
   <script src="js/announcements.js"></script>
   <script src="js/butterflies.js"></script>
   <script src="js/christmas-greeting.js"></script>

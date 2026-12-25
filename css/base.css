@@ -23,7 +23,7 @@ body {
   min-height: 100vh;
   font-family: var(--font);
   color: var(--text);
-  background: #02030a;
+  background: #000000; /* màu cũ: #02030a */
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
 }

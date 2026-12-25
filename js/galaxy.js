@@ -3,11 +3,12 @@
   const ctx = canvas.getContext("2d");
   const TAU = Math.PI * 2;
   const TINTS = ["255,255,255", "200,220,255", "255,235,210"];
+  // Màu nền cũ (tím / xanh / hồng) đã tắt, bỏ dấu // để bật lại
   const BLOBS = [
-    [0.2, 0.25, 0.55, "110,70,220", 0.24],
-    [0.82, 0.2, 0.5, "60,120,255", 0.2],
-    [0.65, 0.82, 0.6, "220,80,170", 0.16],
-    [0.08, 0.85, 0.42, "60,200,230", 0.12]
+    // [0.2, 0.25, 0.55, "110,70,220", 0.24],
+    // [0.82, 0.2, 0.5, "60,120,255", 0.2],
+    // [0.65, 0.82, 0.6, "220,80,170", 0.16],
+    // [0.08, 0.85, 0.42, "60,200,230", 0.12]
   ];
 
   const state = {
@@ -50,11 +51,12 @@
     const g = layer.getContext("2d");
     g.scale(dpr, dpr);
 
-    const base = g.createLinearGradient(0, 0, width, height);
-    base.addColorStop(0, "#03040d");
-    base.addColorStop(0.5, "#0a0821");
-    base.addColorStop(1, "#04050f");
-    g.fillStyle = base;
+    // const base = g.createLinearGradient(0, 0, width, height);
+    // base.addColorStop(0, "#03040d");
+    // base.addColorStop(0.5, "#0a0821");
+    // base.addColorStop(1, "#04050f");
+    // g.fillStyle = base;
+    g.fillStyle = "#000000";
     g.fillRect(0, 0, width, height);
 
     BLOBS.forEach(([x, y, size, rgb, alpha]) => {

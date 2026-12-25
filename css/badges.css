@@ -1,0 +1,98 @@
+/* Huy hiệu nằm giữa, ngay bên dưới tên */
+.profile__heading {
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  row-gap: 10px;
+}
+
+.badges {
+  width: max-content;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 1px;
+  max-width: 100%;
+  margin: 0;
+  padding: 4px 6px;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.badges__item {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  cursor: default;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.badges__item:hover,
+.badges__item:focus-visible { background: rgba(255, 255, 255, 0.14); transform: translateY(-2px); }
+
+.badges__item svg { width: 18px; height: 18px; }
+.badges__item img { width: 22px; height: 22px; object-fit: contain; border-radius: 6px; }
+
+.badges__item--wide { width: 50px; }
+.badges__item--wide img { width: 46px; height: auto; max-width: none; border-radius: 0; }
+
+/* Màu logo liên kết */
+.badges__item--facebook { color: #1877f2; }
+.badges__item--instagram { color: #e1306c; }
+.badges__item--discord { color: #5865f2; }
+.badges__item--tiktok { color: #fff; }
+.badges__item--spotify { color: #1db954; }
+.badges__item--zalo { color: #2f8cff; }
+
+.badge-tip {
+  position: fixed;
+  z-index: 95;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: #111214;
+  color: #f2f3f5;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(-50%);
+}
+
+.badge-tip::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: calc(50% + var(--arrow, 0px));
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-top-color: #111214;
+}
+
+.badge-tip.is-visible { opacity: 1; visibility: visible; }
+
+/* Điện thoại: thu nhỏ nhẹ để cả hàng huy hiệu nằm trên một dòng */
+@media (max-width: 420px) {
+  .badges__item { width: 24px; height: 24px; }
+  .badges__item img { width: 20px; height: 20px; }
+  .badges__item--wide { width: 48px; }
+  .badges__item--wide img { width: 44px; height: auto; }
+}
+
+@media (max-width: 370px) {
+  .badges { gap: 0; padding: 4px; }
+  .badges__item { width: 22px; height: 22px; }
+  .badges__item img { width: 19px; height: 19px; }
+  .badges__item--wide { width: 42px; }
+  .badges__item--wide img { width: 40px; }
+  .badges__item svg { width: 16px; height: 16px; }
+}

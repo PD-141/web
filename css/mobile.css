@@ -17,3 +17,9 @@ html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%;
   .socials { gap: 8px; }
   .socials__item { width: 42px; height: 42px; }
 }
+
+/* Caption dưới huy hiệu: đúng 2 dòng, cỡ chữ co theo bề ngang màn hình */
+@media (max-width: 640px) {
+  .profile__caption { max-width: 100%; font-size: min(.86rem, calc((100vw - 36px) / 33)); }
+  .profile__caption span { white-space: nowrap; }
+}

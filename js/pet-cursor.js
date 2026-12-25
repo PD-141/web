@@ -77,6 +77,7 @@
   }
 
   async function init() {
+    $("#petToggle").hidden = App.config.petButton !== "on";
     buildPicker();
     try {
       const module = await import("./neko.js");

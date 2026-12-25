@@ -49,6 +49,9 @@
       gameInfoFile: "data/game-info.json"
     },
 
+    // Nút chọn pet cursor trên thanh menu: "on" = hiện, "off" = ẩn
+    petButton: "off",
+
     pets: [
       { id: "neko", name: "Neko", glyph: "🐈" },
       { id: "white-cat", name: "Mèo trắng", glyph: "🐈‍⬜" },
@@ -65,6 +68,17 @@
       { id: "tiktok", label: "TikTok", type: "link", value: "https://www.tiktok.com/@pd_n141" },
       { id: "spotify", label: "Spotify", type: "link", value: "https://open.spotify.com/user/317jx57z2lnyjaqk56fqscbcg6ka" },
       { id: "zalo", label: "Zalo", type: "copy", value: "0368840811" }
+    ],
+
+    // Huy hiệu cạnh tên. Huy hiệu liên kết được tạo tự động từ "socials" ở trên.
+    // Thêm huy hiệu mới: { image, label }; "wide: true" dành cho ảnh ngang
+    badges: [
+      { image: "assets/images/badges/friendly.webp", label: "Thân thiện" },
+      { image: "assets/images/badges/100-games.webp", label: "Đã chơi ≥ 100 Game" },
+      { image: "assets/images/badges/valorant.webp", label: "Valorant" },
+      { image: "assets/images/badges/counter-strike.png", label: "Counter Strike" },
+      { image: "assets/images/badges/counter-strike-2.png", label: "Counter Strike 2" },
+      { image: "assets/images/badges/minecraft.png", label: "Minecraft", wide: true }
     ],
 
     skills: [
@@ -94,7 +108,7 @@
     preload: [
       "assets/images/avatar.jpg",
       "assets/images/cover.jpg",
-      "assets/images/logo.png",
+      "assets/images/logo-menu.gif",
       "assets/images/menu-bg.jpg",
       "assets/images/music-cover.png",
       "assets/images/placeholder.gif"
