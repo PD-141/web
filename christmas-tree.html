@@ -9,8 +9,13 @@ html,body{touch-action:none;user-select:none;-webkit-user-select:none;margin:0;h
 #bg{position:fixed;inset:0;width:100%;height:100%}
 #gl{position:fixed;inset:0;mix-blend-mode:screen}
 #bB{position:fixed;left:16px;top:14px}
+#bM{position:fixed;right:16px;top:14px}
 #hint{position:fixed;left:20px;bottom:14px;font-size:10px;letter-spacing:.1em;opacity:.45;max-width:46vw}
-#bar{position:fixed;right:16px;bottom:12px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+#bar{position:fixed;right:16px;top:58px;display:none;grid-template-columns:repeat(2,minmax(108px,1fr));gap:8px;padding:10px;border-radius:16px;background:rgba(10,16,32,.72);border:1px solid rgba(150,180,255,.2);backdrop-filter:blur(8px)}
+.opt-on #bar{display:grid}
+#hint{display:none}
+.opt-on #hint{display:block}
+@media (pointer:coarse){.opt-on #hint{display:none}}
 button{font:600 12px system-ui;color:#dbe7ff;background:rgba(20,30,60,.55);border:1px solid rgba(160,190,255,.25);border-radius:99px;padding:8px 14px;cursor:pointer;backdrop-filter:blur(6px)}
 button.on{background:rgba(40,70,150,.8);border-color:rgba(150,190,255,.7)}
 #greet{position:fixed;left:0;right:0;bottom:7%;text-align:center;font:600 clamp(36px,7vw,88px)/1.1 'Dancing Script',cursive;color:#fff;text-shadow:0 0 10px #9cf,0 0 32px #6af;pointer-events:none}
@@ -29,9 +34,11 @@ button.on{background:rgba(40,70,150,.8);border-color:rgba(150,190,255,.7)}
 #fm input{padding:9px 11px;border-radius:10px;border:1px solid rgba(150,180,255,.15);background:rgba(255,255,255,.06);color:#fff;font-size:13px}
 #fm .r{display:flex;gap:8px;justify-content:flex-end;margin-top:6px;flex-wrap:wrap}
 .ui-off #ui{display:none}
+@media (max-width:640px){#greet{bottom:13%;font-size:8.4vw}}
 </style></head><body>
 <canvas id="bg"></canvas><div id="gl"></div><div id="code"><pre id="cp"></pre></div><div id="greet"></div>
-<div id="ui"><button id="bB" type="button" data-k="bk" onclick="try{sessionStorage.setItem('pd.skipIntro','1')}catch(e){}location.href='index.html#home'">← Quay lại</button><div id="hint" data-k="h"></div>
+<div id="ui"><button id="bB" type="button" data-k="bk" >← Quay lại</button><div id="hint" data-k="h"></div>
+<button id="bM" type="button" aria-expanded="false" data-k="op"></button>
 <div id="bar"><button id="bC" data-k="code"></button><button id="bR" data-k="re"></button><button id="bP"></button><button id="bS" class="on" data-k="so"></button><button id="bG"></button><button id="bU" data-k="cu"></button><button id="bE" data-k="ex"></button><button id="bL"></button></div></div>
 <div id="dlg"><form id="fm"><h3 data-k="dt"></h3>
 <label data-k="to"></label><input id="iT" maxlength="40" data-p="tp">
@@ -41,10 +48,12 @@ button.on{background:rgba(40,70,150,.8);border-color:rgba(150,190,255,.7)}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const CUSTOM=false,P=null;
+// Đang nằm trong trang chính (mở từ menu) hay mở riêng file này
+const EMB=window.self!==window.top;
 const $=i=>document.getElementById(i),q=Math.random,TAU=6.2832,TURNS=3.4,TA=2.5,DUR=5,TE=TA+DUR,cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ease=x=>x*x*(3-2*x);
-const L={vi:{code:'Mã nguồn',re:'Phát lại',pa:'Tạm dừng',rs:'Tiếp tục',so:'Âm thanh',bk:'← Quay lại',hd:'Ẩn lời chúc',sh:'Hiện lời chúc',cu:'Tùy chỉnh',ex:'Xuất ảnh',h:'SPACE tạm dừng · R phát lại · M âm thanh · C mã nguồn · H ẩn giao diện',dt:'Tùy chỉnh lời chúc',to:'Gửi tới',tp:'Tên người nhận',gr:'Lời chúc',gp:'Chúc Mừng Giáng Sinh',sg:'Ký tên',sp:'Tên của bạn',ap:'Áp dụng',sv:'Lưu thành file',cl:'Đóng',fo:'Gửi tới',er:'Không lưu được khi mở trực tiếp từ ổ đĩa. Hãy mở trang qua http(s).'},
-en:{code:'Code',re:'Replay',pa:'Pause',rs:'Resume',so:'Sound',bk:'← Back',hd:'Hide greeting',sh:'Show greeting',cu:'Customize',ex:'Export',h:'SPACE pause · R replay · M sound · C code · H hide UI',dt:'Customize greeting',to:'To',tp:"Recipient's name",gr:'Greeting',gp:'Merry Christmas',sg:'Signature',sp:'Your name',ap:'Apply',sv:'Save as file',cl:'Close',fo:'for',er:'Cannot save when opened from disk. Please open the page via http(s).'}};
-let lang='vi',cfg=P||{},paused=false,codeOn=true,codeAuto=true,gs=0,t=0,PX=1,gh=false;
+const L={vi:{op:'⚙ Tùy chọn',code:'Mã nguồn',re:'Phát lại',pa:'Tạm dừng',rs:'Tiếp tục',so:'Âm thanh',bk:'← Quay lại',hd:'Ẩn lời chúc',sh:'Hiện lời chúc',cu:'Tùy chỉnh',ex:'Xuất ảnh',h:'SPACE tạm dừng · R phát lại · M âm thanh · C mã nguồn · H ẩn giao diện',dt:'Tùy chỉnh lời chúc',to:'Gửi tới',tp:'Tên người nhận',gr:'Lời chúc',gp:'Chúc Mừng Giáng Sinh',sg:'Ký tên',sp:'Tên của bạn',ap:'Áp dụng',sv:'Lưu thành file',cl:'Đóng',fo:'Gửi tới',er:'Không lưu được khi mở trực tiếp từ ổ đĩa. Hãy mở trang qua http(s).'},
+en:{op:'⚙ Options',code:'Code',re:'Replay',pa:'Pause',rs:'Resume',so:'Sound',bk:'← Back',hd:'Hide greeting',sh:'Show greeting',cu:'Customize',ex:'Export',h:'SPACE pause · R replay · M sound · C code · H hide UI',dt:'Customize greeting',to:'To',tp:"Recipient's name",gr:'Greeting',gp:'Merry Christmas',sg:'Signature',sp:'Your name',ap:'Apply',sv:'Save as file',cl:'Close',fo:'for',er:'Cannot save when opened from disk. Please open the page via http(s).'}};
+let lang='vi',cfg=P||{},paused=false,codeOn=false,codeAuto=false,gs=0,t=0,PX=1,gh=false;
 try{lang=localStorage.lang||'vi';if(!P)cfg=JSON.parse(localStorage.cfg||'{}')}catch(e){}
 if(!CUSTOM)cfg={};
 const T=k=>L[lang][k];
@@ -130,7 +139,7 @@ ST.forEach(s=>{if(s[1]*h<hz){bx.fillStyle='rgba(255,255,255,'+(.3+.4*Math.abs(Ma
 if(au>0)aurora(au,w,h);
 }
 function greet(){const g=$('greet');g.textContent='';const m=document.createElement('div');[...(cfg.gr||T('gp'))].forEach((c,i)=>{const s=document.createElement('span');s.textContent=c==' '?'\u00a0':c;s.style.animationDelay=i*.08+'s';m.appendChild(s)});g.appendChild(m);[cfg.to&&T('fo')+' '+cfg.to,cfg.sig&&'— '+cfg.sig].forEach(x=>{if(x){const s=document.createElement('small');s.textContent=x;g.appendChild(s)}})}
-let AC,mg,bus,snd=true,nt=0,ni=0;
+let AC,mg,bus,snd=!EMB,nt=0,ni=0;
 const MEL=[[0,1],[5,1],[5,.5],[7,.5],[5,.5],[4,.5],[2,1],[2,1],[2,1],[7,1],[7,.5],[9,.5],[7,.5],[5,.5],[4,1],[0,1],[0,1],[9,1],[9,.5],[10,.5],[9,.5],[7,.5],[5,1],[2,1],[0,.5],[0,.5],[2,1],[7,1],[4,1],[5,3]],F=n=>293.66*Math.pow(2,n/12);
 function aud(){if(AC)return;AC=new(window.AudioContext||window.webkitAudioContext)();mg=AC.createGain();mg.gain.value=snd?.5:0;mg.connect(AC.destination);bus=AC.createGain();bus.connect(mg);const cv=AC.createConvolver(),b=AC.createBuffer(2,AC.sampleRate*2,AC.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<d.length;i++)d[i]=(q()*2-1)*Math.pow(1-i/d.length,2.5)}cv.buffer=b;const w=AC.createGain();w.gain.value=.5;bus.connect(cv);cv.connect(w);w.connect(mg);nt=AC.currentTime+.1}
 function nota(f,w,d,v,ty){const o=AC.createOscillator(),g=AC.createGain();o.type=ty||'triangle';o.frequency.value=f;g.gain.setValueAtTime(0,w);g.gain.linearRampToValueAtTime(v,w+.02);g.gain.exponentialRampToValueAtTime(.001,w+d);o.connect(g);g.connect(bus);o.start(w);o.stop(w+d+.05)}
@@ -140,12 +149,15 @@ setInterval(()=>{if(!AC||paused)return;while(nt<AC.currentTime+.5){const[m,b]=ME
 ['pointerdown','keydown'].forEach(e=>addEventListener(e,aud,{once:true}));
 function dl(b,n){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click()}
 function pause(){paused=!paused;if(AC){if(paused)AC.suspend();else{AC.resume();nt=AC.currentTime+.1}}ui()}
-function replay(){t=0;gs=0;$('greet').textContent='';LF.fill(0);RK=[];nf=9;orn.forEach(o=>o.userData.c=0);codeOn=codeAuto=true;if(paused)pause()}
+function replay(){t=0;gs=0;$('greet').textContent='';LF.fill(0);RK=[];nf=9;orn.forEach(o=>o.userData.c=0);if(paused)pause()}
 function gtog(){gh=!gh;$('greet').style.visibility=gh?'hidden':'';ui()}
 function sound(){snd=!snd;$('bS').classList.toggle('on',snd);if(mg)mg.gain.value=snd?.5:0}
 function dlg(on){$('dlg').classList.toggle('on',on);if(on){$('iT').value=cfg.to||'';$('iG').value=cfg.gr||'';$('iS').value=cfg.sig||''}}
 function exp(){R.render(S,C);const c=document.createElement('canvas'),w=c.width=R.domElement.width,h=c.height=R.domElement.height,x=c.getContext('2d');x.drawImage(bg,0,0,w,h);x.globalCompositeOperation='screen';x.drawImage(R.domElement,0,0);x.globalCompositeOperation='source-over';x.font="600 "+w*.06+"px 'Dancing Script',cursive";x.textAlign='center';x.fillStyle='#fff';x.shadowColor='#6af';x.shadowBlur=24;if(!gh)x.fillText(cfg.gr||T('gp'),w/2,h*.92);x.font=w*.045+"px 'Great Vibes','Dancing Script',cursive";x.textAlign='right';x.shadowColor='#9cf';x.shadowBlur=14;x.fillText('PD丶Syun',w*.97,h*.97);c.toBlob(b=>dl(b,'christmas.png'))}
 async function save(){try{const h=await(await fetch(location.href)).text();dl(new Blob([h.replace('P=null;','P='+JSON.stringify(cfg).replace(/</g,'\\u003c')+';')],{type:'text/html'}),'christmas-greeting.html')}catch(e){alert(T('er'))}}
+$('bS').classList.toggle('on',snd);
+$('bB').onclick=()=>{if(EMB){parent.postMessage('noel:back',location.origin==='null'?'*':location.origin);return}try{sessionStorage.setItem('pd.skipIntro','1')}catch(e){}location.href='index.html#home'};
+$('bM').onclick=()=>{const on=document.body.classList.toggle('opt-on');$('bM').classList.toggle('on',on);$('bM').setAttribute('aria-expanded',on)};
 $('bC').onclick=()=>{codeOn=!codeOn;codeAuto=false};$('bR').onclick=replay;$('bP').onclick=pause;$('bS').onclick=sound;$('bG').onclick=gtog;$('bU').onclick=()=>dlg(true);$('bE').onclick=exp;$('bX').onclick=()=>dlg(false);$('bV').onclick=()=>{cfg={to:$('iT').value.trim(),gr:$('iG').value.trim(),sig:$('iS').value.trim()};save()};
 $('bL').onclick=()=>{lang=lang=='vi'?'en':'vi';try{localStorage.lang=lang}catch(e){}ui();if(gs)greet()};
 $('fm').onsubmit=e=>{e.preventDefault();cfg={to:$('iT').value.trim(),gr:$('iG').value.trim(),sig:$('iS').value.trim()};try{localStorage.cfg=JSON.stringify(cfg)}catch(e){}dlg(false);if(gs)greet()};
@@ -153,11 +165,11 @@ addEventListener('keydown',e=>{if(e.target.tagName=='INPUT')return;const k=e.key
 {const u='Cre: PD丶Syun\n\n'+[treeR,sp,fa,burst,launch,pts,txt,gift,cat,bunny,sig,aurora,nota,boom].map(f=>f.toString()).join('\n\n')+'\n\u00a0\n',p=$('cp');for(let i=0;i<2;i++){const s=document.createElement('span');s.style.display='block';s.textContent=u;p.appendChild(s)}}
 const VW={y:0,p:0,z:1,ty:0,tp:0,tz:1},PTR=new Map();let pd=0;
 const lim=()=>{VW.tp=cl(VW.tp,-.55,.5);VW.tz=cl(VW.tz,.45,1.7)};
-document.addEventListener('pointerdown',e=>{if(e.target.closest('#bar,#dlg'))return;PTR.set(e.pointerId,[e.clientX,e.clientY]);if(PTR.size==2){const v=[...PTR.values()];pd=Math.hypot(v[0][0]-v[1][0],v[0][1]-v[1][1])}});
+document.addEventListener('pointerdown',e=>{if(e.target.closest('#bar,#dlg,#bM,#bB'))return;PTR.set(e.pointerId,[e.clientX,e.clientY]);if(PTR.size==2){const v=[...PTR.values()];pd=Math.hypot(v[0][0]-v[1][0],v[0][1]-v[1][1])}});
 document.addEventListener('pointermove',e=>{const o=PTR.get(e.pointerId);if(!o)return;const n=[e.clientX,e.clientY];if(PTR.size==1){VW.ty-=(n[0]-o[0])*.006;VW.tp-=(n[1]-o[1])*.004}else if(PTR.size==2){PTR.set(e.pointerId,n);const v=[...PTR.values()],d=Math.hypot(v[0][0]-v[1][0],v[0][1]-v[1][1]);if(pd>0)VW.tz*=pd/d;pd=d}PTR.set(e.pointerId,n);lim()});
 ['pointerup','pointercancel','pointerleave'].forEach(k=>document.addEventListener(k,e=>{PTR.delete(e.pointerId);pd=0}));
 document.addEventListener('wheel',e=>{if(e.target.closest('#dlg'))return;e.preventDefault();VW.tz*=Math.exp(e.deltaY*.001);lim()},{passive:false});
-document.addEventListener('dblclick',e=>{if(e.target.closest('#bar,#dlg'))return;VW.y=VW.ty=((VW.y+Math.PI)%TAU+TAU)%TAU-Math.PI;VW.ty=0;VW.tp=0;VW.tz=1});
+document.addEventListener('dblclick',e=>{if(e.target.closest('#bar,#dlg,#bM,#bB'))return;VW.y=VW.ty=((VW.y+Math.PI)%TAU+TAU)%TAU-Math.PI;VW.ty=0;VW.tp=0;VW.tz=1});
 const CV=new THREE.Vector3();
 function cam(s,dt){const k=1-Math.exp(-8*Math.min(dt||.016,.05));VW.y+=(VW.ty-VW.y)*k;VW.p+=(VW.tp-VW.p)*k;VW.z+=(VW.tz-VW.z)*k;
 const ty=4*s,dx=Math.sin(t*.15)*.6,dy=6-3*s-ty,dz=17+3.5*s,r=Math.hypot(dx,dy,dz)*VW.z,ph=cl(Math.acos(dy/Math.hypot(dx,dy,dz))-VW.p,.25,1.66),th=Math.atan2(dx,dz)+VW.y;

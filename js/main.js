@@ -8,6 +8,7 @@
     app.classList.add("is-visible");
     $("#player").hidden = false;
     App.isReady = true;
+    App.noel.sync();
     if (!window.location.hash || window.location.hash === "#home") {
       App.announcements.showHomeNotice();
     }
@@ -19,6 +20,7 @@
     App.profile.init();
     App.badges.init();
     App.router.init();
+    App.noel.init();
     App.navScroll.init();
     App.ink.init();
     App.player.init();
