@@ -19,7 +19,7 @@
     });
   }
 
-  function ask() {
+  function ask(onChoice) {
     const box = $("#resume");
     box.hidden = false;
     void box.offsetWidth;
@@ -31,6 +31,7 @@
         button.addEventListener("click", async () => {
           if (done) return;
           done = true;
+          if (onChoice) onChoice(button.dataset.choice);
           box.classList.remove("is-visible");
           await sleep(450);
           box.hidden = true;

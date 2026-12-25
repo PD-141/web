@@ -1,7 +1,7 @@
 (function (App) {
   const { $, sleep, storage } = App;
 
-  function run(force) {
+  function run(force, onConfirm) {
     const saved = storage.get(App.config.storage.username);
     if (saved && !force) return Promise.resolve(saved);
 
@@ -29,6 +29,7 @@
 
         busy = true;
         storage.set(App.config.storage.username, name);
+        if (onConfirm) onConfirm();
         input.disabled = true;
         button.hidden = true;
         loader.hidden = false;

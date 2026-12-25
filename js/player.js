@@ -219,7 +219,6 @@
     } catch (error) {
       if (error && error.name === "NotAllowedError") {
         state.awaitingGesture = true;
-        showHint(true);
       }
     }
   }
@@ -350,19 +349,6 @@
     if (audioContext && audioContext.state === "suspended") audioContext.resume();
   }
 
-  function showHint(visible) {
-    if (!isTouch) return;
-    let hint = document.querySelector(".player-hint");
-    if (!hint) {
-      if (!visible) return;
-      hint = document.createElement("div");
-      hint.className = "player-hint";
-      hint.textContent = "Chạm vào màn hình để bật nhạc";
-      document.body.appendChild(hint);
-    }
-    hint.hidden = !visible;
-  }
-
   // Điện thoại chỉ cho phát tiếng khi lệnh play() nằm trong thao tác chạm "thật":
   // touchend / pointerup / click (touchstart và pointerdown khi chạm không được tính)
   function unlockOnGesture() {
@@ -388,7 +374,6 @@
     events.forEach((type) => window.addEventListener(type, unlock, { capture: true, passive: true }));
     audio.addEventListener("playing", () => {
       state.awaitingGesture = false;
-      showHint(false);
     });
   }
 
@@ -585,6 +570,11 @@
   }
 
   function playIntro(source) {
+    // Đã bật từ lúc bấm nút thì để phát tiếp, không phát lại từ đầu
+    if (state.mode === "intro") {
+      if (audio.paused) play();
+      return;
+    }
     state.mode = "intro";
     audio.loop = true;
     audio.src = source;
@@ -593,6 +583,11 @@
 
   async function startPlaylist() {
     await state.ready;
+    // Danh sách đã chạy từ lúc bấm nút thì giữ nguyên bài đang phát
+    if (state.mode === "playlist") {
+      if (audio.paused && state.awaitingGesture) play();
+      return;
+    }
 
     const target = Number(el.volume.value) / 100;
     const crossfade = !audio.paused;

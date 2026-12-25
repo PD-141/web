@@ -31,15 +31,19 @@
     let skip = returning || App.introControl.isOff();
     let relogin = false;
 
+    // Bật nhạc ngay khi bấm nút: có intro thì phát nhạc intro, bỏ qua intro thì phát danh sách
+    const playIntro = () => App.player.playIntro(App.config.intro.sound);
+    const playOnTap = (skipping) => (skipping ? App.player.startPlaylist() : playIntro());
+
     if (!skip && App.storage.get(cfg.username)) {
-      const choice = await App.introControl.ask();
+      const choice = await App.introControl.ask((picked) => playOnTap(picked === "skip"));
       if (choice === "skip") skip = true;
       if (choice === "other") relogin = true;
     }
 
-    const username = await App.gate.run(relogin);
+    const username = await App.gate.run(relogin, () => playOnTap(skip));
     await App.announcements.init(username);
-    if (!skip) await App.intro.run(username, () => App.player.playIntro(App.config.intro.sound));
+    if (!skip) await App.intro.run(username, playIntro);
     showApp();
     App.player.startPlaylist();
   }
