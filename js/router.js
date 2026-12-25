@@ -41,7 +41,7 @@
       const page = document.createElement("section");
       page.className = "page";
       page.dataset.page = item.id;
-      if (item.id === "melissa") {
+      if (item.id === "melissa" || item.id === "projects") {
         view.appendChild(page);
         return;
       }

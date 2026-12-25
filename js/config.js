@@ -34,7 +34,7 @@
 
     nav: [
       { id: "home", label: "Trang chủ" },
-      { id: "projects", label: "Cây Noel", icon: "santaHat", href: "christmas-tree.html" },
+      { id: "projects", label: "Cây Noel", icon: "santaHat" },
       { id: "documents", label: "Văn Học" },
       { id: "melissa", label: "Melissa" },
       { id: "specs", label: "Thông số", target: "professionalSkills" },

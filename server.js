@@ -91,7 +91,7 @@ function resolvePath(pathname) {
 
   const relative = decodeURIComponent(pathname).replace(/^\/+/, "");
   const [first] = relative.split("/");
-  if (!PUBLIC_DIRS.has(first)) return null;
+  if (!PUBLIC_DIRS.has(first) && relative !== "christmas-tree.html") return null;
 
   const target = path.join(ROOT, relative);
   return target.startsWith(ROOT + path.sep) ? target : null;
