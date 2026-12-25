@@ -310,6 +310,24 @@ export class Neko {
         this.nekoElement.addEventListener("mousedown", this.handleMouseDown);
         document.addEventListener("mouseup", this.handleMouseUp);
         document.addEventListener("mousemove", this.handleMouseMove);
+        // Điện thoại: chạm vào đâu pet chạy tới đó (vuốt để cuộn trang thì không tính)
+        this.handleTapStart = (event) => {
+            this.tapStart = event.pointerType === "touch" ? [event.clientX, event.clientY] : null;
+        };
+        this.handleTapEnd = (event) => {
+            const start = this.tapStart;
+            this.tapStart = null;
+            if (!start || !this.nekoElement || this.nekoElement.contains(event.target))
+                return;
+            if (Math.hypot(event.clientX - start[0], event.clientY - start[1]) > 10)
+                return;
+            this.mouseX = event.clientX;
+            this.mouseY = event.clientY;
+            this.isFollowing = true;
+            this.isReturningToOrigin = false;
+        };
+        document.addEventListener("pointerdown", this.handleTapStart, true);
+        document.addEventListener("pointerup", this.handleTapEnd, true);
     }
     animationLoop() {
         const loop = (timestamp) => {
@@ -478,5 +496,7 @@ export class Neko {
         }
         document.removeEventListener("mousemove", this.handleMouseMove);
         document.removeEventListener("mouseup", this.handleMouseUp);
+        document.removeEventListener("pointerdown", this.handleTapStart, true);
+        document.removeEventListener("pointerup", this.handleTapEnd, true);
     }
 }

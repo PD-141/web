@@ -88,12 +88,12 @@ Mọi thứ nằm ở `js/config.js`:
 - Mở `data/game-info.json` để thêm/sửa thẻ info game. Mỗi mục gồm `name`, `gameId`, `image` và mảng `ranks`. Đặt ảnh trong `assets/images/`; ảnh nên có tỷ lệ 9:16.
 - **Ghi chú: Mỗi info sẽ có màu thanh dải nội dung riêng dựa theo ảnh.** Khi thêm info mới, chọn màu theo ảnh của info đó, khai báo `theme` trong `data/game-info.json` và thêm khối `.game-card--<theme>` trong `css/profile.css`. Dải màu của các info cũ đã được duyệt, chỉ đổi khi chủ trang yêu cầu.
 - Mục có `"pending": true` hiển thị thẻ "Đang cập nhật" (gif + tên), không có dải nội dung.
-- Nút **Thông số** trên menu cuộn tới phần Professional Skills. Nút đổi pet cursor trên menu bật/tắt bằng `petButton` (`"on"` / `"off"`) trong `js/config.js`.
+- Nút **Thông số** trên menu cuộn tới phần Skills. Nút đổi pet cursor trên menu bật/tắt bằng `petButton` (`"on"` / `"off"`) trong `js/config.js`.
 
 ## Lưu ý
 
 - Trình duyệt thường chặn tự phát nhạc khi chưa tương tác. Nếu bị chặn, nhạc sẽ phát ngay khi người dùng nhấp hoặc nhấn phím lần đầu (người dùng mới thì thao tác ở bảng nhập tên đã đủ).
-- Sóng nhạc chuyển động theo âm thanh thật khi chạy qua máy chủ (`http://`). Mở thẳng `index.html` bằng `file://` thì sóng chuyển động giả lập và không quét được thư mục nhạc.
+- Sóng nhạc trên bong bóng bật/tắt bằng `music.wave` (`"on"` / `"off"`) trong `js/config.js`. Trên điện thoại âm thanh luôn phát thẳng, sóng (nếu bật) chỉ chuyển động giả lập.
 - Tên truy cập lưu trong `localStorage`. Xóa cache/dữ liệu trang để nhập lại.
 
 ## App điện thoại

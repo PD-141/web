@@ -11,6 +11,12 @@
 
   const audio = new Audio();
   audio.preload = "auto";
+  audio.setAttribute("playsinline", "");
+
+  const waveOn = cfg.wave === "on";
+  const isTouch = window.matchMedia("(pointer: coarse)").matches;
+  // File âm thanh trống, dùng để "mở khóa" trình phát ngay trong lần chạm đầu tiên
+  const SILENCE = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=";
 
   const el = {};
   const state = {
@@ -211,7 +217,10 @@
       await audio.play();
       state.awaitingGesture = false;
     } catch (error) {
-      if (error && error.name === "NotAllowedError") state.awaitingGesture = true;
+      if (error && error.name === "NotAllowedError") {
+        state.awaitingGesture = true;
+        showHint(true);
+      }
     }
   }
 
@@ -319,6 +328,8 @@
 
   function ensureAnalyser() {
     if (analyser || !/^https?:$/.test(window.location.protocol)) return;
+    // Sóng nhạc tắt, hoặc đang dùng điện thoại: để âm thanh phát thẳng, không qua Web Audio
+    if (!waveOn || isTouch) return;
 
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
     if (!AudioContextClass) return;
@@ -339,16 +350,46 @@
     if (audioContext && audioContext.state === "suspended") audioContext.resume();
   }
 
-  function unlockOnGesture() {
-    const events = ["pointerdown", "keydown", "touchstart"];
+  function showHint(visible) {
+    if (!isTouch) return;
+    let hint = document.querySelector(".player-hint");
+    if (!hint) {
+      if (!visible) return;
+      hint = document.createElement("div");
+      hint.className = "player-hint";
+      hint.textContent = "Chạm vào màn hình để bật nhạc";
+      document.body.appendChild(hint);
+    }
+    hint.hidden = !visible;
+  }
 
-    function unlock() {
-      events.forEach((type) => window.removeEventListener(type, unlock));
+  // Điện thoại chỉ cho phát tiếng khi lệnh play() nằm trong thao tác chạm "thật":
+  // touchend / pointerup / click (touchstart và pointerdown khi chạm không được tính)
+  function unlockOnGesture() {
+    const events = ["pointerup", "touchend", "click", "keydown"];
+    let primed = false;
+
+    function unlock(event) {
       ensureAnalyser();
-      if (state.awaitingGesture) play();
+      // Nút phát có xử lý riêng, tránh phát rồi lại dừng ngay
+      if (el.btnPlay.contains(event.target)) return;
+
+      if (state.awaitingGesture) {
+        play();
+      } else if (!primed && !audio.src) {
+        primed = true;
+        audio.src = SILENCE;
+        audio.play().catch(() => {
+          primed = false;
+        });
+      }
     }
 
-    events.forEach((type) => window.addEventListener(type, unlock, { passive: true }));
+    events.forEach((type) => window.addEventListener(type, unlock, { capture: true, passive: true }));
+    audio.addEventListener("playing", () => {
+      state.awaitingGesture = false;
+      showHint(false);
+    });
   }
 
   function readLevels(now) {
@@ -397,6 +438,10 @@
   }
 
   function setupWave() {
+    if (!waveOn) {
+      el.wave.hidden = true;
+      return;
+    }
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     el.wave.width = WAVE_WIDTH * dpr;
     el.wave.height = WAVE_HEIGHT * dpr;

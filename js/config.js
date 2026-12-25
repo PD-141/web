@@ -76,8 +76,8 @@
       { image: "assets/images/badges/friendly.webp", label: "Thân thiện" },
       { image: "assets/images/badges/100-games.webp", label: "Đã chơi ≥ 100 Game" },
       { image: "assets/images/badges/valorant.webp", label: "Valorant" },
-      { image: "assets/images/badges/counter-strike.png", label: "Counter Strike" },
-      { image: "assets/images/badges/counter-strike-2.png", label: "Counter Strike 2" },
+      { image: "assets/images/badges/counter-strike.png", label: "Counter Strike 2" },
+      { image: "assets/images/badges/counter-strike-2.png", label: "Counter Strike" },
       { image: "assets/images/badges/minecraft.png", label: "Minecraft", wide: true }
     ],
 
@@ -95,6 +95,8 @@
     ],
 
     music: {
+      // Sóng nhạc trên bong bóng: "on" = hiện, "off" = tắt
+      wave: "off",
       folder: "ms",
       api: "/ms/music.json",
       extensions: ["mp3", "m4a", "aac", "wav", "ogg", "flac", "opus", "weba"],

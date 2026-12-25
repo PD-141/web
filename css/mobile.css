@@ -49,3 +49,17 @@ html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%;
 @media (max-width: 640px) {
   .panel__text { font-size: .82rem; line-height: 1.65; }
 }
+
+/* Information: nhãn và nội dung cùng một dòng; Skills: 2 cột như máy tính */
+@media (max-width: 640px) {
+  .info { gap: 8px; font-size: .82rem; }
+  .info__item { grid-template-columns: max-content minmax(0, 1fr); gap: 6px; }
+  .info dt, .info dd { line-height: 1.6; }
+  /* Danh sách dài (Movies, Books) vẫn để nhãn phía trên */
+  .info__item:has(.info__list) { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+
+  .skills { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; }
+  .skill__name { margin-bottom: 5px; font-size: .8rem; }
+  .skill__track { height: 16px; }
+  .skill__fill { padding-right: 7px; font-size: .68rem; }
+}
