@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="css/sonvanky.css">
   <link rel="stylesheet" href="css/melissa.css">
   <link rel="stylesheet" href="css/noel.css">
+  <link rel="stylesheet" href="css/admin.css">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#05060f">
   <meta name="mobile-web-app-capable" content="yes">
@@ -106,6 +107,7 @@
       </div>
       <button id="petToggle" class="pet-toggle" hidden type="button" aria-label="Đổi pet cursor" title="Đổi pet cursor"><img src="assets/images/pets/neko.png" alt=""></button>
       <button id="introToggle" class="intro-toggle" type="button" aria-pressed="false"></button>
+      <button id="adminToggle" class="admin-toggle" type="button" hidden aria-label="Admin" title="Admin" aria-expanded="false"></button>
       <div id="petPicker" class="pet-picker" hidden>
         <div class="pet-picker__heading">Chọn pet cursor</div>
         <div id="petOptions" class="pet-picker__options"></div>
@@ -252,7 +254,9 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="js/config.js"></script>
+  <script src="js/dev-guard.js"></script>
   <script src="js/utils.js"></script>
+  <script src="js/site-data.js"></script>
   <script src="js/icons.js"></script>
   <script src="js/toast.js"></script>
   <script src="js/preloader.js"></script>
@@ -275,6 +279,7 @@
   <script src="js/noel.js"></script>
   <script src="js/nav-scroll.js"></script>
   <script src="js/player.js"></script>
+  <script src="js/admin.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

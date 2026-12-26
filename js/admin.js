@@ -1,0 +1,349 @@
+// Bảng điều khiển Admin. Ẩn/hiện bánh răng: "admin.button" trong config.js
+(function (App) {
+  const { $ } = App;
+  const SITE = "data/site.json";
+  const TEXT_FILE = /\.(html|css|js|json|md|txt|webmanifest|svg|xml|py)$/i;
+  const MAX_UPLOAD = 3 * 1024 * 1024;
+
+  let box = null;
+  let repo = null;          // trạng thái kho: nhánh, commit, danh sách tệp
+  let draft = null;         // nội dung đang sửa trong các biểu mẫu
+  let tab = "profile";
+  const dirty = new Set();  // mục đã sửa trong data/site.json
+  const files = new Map();  // tệp chờ cập nhật: đường dẫn -> { content } hoặc { remove }
+
+  const toBase64 = (text) => {
+    let binary = "";
+    new TextEncoder().encode(text).forEach((byte) => { binary += String.fromCharCode(byte); });
+    return btoa(binary);
+  };
+  const fromBase64 = (data) =>
+    new TextDecoder().decode(Uint8Array.from(atob(data.replace(/\s/g, "")), (c) => c.charCodeAt(0)));
+
+  async function api(action, data) {
+    let response;
+    try {
+      response = await fetch("/api/admin", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action, ...data })
+      });
+    } catch (error) {
+      throw new Error("Không kết nối được máy chủ");
+    }
+    const body = await response.json().catch(() => null);
+    if (!body) throw new Error("Máy chủ chưa có API quản trị (chỉ chạy trên Vercel)");
+    if (!response.ok) {
+      const error = new Error(body.error);
+      error.status = response.status;
+      throw error;
+    }
+    return body;
+  }
+
+  // Tạo phần tử; chữ luôn gán bằng textContent để không chèn được HTML
+  function el(tag, props, ...children) {
+    const node = Object.assign(document.createElement(tag), props);
+    node.append(...children.filter(Boolean));
+    return node;
+  }
+  const button = (text, onclick, className = "adm-btn") =>
+    el("button", { type: "button", className, textContent: text, onclick });
+  const field = (label, control) => el("label", { className: "adm-field" }, el("span", { textContent: label }), control);
+
+  function input(object, key, section, { area, list, number, options, placeholder } = {}) {
+    const control = el(options ? "select" : area ? "textarea" : "input", { className: "adm-input" });
+    if (options) options.forEach((value) => control.append(el("option", { value, textContent: value })));
+    if (number) Object.assign(control, { type: "number", min: 0, max: 100 });
+    if (area) control.rows = 4;
+    if (placeholder) control.placeholder = placeholder;
+    control.value = list ? (object[key] || []).join("\n") : object[key] ?? "";
+    control.addEventListener("input", () => {
+      if (list) object[key] = control.value.split("\n").map((line) => line.trim()).filter(Boolean);
+      else object[key] = number ? Math.min(100, Math.max(0, Number(control.value) || 0)) : control.value;
+      dirty.add(section);
+      footer();
+    });
+    return control;
+  }
+
+  function listEditor(section, blank, row) {
+    const wrap = el("div", {});
+    draft[section].forEach((item, index) => {
+      const remove = button("×", () => {
+        draft[section].splice(index, 1);
+        dirty.add(section);
+        render();
+      }, "adm-x");
+      remove.title = "Xóa";
+      wrap.append(el("div", { className: "adm-row" }, ...row(item), remove));
+    });
+    wrap.append(button("+ Thêm", () => {
+      draft[section].push({ ...blank });
+      dirty.add(section);
+      render();
+    }));
+    return wrap;
+  }
+
+  function upload(path, onDone) {
+    const picker = el("input", { type: "file" });
+    picker.addEventListener("change", () => {
+      const file = picker.files[0];
+      if (!file) return;
+      if (file.size > MAX_UPLOAD) return note("Tệp lớn hơn 3 MB, hãy tải lên trực tiếp trên GitHub", true);
+      const reader = new FileReader();
+      reader.onload = () => {
+        const target = path(file);
+        if (!target) return;
+        files.set(target, { content: reader.result.split(",")[1] });
+        onDone(target);
+      };
+      reader.readAsDataURL(file);
+    });
+    picker.click();
+  }
+
+  const views = {
+    profile: () => el("div", {},
+      field("Tên", input(draft.profile, "name", "profile")),
+      field("Caption (mỗi dòng 1 câu)", input(draft.profile, "caption", "profile", { area: true, list: true })),
+      field("About", input(draft.profile, "about", "profile", { area: true })),
+      field("Email (mỗi dòng 1 địa chỉ)", input(draft.profile, "emails", "profile", { area: true, list: true })),
+      field("Language", input(draft.profile, "languages", "profile"))),
+
+    socials: () => listEditor("socials", { id: "facebook", label: "", type: "link", value: "" }, (item) => [
+      input(item, "id", "socials", { options: Object.keys(App.icons).filter((id) => App.icons[id] && ["facebook", "instagram", "discord", "tiktok", "spotify", "zalo"].includes(id)) }),
+      input(item, "label", "socials", { placeholder: "Tên" }),
+      input(item, "type", "socials", { options: ["link", "copy"] }),
+      input(item, "value", "socials", { placeholder: "Link hoặc nội dung để copy" })
+    ]),
+
+    badges: () => listEditor("badges", { image: "", label: "" }, (item) => [
+      input(item, "label", "badges", { placeholder: "Chú thích" }),
+      input(item, "image", "badges", { placeholder: "assets/images/badges/..." }),
+      button("Tải ảnh", () => upload(
+        (file) => `assets/images/badges/${Date.now()}-${file.name.replace(/[^\w.-]+/g, "-")}`,
+        (path) => { item.image = path; dirty.add("badges"); render(); }
+      ))
+    ]),
+
+    skills: () => listEditor("skills", { name: "", value: 50 }, (item) => [
+      input(item, "name", "skills", { placeholder: "Kỹ năng" }),
+      input(item, "value", "skills", { number: true })
+    ]),
+
+    options: () => el("div", {},
+      field("Nút chọn pet cursor", input(draft, "petButton", "petButton", { options: ["on", "off"] })),
+      field("Sóng nhạc trên bong bóng", input(draft.music, "wave", "music", { options: ["on", "off"] })),
+      field("Phát ngẫu nhiên bài đầu", input(draft.music, "randomStart", "music", { options: ["on", "off"] }))),
+
+    files: filesView
+  };
+
+  function filesView() {
+    const paths = new Set(repo.files.map((file) => file.path));
+    files.forEach((change, path) => (change.remove ? paths.delete(path) : paths.add(path)));
+
+    const select = el("select", { className: "adm-input" }, el("option", { value: "", textContent: "— Chọn tệp —" }));
+    [...paths].sort().forEach((path) => {
+      select.append(el("option", { value: path, textContent: files.has(path) ? `● ${path}` : path }));
+    });
+    const editor = el("div", {});
+
+    select.addEventListener("change", () => open(select.value));
+
+    async function open(path) {
+      editor.replaceChildren();
+      if (!path) return;
+      const remove = button("Xóa tệp này", () => {
+        if (!window.confirm(`Xóa ${path}?`)) return;
+        if (repo.files.some((file) => file.path === path)) files.set(path, { remove: true });
+        else files.delete(path);
+        render();
+      });
+      if (!TEXT_FILE.test(path)) {
+        const replace = button("Thay tệp khác", () => upload(() => path, render));
+        editor.append(el("p", { className: "adm-hint", textContent: "Tệp ảnh/nhạc: thay hoặc xóa." }), replace, remove);
+        return;
+      }
+      try {
+        let content = files.get(path)?.content;
+        if (content === undefined) {
+          content = (await api("read", { sha: repo.files.find((file) => file.path === path).sha })).content;
+        }
+        if (select.value !== path) return;
+        const area = el("textarea", { className: "adm-input adm-code", value: fromBase64(content), spellcheck: false });
+        area.addEventListener("input", () => {
+          files.set(path, { content: toBase64(area.value) });
+          footer();
+        });
+        editor.append(area, remove);
+      } catch (error) {
+        note(error.message, true);
+      }
+    }
+
+    const add = button("+ Tệp chữ mới", () => {
+      const path = (window.prompt("Đường dẫn tệp mới (vd: data/abc.json)") || "").trim();
+      if (!path) return;
+      if (paths.has(path)) return note("Tệp này đã có", true);
+      files.set(path, { content: "" });
+      render();
+    });
+    const send = button("Tải tệp lên", () => upload(
+      (file) => (window.prompt("Lưu vào đường dẫn", `assets/images/${file.name}`) || "").trim(),
+      render
+    ));
+
+    return el("div", {}, field("Tệp trong kho", select), el("div", { className: "adm-actions" }, add, send), editor);
+  }
+
+  function note(text, isError) {
+    const target = $(".adm-note", box);
+    target.textContent = text;
+    target.classList.toggle("is-error", Boolean(isError));
+  }
+
+  function footer() {
+    const publish = $(".adm-publish", box);
+    if (!publish) return;
+    const count = files.size + (dirty.size ? 1 : 0);
+    publish.disabled = !count;
+    publish.textContent = count ? `Cập nhật web (${count} tệp)` : "Cập nhật web";
+  }
+
+  function loginView(message) {
+    const user = el("input", { className: "adm-input", autocomplete: "username" });
+    const pass = el("input", { className: "adm-input", type: "password", autocomplete: "current-password" });
+    const submit = el("button", { type: "submit", className: "adm-btn adm-main", textContent: "Đăng nhập" });
+    const form = el("form", { className: "adm-login" },
+      el("h2", { textContent: "Đăng nhập Admin" }),
+      field("Tài khoản", user),
+      field("Mật khẩu", pass),
+      submit,
+      el("p", { className: "adm-note", textContent: message || "" }));
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      submit.disabled = true;
+      note("Đang kiểm tra...");
+      try {
+        await api("login", { username: user.value.trim(), password: pass.value });
+        await load();
+      } catch (error) {
+        note(error.message, true);
+        submit.disabled = false;
+      }
+    });
+    $(".adm-panel", box).replaceChildren(form);
+    user.focus();
+  }
+
+  function render(message) {
+    const tabs = [["profile", "Hồ sơ"], ["socials", "Liên kết"], ["badges", "Huy hiệu"], ["skills", "Kỹ năng"], ["options", "Bật/Tắt"], ["files", "Tệp"]];
+    const nav = el("div", { className: "adm-tabs" }, ...tabs.map(([id, label]) =>
+      button(label, () => { tab = id; render(); }, `adm-tab${id === tab ? " is-active" : ""}`)));
+
+    const logout = button("Đăng xuất", async () => {
+      try {
+        await api("logout");
+        reset();
+        loginView("Đã đăng xuất");
+      } catch (error) {
+        note(error.message, true);
+      }
+    }, "adm-btn adm-logout");
+
+    $(".adm-panel", box).replaceChildren(
+      el("div", { className: "adm-head" },
+        el("h2", { textContent: "Bảng điều khiển" }),
+        el("small", { textContent: `Nhánh: ${repo.branch}` })),
+      nav,
+      el("div", { className: "adm-body" }, views[tab]()),
+      el("p", { className: "adm-note", textContent: message || "" }),
+      el("div", { className: "adm-foot" }, logout, button("", publish, "adm-btn adm-main adm-publish")));
+    footer();
+  }
+
+  function reset() {
+    repo = draft = null;
+    tab = "profile";
+    dirty.clear();
+    files.clear();
+  }
+
+  async function load(message) {
+    repo = await api("status");
+    // Giá trị hiển thị = config.js + data/site.json mới nhất trong kho
+    const merged = JSON.parse(JSON.stringify(App.config));
+    try {
+      App.siteData.merge(merged, JSON.parse(repo.site));
+    } catch (error) {
+      message = "data/site.json đang lỗi cú pháp, hãy sửa trong mục Tệp";
+    }
+    draft = merged;
+    render(message);
+  }
+
+  function siteChange() {
+    const pending = files.get(SITE);
+    const site = JSON.parse(pending?.content !== undefined ? fromBase64(pending.content) : repo.site);
+    dirty.forEach((section) => { site[section] = draft[section]; });
+    return toBase64(`${JSON.stringify(site, null, 2)}\n`);
+  }
+
+  async function publish() {
+    const control = $(".adm-publish", box);
+    control.disabled = true;
+    note("Đang cập nhật...");
+    try {
+      const pending = new Map(files);
+      if (dirty.size) pending.set(SITE, { content: siteChange() });
+      const changes = [...pending].map(([path, change]) => ({ path, ...change }));
+      await api("publish", { head: repo.head, changes });
+      dirty.clear();
+      files.clear();
+      await load("Đã gửi lên. Vercel đang deploy, khoảng 1 phút sau tải lại trang để xem.");
+    } catch (error) {
+      note(error.message, true);
+      footer();
+    }
+  }
+
+  async function open() {
+    const panel = $(".adm-panel", box);
+    if (repo) return; // giữ nguyên phần đang sửa khi đóng rồi mở lại
+    panel.replaceChildren(el("p", { className: "adm-note", textContent: "Đang tải..." }));
+    try {
+      await load();
+    } catch (error) {
+      repo = null;
+      loginView(error.status === 401 ? "" : error.message);
+      if (error.status !== 401) $(".adm-note", box).classList.add("is-error");
+    }
+  }
+
+  function init() {
+    const gear = $("#adminToggle");
+    if (App.config.admin.button !== "on") return;
+    gear.hidden = false;
+    gear.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.3 7.3 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.3 7.3 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.3 7.3 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.3 7.3 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1)"/></svg>';
+
+    box = el("div", { className: "adm", hidden: true }, el("section", { className: "adm-panel" }));
+    box.setAttribute("aria-label", "Bảng điều khiển Admin");
+    document.body.append(box);
+
+    // Bánh răng mở và đóng bảng
+    gear.addEventListener("click", () => {
+      box.hidden = !box.hidden;
+      gear.setAttribute("aria-expanded", String(!box.hidden));
+      document.body.classList.toggle("adm-open", !box.hidden);
+      if (box.hidden) return;
+      const bar = $(".navbar").getBoundingClientRect();
+      box.style.top = `${Math.max(0, bar.bottom)}px`;
+      open();
+    });
+  }
+
+  App.admin = { init };
+})(window.App = window.App || {});

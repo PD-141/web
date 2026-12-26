@@ -15,6 +15,7 @@
   }
 
   async function start() {
+    await App.siteData.load();
     App.galaxy.start();
     App.constellations.start();
     App.profile.init();
@@ -27,6 +28,7 @@
     App.gameInfo.init();
     App.petCursor.init();
     App.introControl.init();
+    App.admin.init();
 
     const cfg = App.config.storage;
     const returning = App.session.take(cfg.skipIntro) === "1";
