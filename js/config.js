@@ -18,7 +18,7 @@
       clearConsole: "on",
       blockKeys: "on",
       warning: "on",
-      notice: "Reverse engineering FriendFilter browser extension is a violation of the terms of service. We reserves the right to ban your account/IP for usage of Dev Tools",
+      notice: "Reverse engineering PD丶Syun is a violation of the terms of service. We reserves the right to ban your account/IP for usage of Dev Tools",
       stop: "Dừng lại!",
       detail: "Đây là một tính năng của trình duyệt dành cho các nhà phát triển. Nếu ai đó bảo bạn sao chép rồi dán nội dung nào đó vào đây để bật một tính năng của trang web hoặc \"hack\" tài khoản, đó là hành vi lừa đảo và sẽ khiến bạn phải đối mặt với một số vấn đề pháp lý hoặc bị đánh cắp thông tin."
     },
