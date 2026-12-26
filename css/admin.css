@@ -50,3 +50,23 @@ body.adm-open { overflow: hidden; }
 .adm-login .adm-btn { margin: 0 0 8px; }
 /* Ẩn pet khi đang mở bảng để không che nút */
 body.adm-open > [id*="neko"] { visibility: hidden !important; }
+.adm-headbtns { display: flex; gap: 6px; }
+.adm-icon { width: 32px; height: 32px; border: 1px solid rgba(255,255,255,.3); border-radius: 8px; background: rgba(255,255,255,.08); color: #fff; font-size: 16px; cursor: pointer; }
+.adm-corner { align-self: flex-end; }
+/* Bảng nằm bên phải: không che mờ trang, vẫn bấm được phần còn lại */
+.adm.is-right { left: auto; width: min(430px, 82vw); background: none; }
+body.adm-open.adm-right { overflow: auto; }
+.adm-item { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,.12); }
+.adm-item > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.adm-item .adm-btn { margin: 0; }
+
+.ie-bar { position: fixed; left: 50%; bottom: 10px; z-index: 2001; transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; width: max-content; max-width: calc(100vw - 20px); padding: 8px 12px; border: 1px solid #ffd36b; border-radius: 12px; background: #10121c; color: #fff; font-size: .85rem; }
+.ie-tools { position: fixed; z-index: 2002; display: flex; gap: 6px; padding: 5px; border-radius: 10px; background: #10121c; border: 1px solid rgba(255,255,255,.35); }
+.ie-tools[hidden] { display: none; }
+.ie-bar button, .ie-tools button, .ie-pages { padding: 6px 10px; border: 1px solid rgba(255,255,255,.3); border-radius: 8px; background: #1b1e2c; color: #fff; font: inherit; font-size: .85rem; cursor: pointer; }
+.ie-bar button:disabled { opacity: .45; }
+.ie-bar .ie-save, .ie-tools .ie-save { background: #2f7d4f; }
+body.adm-editing #view img, body.adm-editing #view h1, body.adm-editing #view h2, body.adm-editing #view p, body.adm-editing #view li, body.adm-editing #view dd, body.adm-editing #view dt { outline: 1px dashed rgba(255,211,107,.6); cursor: pointer; }
+body.adm-editing .ie-selected { outline: 2px solid #ffd36b !important; }
+.ie-field { display: inline-block; min-width: 1ch; user-select: text; -webkit-user-select: text; -webkit-text-fill-color: #fff; color: #fff; cursor: text; }
+body.adm-editing > [id*="neko"] { visibility: hidden !important; }

@@ -114,6 +114,44 @@ const actions = {
     return { content: (await github(t, `git/blobs/${sha}`)).content };
   },
 
+  async history(t) {
+    const list = await github(t, `commits?sha=${encodeURIComponent(t.branch)}&per_page=15`);
+    return {
+      commits: list.map((item) => ({
+        sha: item.sha,
+        message: item.commit.message.split("\n")[0],
+        date: item.commit.author.date
+      }))
+    };
+  },
+
+  // Đưa nội dung web về một commit cũ bằng một commit mới (không xóa lịch sử)
+  async restore(t, { head, sha }) {
+    if (!SHA.test(sha)) throw fail(400, "Mã phiên bản không hợp lệ");
+    const snap = await snapshot(t);
+    if (snap.head !== head) throw fail(409, "Kho đã có bản mới hơn. Hãy đóng rồi mở lại bảng.");
+    const commit = await github(t, `git/commits/${sha}`);
+    const old = (await github(t, `git/trees/${commit.tree.sha}?recursive=1`)).tree.filter((item) => item.type === "blob");
+    const open = (path) => !LOCKED.some((rule) => rule.test(path));
+    const now = new Map(snap.files.map((file) => [file.path, file.sha]));
+    const before = new Set(old.map((file) => file.path));
+    const tree = [
+      ...old.filter((file) => open(file.path) && now.get(file.path) !== file.sha)
+        .map((file) => ({ path: file.path, mode: file.mode, type: "blob", sha: file.sha })),
+      ...snap.files.filter((file) => open(file.path) && !before.has(file.path))
+        .map((file) => ({ path: file.path, mode: "100644", type: "blob", sha: null }))
+    ];
+    if (!tree.length) throw fail(400, "Bản này giống bản đang dùng");
+    const newTree = await github(t, "git/trees", "POST", { base_tree: snap.tree, tree });
+    const next = await github(t, "git/commits", "POST", {
+      message: `admin: khôi phục về ${sha.slice(0, 7)}`,
+      tree: newTree.sha,
+      parents: [snap.head]
+    });
+    await github(t, `git/refs/heads/${encodeURIComponent(t.branch)}`, "PATCH", { sha: next.sha, force: false });
+    return { head: next.sha };
+  },
+
   // changes: [{ path, content (base64) }] để thêm/sửa, [{ path, remove: true }] để xóa
   async publish(t, { head, changes }) {
     if (!Array.isArray(changes) || !changes.length) throw fail(400, "Không có thay đổi nào");

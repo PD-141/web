@@ -11,6 +11,11 @@
   let tab = "profile";
   const dirty = new Set();  // mục đã sửa trong data/site.json
   const files = new Map();  // tệp chờ cập nhật: đường dẫn -> { content } hoặc { remove }
+  const NOTICE = "data/notifications.json";
+  const PLAYLIST = "ms/music.json";
+  const DOCK = "pd.admDock";
+  const AUDIO = /^ms\/[^/]+\.(mp3|m4a|aac|wav|ogg|flac|opus|weba)$/i;
+  let docked = false;
 
   const toBase64 = (text) => {
     let binary = "";
@@ -133,14 +138,55 @@
       input(item, "value", "skills", { number: true })
     ]),
 
+    menu: () => el("div", {},
+      el("p", { className: "adm-hint", textContent: "Đổi tên, đổi thứ tự hoặc bỏ mục trên thanh menu." }),
+      ...draft.nav.map((item, index) => el("div", { className: "adm-row" },
+        input(item, "label", "nav"),
+        button("↑", () => {
+          if (!index) return;
+          draft.nav.splice(index - 1, 0, draft.nav.splice(index, 1)[0]);
+          dirty.add("nav");
+          render();
+        }, "adm-x"),
+        item.id === "home" ? null : button("×", () => {
+          if (!window.confirm(`Bỏ mục "${item.label}" khỏi menu?`)) return;
+          draft.nav.splice(index, 1);
+          dirty.add("nav");
+          render();
+        }, "adm-x")))),
+
+    music: musicView,
+    notice: noticeView,
+
+    direct: () => {
+      const list = Object.entries(draft.overrides || {});
+      return el("div", {},
+        button("Bật sửa trực tiếp", startInline, "adm-btn adm-main"),
+        el("p", { className: "adm-hint", textContent: "Bấm vào chữ hoặc ảnh trên trang để sửa. Dưới đây là các phần đã sửa; bấm Khôi phục để về bản gốc." }),
+        ...list.map(([selector, change]) => el("div", { className: "adm-item" },
+          el("span", { textContent: change.hidden ? `Đã ẩn: ${selector}` : Object.values(change.text || {}).join(" / ") || change.src || change.href }),
+          button("Khôi phục", () => {
+            delete draft.overrides[selector];
+            dirty.add("overrides");
+            render("Bấm Cập nhật web, rồi tải lại trang để thấy bản gốc.");
+          }))));
+    },
+
+    history: historyView,
+
     options: () => el("div", {},
       field("Hiện trạng thái Commission", input(draft.commission, "show", "commission", { options: ["on", "off"] })),
       field("Commission", input(draft.commission, "status", "commission", { options: ["open", "closed"] })),
       field("Nút Báo cáo", input(draft.report, "button", "report", { options: ["on", "off"] })),
       field("Lời nhắn khi báo cáo", input(draft.report, "message", "report", { area: true })),
       field("Nút chọn pet cursor", input(draft, "petButton", "petButton", { options: ["on", "off"] })),
-      field("Sóng nhạc trên bong bóng", input(draft.music, "wave", "music", { options: ["on", "off"] })),
-      field("Phát ngẫu nhiên bài đầu", input(draft.music, "randomStart", "music", { options: ["on", "off"] }))),
+      field("Xóa console khi tải trang", input(draft.devGuard, "clearConsole", "devGuard", { options: ["on", "off"] })),
+      field("Chặn F12 và phím DevTools", input(draft.devGuard, "blockKeys", "devGuard", { options: ["on", "off"] })),
+      field("Chặn chuột phải", input(draft.devGuard, "blockContext", "devGuard", { options: ["on", "off"] })),
+      field("Cảnh báo trong console", input(draft.devGuard, "warning", "devGuard", { options: ["on", "off"] })),
+      field("Cảnh báo: dòng đầu", input(draft.devGuard, "notice", "devGuard", { area: true })),
+      field("Cảnh báo: chữ lớn", input(draft.devGuard, "stop", "devGuard")),
+      field("Cảnh báo: giải thích", input(draft.devGuard, "detail", "devGuard", { area: true }))),
 
     files: filesView
   };
@@ -203,6 +249,157 @@
     return el("div", {}, field("Tệp trong kho", select), el("div", { className: "adm-actions" }, add, send), editor);
   }
 
+  // Danh sách tệp sau khi áp các thay đổi đang chờ
+  function currentPaths() {
+    const paths = new Set(repo.files.map((file) => file.path));
+    files.forEach((change, path) => (change.remove ? paths.delete(path) : paths.add(path)));
+    return [...paths].sort();
+  }
+
+  async function textOf(path, fallback) {
+    const pending = files.get(path);
+    if (pending) return pending.remove ? fallback : fromBase64(pending.content);
+    const file = repo.files.find((item) => item.path === path);
+    return file ? fromBase64((await api("read", { sha: file.sha })).content) : fallback;
+  }
+
+  // ms/music.json là danh sách bài mà trình phát đọc, phải cập nhật cùng tệp nhạc
+  function syncPlaylist() {
+    const songs = currentPaths().filter((path) => AUDIO.test(path)).map((path) => path.slice(3));
+    files.set(PLAYLIST, { content: toBase64(`${JSON.stringify({ files: songs }, null, 2)}\n`) });
+  }
+
+  function removeFile(path) {
+    if (repo.files.some((file) => file.path === path)) files.set(path, { remove: true });
+    else files.delete(path);
+  }
+
+  function musicView() {
+    const songs = currentPaths().filter((path) => AUDIO.test(path));
+    return el("div", {},
+      field("Sóng nhạc trên bong bóng", input(draft.music, "wave", "music", { options: ["on", "off"] })),
+      field("Phát ngẫu nhiên bài đầu", input(draft.music, "randomStart", "music", { options: ["on", "off"] })),
+      field("Thứ tự ưu tiên (mỗi dòng 1 tên bài)", input(draft.music, "defaultOrder", "music", { area: true, list: true })),
+      button("Tải nhạc lên (tối đa 3 MB)", () => upload(
+        (file) => `ms/${file.name.replace(/[\\/#?%]+/g, "-").replace(/\s+/g, "_")}`,
+        (path) => {
+          if (!AUDIO.test(path)) { files.delete(path); return note("Không phải tệp nhạc", true); }
+          syncPlaylist();
+          render();
+        }
+      )),
+      ...songs.map((path) => el("div", { className: "adm-item" },
+        el("span", { textContent: path.slice(3) }),
+        button("Xóa", () => {
+          if (!window.confirm(`Xóa bài ${path.slice(3)}?`)) return;
+          removeFile(path);
+          syncPlaylist();
+          render();
+        }))));
+  }
+
+  function noticeView() {
+    const wrap = el("div", {}, el("p", { className: "adm-hint", textContent: "Đang tải..." }));
+    textOf(NOTICE, "{}").then((text) => {
+      const data = JSON.parse(text);
+      const save = () => {
+        files.set(NOTICE, { content: toBase64(`${JSON.stringify(data, null, 2)}\n`) });
+        footer();
+      };
+      const control = (key, tag) => {
+        const node = el(tag, { className: "adm-input" });
+        if (tag === "select") ["on", "off"].forEach((value) => node.append(el("option", { value, textContent: value })));
+        else node.rows = 6;
+        node.value = data[key] || (tag === "select" ? "off" : "");
+        node.addEventListener("input", () => { data[key] = node.value; save(); });
+        return node;
+      };
+      wrap.replaceChildren(
+        field("Bảng thông báo ở trang chủ", control("enabled", "select")),
+        field("Nội dung bảng (dấu ; để xuống dòng)", control("content", "textarea")),
+        field("Dòng chữ chạy ({name}, {zalo}, {email})", control("ticker", "textarea")));
+    }).catch((error) => note(error.message, true));
+    return wrap;
+  }
+
+  function historyView() {
+    const wrap = el("div", {}, el("p", { className: "adm-hint", textContent: "Đang tải..." }));
+    api("history").then(({ commits }) => {
+      wrap.replaceChildren(...commits.map((commit) => el("div", { className: "adm-item" },
+        el("span", { textContent: `${new Date(commit.date).toLocaleString("vi-VN")} · ${commit.message}` }),
+        commit.sha === repo.head ? el("small", { textContent: "đang dùng" }) : button("Khôi phục", async () => {
+          if (!window.confirm("Đưa toàn bộ web về bản này? Các thay đổi sau đó sẽ bị gỡ (vẫn khôi phục lại được).")) return;
+          note("Đang khôi phục...");
+          try {
+            await api("restore", { head: repo.head, sha: commit.sha });
+            dirty.clear();
+            files.clear();
+            await load("Đã khôi phục. Đợi khoảng 1 phút rồi tải lại trang.");
+          } catch (error) {
+            note(error.message, true);
+          }
+        }))));
+    }).catch((error) => note(error.message, true));
+    return wrap;
+  }
+
+  // Nhận thay đổi từ chế độ sửa trực tiếp
+  function stage(edit) {
+    if (edit.path) {
+      const keys = [...edit.path];
+      const last = keys.pop();
+      keys.reduce((object, key) => object[key], draft)[last] = edit.value;
+      dirty.add(edit.path[0]);
+      return;
+    }
+    draft.overrides = draft.overrides || {};
+    const entry = draft.overrides[edit.selector] = draft.overrides[edit.selector] || {};
+    if (edit.value !== undefined) entry.text = { ...entry.text, [edit.index]: edit.value };
+    if (edit.src) { entry.src = edit.src; files.set(edit.src, { content: edit.file }); }
+    if (edit.href) entry.href = edit.href;
+    if (edit.hidden) entry.hidden = true;
+    App.config.overrides = { ...App.config.overrides, [edit.selector]: entry };
+    dirty.add("overrides");
+  }
+
+  const changeCount = () => files.size + (dirty.size ? 1 : 0);
+
+  function setOpen(open) {
+    const gear = $("#adminToggle");
+    box.hidden = !open;
+    gear.setAttribute("aria-expanded", String(open));
+    document.body.classList.toggle("adm-open", open);
+    document.body.classList.toggle("adm-right", open && docked);
+    if (!open) return;
+    App.inlineEdit.stop();
+    box.style.top = `${Math.max(0, $(".navbar").getBoundingClientRect().bottom)}px`;
+    show();
+  }
+
+  function setDock(right) {
+    docked = right;
+    App.storage.set(DOCK, right ? "right" : "center");
+    box.classList.toggle("is-right", right);
+    document.body.classList.toggle("adm-right", right);
+  }
+
+  const headButtons = () => el("div", { className: "adm-headbtns" },
+    Object.assign(button(docked ? "▣" : "◨", () => {
+      setDock(!docked);
+      $(".adm-headbtns", box).replaceWith(headButtons());
+    }, "adm-icon"), { title: docked ? "Đưa bảng về giữa" : "Đưa bảng sang phải" }),
+    Object.assign(button("✕", () => setOpen(false), "adm-icon"), { title: "Đóng bảng" }));
+
+  function startInline() {
+    setOpen(false);
+    App.inlineEdit.start({
+      stage,
+      count: changeCount,
+      open: () => setOpen(true),
+      publish: async () => { setOpen(true); await publish(); }
+    });
+  }
+
   function note(text, isError) {
     const target = $(".adm-note", box);
     target.textContent = text;
@@ -212,7 +409,7 @@
   function footer() {
     const publish = $(".adm-publish", box);
     if (!publish) return;
-    const count = files.size + (dirty.size ? 1 : 0);
+    const count = changeCount();
     publish.disabled = !count;
     publish.textContent = count ? `Cập nhật web (${count} tệp)` : "Cập nhật web";
   }
@@ -239,12 +436,12 @@
         submit.disabled = false;
       }
     });
-    $(".adm-panel", box).replaceChildren(form);
+    $(".adm-panel", box).replaceChildren(el("div", { className: "adm-corner" }, headButtons()), form);
     user.focus();
   }
 
   function render(message) {
-    const tabs = [["profile", "Hồ sơ"], ["socials", "Liên kết"], ["badges", "Huy hiệu"], ["skills", "Kỹ năng"], ["options", "Bật/Tắt"], ["files", "Tệp"]];
+    const tabs = [["profile", "Hồ sơ"], ["socials", "Liên kết"], ["badges", "Huy hiệu"], ["skills", "Kỹ năng"], ["menu", "Menu"], ["music", "Nhạc"], ["notice", "Thông báo"], ["direct", "Trực tiếp"], ["options", "Bật/Tắt"], ["files", "Tệp"], ["history", "Lịch sử"]];
     const nav = el("div", { className: "adm-tabs" }, ...tabs.map(([id, label]) =>
       button(label, () => { tab = id; render(); }, `adm-tab${id === tab ? " is-active" : ""}`)));
 
@@ -261,7 +458,8 @@
     $(".adm-panel", box).replaceChildren(
       el("div", { className: "adm-head" },
         el("h2", { textContent: "Bảng điều khiển" }),
-        el("small", { textContent: `Nhánh: ${repo.branch}` })),
+        el("small", { textContent: `Nhánh: ${repo.branch}` }),
+        headButtons()),
       nav,
       el("div", { className: "adm-body" }, views[tab]()),
       el("p", { className: "adm-note", textContent: message || "" }),
@@ -314,7 +512,7 @@
     }
   }
 
-  async function open() {
+  async function show() {
     const panel = $(".adm-panel", box);
     if (repo) return; // giữ nguyên phần đang sửa khi đóng rồi mở lại
     panel.replaceChildren(el("p", { className: "adm-note", textContent: "Đang tải..." }));
@@ -337,15 +535,10 @@
     box.setAttribute("aria-label", "Bảng điều khiển Admin");
     document.body.append(box);
 
-    // Bánh răng mở và đóng bảng
-    gear.addEventListener("click", () => {
-      box.hidden = !box.hidden;
-      gear.setAttribute("aria-expanded", String(!box.hidden));
-      document.body.classList.toggle("adm-open", !box.hidden);
-      if (box.hidden) return;
-      const bar = $(".navbar").getBoundingClientRect();
-      box.style.top = `${Math.max(0, bar.bottom)}px`;
-      open();
+    setDock(App.storage.get(DOCK) === "right");
+    gear.addEventListener("click", () => setOpen(box.hidden));
+    window.addEventListener("beforeunload", (event) => {
+      if (changeCount()) event.preventDefault();
     });
   }
 

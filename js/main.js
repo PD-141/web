@@ -30,6 +30,7 @@
     App.introControl.init();
     App.extras.init();
     App.admin.init();
+    App.overrides.init();
 
     const cfg = App.config.storage;
     const returning = App.session.take(cfg.skipIntro) === "1";
