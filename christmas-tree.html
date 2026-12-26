@@ -39,7 +39,7 @@ button.on{background:rgba(40,70,150,.8);border-color:rgba(150,190,255,.7)}
 <canvas id="bg"></canvas><div id="gl"></div><div id="code"><pre id="cp"></pre></div><div id="greet"></div>
 <div id="ui"><button id="bB" type="button" data-k="bk" >← Quay lại</button><div id="hint" data-k="h"></div>
 <button id="bM" type="button" aria-expanded="false" data-k="op"></button>
-<div id="bar"><button id="bC" data-k="code"></button><button id="bR" data-k="re"></button><button id="bP"></button><button id="bS" class="on" data-k="so"></button><button id="bG"></button><button id="bU" data-k="cu"></button><button id="bE" data-k="ex"></button><button id="bL"></button></div></div>
+<div id="bar"><button type="button" class="on">Cây V1</button><button id="bV2" type="button">Cây V2</button><button id="bC" data-k="code"></button><button id="bR" data-k="re"></button><button id="bP"></button><button id="bS" class="on" data-k="so"></button><button id="bG"></button><button id="bU" data-k="cu"></button><button id="bE" data-k="ex"></button><button id="bL"></button></div></div>
 <div id="dlg"><form id="fm"><h3 data-k="dt"></h3>
 <label data-k="to"></label><input id="iT" maxlength="40" data-p="tp">
 <label data-k="gr"></label><input id="iG" maxlength="60" data-p="gp">
@@ -199,4 +199,5 @@ cpY=(cpY+dt*36)%(cpH||1e9);$('cp').style.transform='translateY('+-cpY+'px)';
 drawBg(au);R.render(S,C)}
 rs();ui();requestAnimationFrame(loop);
 </script><script>document.addEventListener("contextmenu", (e) => { if (!e.target.closest("input, textarea, a[href]")) e.preventDefault(); });</script>
+<script>document.getElementById('bV2').onclick = () => { try { localStorage.noelTree = 'v2'; } catch (e) {} location.replace('christmas-tree-v2.html'); };</script>
 </body></html>

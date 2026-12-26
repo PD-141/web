@@ -12,7 +12,8 @@
       layer.className = "noel";
       const frame = document.createElement("iframe");
       frame.className = "noel__frame";
-      frame.src = "christmas-tree.html";
+      // Mở lại phiên bản cây đã chọn lần trước
+      frame.src = App.storage.get("noelTree") === "v2" ? "christmas-tree-v2.html" : "christmas-tree.html";
       frame.title = "Cây thông Noel";
       layer.appendChild(frame);
       document.body.appendChild(layer);
