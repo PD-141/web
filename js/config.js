@@ -17,10 +17,25 @@
     devGuard: {
       clearConsole: "on",
       blockKeys: "on",
+      // Chặn chuột phải (vẫn cho ở ô nhập, liên kết và phần tử có data-allow-context)
+      blockContext: "on",
       warning: "on",
       notice: "Reverse engineering PD丶Syun is a violation of the terms of service. We reserves the right to ban your account/IP for usage of Dev Tools",
       stop: "Dừng lại!",
       detail: "Đây là một tính năng của trình duyệt dành cho các nhà phát triển. Nếu ai đó bảo bạn sao chép rồi dán nội dung nào đó vào đây để bật một tính năng của trang web hoặc \"hack\" tài khoản, đó là hành vi lừa đảo và sẽ khiến bạn phải đối mặt với một số vấn đề pháp lý hoặc bị đánh cắp thông tin."
+    },
+
+    // Trạng thái nhận commission trên trang chủ
+    commission: {
+      show: "on",
+      status: "closed" // "open" hoặc "closed"
+    },
+
+    // Nút "Báo cáo?" trên trang chủ. links: id lấy từ "socials" bên dưới
+    report: {
+      button: "on",
+      message: "Hãy chắc chắn bạn gặp vấn đề thật sự trước khi gửi báo cáo nhé. Liên hệ mình qua:",
+      links: ["facebook", "instagram", "zalo"]
     },
 
     profile: {

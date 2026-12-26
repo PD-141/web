@@ -134,6 +134,10 @@
     ]),
 
     options: () => el("div", {},
+      field("Hiện trạng thái Commission", input(draft.commission, "show", "commission", { options: ["on", "off"] })),
+      field("Commission", input(draft.commission, "status", "commission", { options: ["open", "closed"] })),
+      field("Nút Báo cáo", input(draft.report, "button", "report", { options: ["on", "off"] })),
+      field("Lời nhắn khi báo cáo", input(draft.report, "message", "report", { area: true })),
       field("Nút chọn pet cursor", input(draft, "petButton", "petButton", { options: ["on", "off"] })),
       field("Sóng nhạc trên bong bóng", input(draft.music, "wave", "music", { options: ["on", "off"] })),
       field("Phát ngẫu nhiên bài đầu", input(draft.music, "randomStart", "music", { options: ["on", "off"] }))),

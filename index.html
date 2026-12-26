@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="css/sonvanky.css">
   <link rel="stylesheet" href="css/melissa.css">
   <link rel="stylesheet" href="css/noel.css">
+  <link rel="stylesheet" href="css/extras.css">
   <link rel="stylesheet" href="css/admin.css">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#05060f">
@@ -133,6 +134,10 @@
           </div>
           <p id="profileCaption" class="profile__caption"></p>
           <ul id="socials" class="socials"></ul>
+          <div class="extras">
+            <p id="commission" class="commission" hidden>Commission: <strong></strong></p>
+            <button id="reportButton" class="report-btn" type="button" hidden>Báo cáo?</button>
+          </div>
         </div>
 
         <div class="panel">
@@ -251,6 +256,14 @@
   </div>
 
   
+  <div id="reportBox" class="report-box" hidden>
+    <section class="report-box__card" role="dialog" aria-modal="true" aria-label="Báo cáo">
+      <p id="reportMessage"></p>
+      <div id="reportLinks" class="report-box__links"></div>
+      <button id="reportClose" class="report-btn" type="button">Đóng</button>
+    </section>
+  </div>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="js/config.js"></script>
@@ -279,6 +292,7 @@
   <script src="js/noel.js"></script>
   <script src="js/nav-scroll.js"></script>
   <script src="js/player.js"></script>
+  <script src="js/extras.js"></script>
   <script src="js/admin.js"></script>
   <script src="js/main.js"></script>
 </body>

@@ -198,4 +198,5 @@ if(!cpH){const k=$('cp').children;if(k[1])cpH=k[1].offsetTop-k[0].offsetTop}
 cpY=(cpY+dt*36)%(cpH||1e9);$('cp').style.transform='translateY('+-cpY+'px)';
 drawBg(au);R.render(S,C)}
 rs();ui();requestAnimationFrame(loop);
-</script></body></html>
+</script><script>document.addEventListener("contextmenu", (e) => { if (!e.target.closest("input, textarea, a[href]")) e.preventDefault(); });</script>
+</body></html>

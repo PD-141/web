@@ -1,0 +1,11 @@
+.extras { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; margin-top: 12px; }
+.commission { margin: 0; padding: 5px 14px; border: 1px solid rgba(255,255,255,.3); border-radius: 999px; color: #fff; font-size: .85rem; }
+.commission[hidden], .report-btn[hidden], .report-box[hidden] { display: none; }
+.commission strong { color: #ff9d9d; }
+.commission strong::before { content: "● "; }
+.commission.is-open strong { color: #9bf0b5; }
+.report-btn { padding: 5px 14px; border: 1px solid rgba(255,150,150,.7); border-radius: 999px; background: rgba(255,120,120,.14); color: #ffc4c4; font: inherit; font-size: .85rem; cursor: pointer; }
+.report-box { position: fixed; inset: 0; z-index: 110; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0,0,0,.65); }
+.report-box__card { width: min(360px, 100%); padding: 18px; border: 1px solid rgba(255,255,255,.25); border-radius: 14px; background: #10121c; color: #fff; text-align: center; }
+.report-box__links { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
+.report-box__link { padding: 9px; border: 1px solid rgba(255,255,255,.3); border-radius: 8px; background: rgba(255,255,255,.08); color: #fff; font: inherit; text-decoration: none; cursor: pointer; }

@@ -28,6 +28,7 @@
     App.gameInfo.init();
     App.petCursor.init();
     App.introControl.init();
+    App.extras.init();
     App.admin.init();
 
     const cfg = App.config.storage;
