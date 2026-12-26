@@ -18,6 +18,7 @@
     await App.siteData.load();
     App.galaxy.start();
     App.constellations.start();
+    App.pages.apply();
     App.profile.init();
     App.badges.init();
     App.router.init();

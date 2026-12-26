@@ -1,0 +1,5 @@
+.custom-page { display: flex; flex-direction: column; align-items: center; gap: 14px; width: min(820px, 100% - 32px); margin: 32px auto; color: #fff; text-align: center; }
+.custom-page__heading { margin: 0; }
+.custom-page__text { margin: 0; width: 100%; line-height: 1.6; white-space: pre-line; text-align: left; }
+.custom-page__image { max-width: 100%; height: auto; border-radius: 14px; }
+.custom-page__link { padding: 9px 18px; border: 1px solid rgba(255,255,255,.4); border-radius: 999px; color: #fff; text-decoration: none; }

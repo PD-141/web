@@ -41,6 +41,12 @@
       const page = document.createElement("section");
       page.className = "page";
       page.dataset.page = item.id;
+      const blocks = App.config.pages[item.id];
+      if (blocks?.length) {
+        App.pages.render(page, blocks);
+        view.appendChild(page);
+        return;
+      }
       if (item.id === "melissa" || item.id === "projects") {
         view.appendChild(page);
         return;

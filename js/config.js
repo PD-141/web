@@ -38,6 +38,41 @@
       links: ["facebook", "instagram", "zalo"]
     },
 
+    // Nội dung riêng cho từng trang: { "documents": [{ type: "heading" | "text" | "image" | "link", value, label }] }
+    // Trang không có mục nào thì giữ nguyên như cũ
+    pages: {},
+
+    // Khối Information ở trang chủ
+    information: {
+      zodiac: "Ma Kết",
+      status: "Độc Thân / Ly Thân [N] ",
+      location: "Việt Trì/Phú Thọ",
+      movies: [
+        "Khi Em Mỉm Cười Rất Đẹp/Rơi Vào Nụ Cười Của Em [Falling Into Your Smile]",
+        "Khoảnh Khắc Ngọt Ngào",
+        "Ngôn Ngữ Tình Yêu",
+        "Lặng Yên Dưới Vực Sâu"
+      ],
+      books: [
+        "Giải phẫu trái tim tan vỡ",
+        "Đám trẻ ở đại dương đen",
+        "Lạc giữa tần số không người nghe",
+        "Ôm lấy phần điên trong bạn",
+        "Nơi vết thương ánh sáng rọi vào",
+        "999 Lá thư (chưa chắc) gửi tới em"
+      ]
+    },
+
+    // Chữ ở màn nhập tên, bảng quay lại và chân trang
+    texts: {
+      gateLabel: "Điền tên truy cập của bạn",
+      gateButton: "Xác nhận",
+      gateNote: "Lưu ý: Tên truy cập sẽ lưu và không thể thay đổi trừ khi xóa cache web.",
+      resumeTitle: "Bạn đã từng đăng nhập vào trung tâm",
+      resumeText: "Bạn có muốn bỏ qua phần tải dữ liệu không?",
+      footer: "Cre: PD丶Syun | Do Not Copyright ©"
+    },
+
     profile: {
       name: "PD丶Syun",
       caption: ["\"If this year we can't fall in love, wait next year we can love in fall\"", "I'll always wait."],

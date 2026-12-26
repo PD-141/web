@@ -70,3 +70,7 @@ body.adm-editing #view img, body.adm-editing #view h1, body.adm-editing #view h2
 body.adm-editing .ie-selected { outline: 2px solid #ffd36b !important; }
 .ie-field { display: inline-block; min-width: 1ch; user-select: text; -webkit-user-select: text; -webkit-text-fill-color: #fff; color: #fff; cursor: text; }
 body.adm-editing > [id*="neko"] { visibility: hidden !important; }
+.adm-card { margin-bottom: 8px; padding: 8px 10px; border: 1px solid rgba(255,255,255,.2); border-radius: 10px; }
+.adm-card summary { cursor: pointer; margin-bottom: 6px; }
+/* Lời chúc dạng pháo hoa không đè lên bảng Admin */
+body.adm-open .greeting-canvas, body.adm-editing .greeting-canvas { display: none; }

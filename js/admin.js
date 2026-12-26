@@ -13,6 +13,8 @@
   const files = new Map();  // tệp chờ cập nhật: đường dẫn -> { content } hoặc { remove }
   const NOTICE = "data/notifications.json";
   const PLAYLIST = "ms/music.json";
+  const GAMES = "data/game-info.json";
+  let pageId = "documents";
   const DOCK = "pd.admDock";
   const AUDIO = /^ms\/[^/]+\.(mp3|m4a|aac|wav|ogg|flac|opus|weba)$/i;
   let docked = false;
@@ -155,6 +157,27 @@
           render();
         }, "adm-x")))),
 
+    info: () => el("div", {},
+      field("Zodiac", input(draft.information, "zodiac", "information")),
+      field("Trạng Thái (hình trái tim giữ nguyên)", input(draft.information, "status", "information")),
+      field("Location", input(draft.information, "location", "information")),
+      field("Movies (mỗi dòng 1 phim)", input(draft.information, "movies", "information", { area: true, list: true })),
+      field("Books (mỗi dòng 1 cuốn)", input(draft.information, "books", "information", { area: true, list: true }))),
+
+    texts: () => el("div", {},
+      field("Intro: tiêu đề", input(draft.intro, "title", "intro")),
+      field("Intro: phụ đề", input(draft.intro, "subtitle", "intro")),
+      field("Màn nhập tên: nhãn", input(draft.texts, "gateLabel", "texts")),
+      field("Màn nhập tên: nút", input(draft.texts, "gateButton", "texts")),
+      field("Màn nhập tên: lưu ý", input(draft.texts, "gateNote", "texts", { area: true })),
+      field("Bảng quay lại: tiêu đề", input(draft.texts, "resumeTitle", "texts")),
+      field("Bảng quay lại: câu hỏi", input(draft.texts, "resumeText", "texts")),
+      field("Trang đang xây dựng: tiêu đề", input(draft.placeholder, "title", "placeholder")),
+      field("Thông báo sau khi copy", input(draft, "copyMessage", "copyMessage")),
+      field("Chân trang", input(draft.texts, "footer", "texts"))),
+
+    pages: pagesView,
+    games: gamesView,
     music: musicView,
     notice: noticeView,
 
@@ -296,6 +319,114 @@
           syncPlaylist();
           render();
         }))));
+  }
+
+  function pagesView() {
+    const editable = draft.nav.filter((item) => !item.href && !item.target && !["home", "games", "projects"].includes(item.id));
+    if (!editable.some((item) => item.id === pageId)) pageId = editable[0]?.id;
+    const select = el("select", { className: "adm-input" });
+    editable.forEach((item) => select.append(el("option", { value: item.id, textContent: item.label })));
+    select.value = pageId;
+    select.addEventListener("change", () => { pageId = select.value; render(); });
+
+    const addPage = button("+ Trang mới", () => {
+      const label = (window.prompt("Tên trang mới trên menu") || "").trim();
+      if (!label) return;
+      pageId = `p${Date.now().toString(36)}`;
+      draft.nav.push({ id: pageId, label });
+      draft.pages[pageId] = [{ type: "heading", value: label }];
+      dirty.add("nav");
+      dirty.add("pages");
+      render();
+    });
+    if (!pageId) return el("div", {}, addPage);
+
+    const blocks = draft.pages[pageId] || [];
+    const change = (action) => {
+      draft.pages[pageId] = blocks;
+      action();
+      dirty.add("pages");
+      render();
+    };
+    const names = { heading: "Tiêu đề", text: "Đoạn văn", image: "Ảnh", link: "Liên kết" };
+
+    return el("div", {},
+      field("Trang", select),
+      addPage,
+      el("p", { className: "adm-hint", textContent: pageId === "melissa"
+        ? "Thêm nội dung sẽ thay model 3D. Xóa hết để model 3D hiện lại."
+        : "Trang chưa có mục nào thì hiện màn \"đang bổ sung dữ liệu\"." }),
+      ...blocks.map((block, index) => el("div", { className: "adm-row" },
+        el("strong", { textContent: names[block.type] || block.type }),
+        block.type === "link" ? input(block, "label", "pages", { placeholder: "Chữ hiển thị" }) : null,
+        input(block, "value", "pages", {
+          area: block.type === "text",
+          placeholder: block.type === "image" || block.type === "link" ? "Địa chỉ" : "Nội dung"
+        }),
+        block.type === "image" ? button("Tải ảnh", () => upload(
+          (file) => `assets/images/uploads/${Date.now()}-${file.name.replace(/[^\w.-]+/g, "-")}`,
+          (path) => change(() => { block.value = path; })
+        )) : null,
+        button("↑", () => index && change(() => blocks.splice(index - 1, 0, blocks.splice(index, 1)[0])), "adm-x"),
+        button("×", () => change(() => blocks.splice(index, 1)), "adm-x"))),
+      el("div", { className: "adm-actions" }, ...Object.entries(names).map(([type, label]) =>
+        button(`+ ${label}`, () => change(() => blocks.push({ type, value: "", label: "" }))))));
+  }
+
+  function gamesView() {
+    const wrap = el("div", {}, el("p", { className: "adm-hint", textContent: "Đang tải..." }));
+    textOf(GAMES, "[]").then((text) => {
+      const games = JSON.parse(text);
+      const save = () => {
+        files.set(GAMES, { content: toBase64(`${JSON.stringify(games, null, 2)}\n`) });
+        footer();
+      };
+      const control = (game, key, placeholder, parse, format) => {
+        const node = el(parse ? "textarea" : "input", { className: "adm-input", placeholder });
+        if (parse) node.rows = 4;
+        node.value = format ? format(game[key]) : game[key] || "";
+        node.addEventListener("input", () => {
+          const value = parse ? parse(node.value) : node.value;
+          if (value.length) game[key] = value;
+          else delete game[key];
+          save();
+        });
+        return field(placeholder, node);
+      };
+      const lines = (value) => value.split("\n").map((line) => line.trim()).filter(Boolean);
+
+      wrap.replaceChildren(
+        ...games.map((game, index) => el("details", { className: "adm-card" },
+          el("summary", { textContent: game.name || "(chưa đặt tên)" }),
+          control(game, "name", "Tên"),
+          control(game, "gameId", "ID game"),
+          control(game, "codes", "Mã kết bạn (mỗi dòng: Nhãn | Mã)",
+            (value) => lines(value).map((line) => {
+              const at = line.indexOf("|");
+              return at < 0 ? { label: "Mã", value: line } : { label: line.slice(0, at).trim(), value: line.slice(at + 1).trim() };
+            }),
+            (codes) => (codes || []).map((code) => `${code.label} | ${code.value}`).join("\n")),
+          control(game, "ranks", "Danh hiệu (mỗi dòng 1 cái)", lines, (ranks) => (ranks || []).join("\n")),
+          control(game, "image", "Ảnh"),
+          el("div", { className: "adm-actions" },
+            game.layers ? el("p", { className: "adm-hint", textContent: "Thẻ này dùng ảnh 2 lớp, đổi ảnh ở tab Tệp." }) :
+              button("Tải ảnh", () => upload(
+                (file) => `assets/images/uploads/${Date.now()}-${file.name.replace(/[^\w.-]+/g, "-")}`,
+                (path) => { game.image = path; save(); render(); }
+              )),
+            button("Xóa thẻ", () => {
+              if (!window.confirm(`Xóa thẻ ${game.name}?`)) return;
+              games.splice(index, 1);
+              save();
+              render();
+            })))),
+        button("+ Thêm game", () => {
+          games.push({ id: `game-${Date.now().toString(36)}`, name: "Game mới", image: "assets/images/placeholder.gif", ranks: [] });
+          save();
+          render();
+        }));
+    }).catch((error) => note(error.message, true));
+    return wrap;
   }
 
   function noticeView() {
@@ -441,7 +572,7 @@
   }
 
   function render(message) {
-    const tabs = [["profile", "Hồ sơ"], ["socials", "Liên kết"], ["badges", "Huy hiệu"], ["skills", "Kỹ năng"], ["menu", "Menu"], ["music", "Nhạc"], ["notice", "Thông báo"], ["direct", "Trực tiếp"], ["options", "Bật/Tắt"], ["files", "Tệp"], ["history", "Lịch sử"]];
+    const tabs = [["profile", "Hồ sơ"], ["socials", "Liên kết"], ["badges", "Huy hiệu"], ["skills", "Kỹ năng"], ["info", "Thông tin"], ["pages", "Trang"], ["games", "Game"], ["texts", "Chữ khác"], ["menu", "Menu"], ["music", "Nhạc"], ["notice", "Thông báo"], ["direct", "Trực tiếp"], ["options", "Bật/Tắt"], ["files", "Tệp"], ["history", "Lịch sử"]];
     const nav = el("div", { className: "adm-tabs" }, ...tabs.map(([id, label]) =>
       button(label, () => { tab = id; render(); }, `adm-tab${id === tab ? " is-active" : ""}`)));
 

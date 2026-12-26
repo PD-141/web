@@ -2,7 +2,7 @@
 (function (App) {
   const { $, $$ } = App;
   // Phần tự thay đổi theo thời gian hoặc dựng từ dữ liệu: sửa trong bảng Admin
-  const SKIP = "#infoAge, #infoTime, #announcementTrack, #commission, #badges, #socials, #infoEmail, .player, .skill__fill, .toast, iframe, canvas";
+  const SKIP = "#infoAge, #infoTime, #announcementTrack, #commission, #badges, #socials, #infoEmail, .player, .skill__fill, .game-grid, .toast, iframe, canvas";
   const UI = ".adm, .ie-bar, .ie-tools, #adminToggle";
 
   let hooks = null; // { stage(edit), count(), publish(), open() }
@@ -34,6 +34,15 @@
     if (node.id === "profileName") return ["profile", "name"];
     if (node.id === "aboutText") return ["profile", "about"];
     if (node.id === "infoLanguage") return ["profile", "languages"];
+    const info = { infoZodiac: "zodiac", infoStatus: "status", infoLocation: "location" }[node.id];
+    if (info) return ["information", info];
+    const list = node.parentElement?.id;
+    if (list === "infoMovies" || list === "infoBooks") {
+      return ["information", list === "infoMovies" ? "movies" : "books", [...node.parentElement.children].indexOf(node)];
+    }
+    if (node.dataset.block) {
+      return ["pages", node.closest("section.page").dataset.page, Number(node.dataset.block), node.tagName === "A" ? "label" : "value"];
+    }
     const index = (selector) => $$(selector).indexOf(node);
     if (node.matches("#profileCaption > span")) return ["profile", "caption", index("#profileCaption > span")];
     if (node.matches(".skill__name")) return ["skills", index(".skill__name"), "name"];

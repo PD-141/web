@@ -69,6 +69,7 @@
     const canvas = document.createElement("canvas");
     canvas.setAttribute("role", "img");
     canvas.setAttribute("aria-label", `${TITLE}. ${SUB.join(" ")}`);
+    canvas.className = "greeting-canvas";
     canvas.style.cssText = "position:fixed;inset:0;width:100%;height:100%;z-index:9999;pointer-events:none;transition:background-color 1s";
     document.body.appendChild(canvas);
 

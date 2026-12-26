@@ -5,7 +5,8 @@
 
   async function update() {
     const page = document.querySelector('.page[data-page="melissa"]');
-    if (!page) return;
+    // Trang đã được thay bằng nội dung riêng thì không nạp model 3D
+    if (!page || App.config.pages.melissa?.length) return;
     if (window.location.hash === "#melissa") {
       if (!ctl && !loading) {
         loading = true;
