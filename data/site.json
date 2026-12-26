@@ -1,1 +1,6 @@
-{}
+{
+  "commission": {
+    "show": "off",
+    "status": "closed"
+  }
+}
