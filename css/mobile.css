@@ -28,6 +28,8 @@ html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%;
   .navbar__arrow--left { left: -8px; }
   .navbar__arrow--right { right: -8px; }
   .navbar__link { padding: 7px 12px; }
+  .navbar__menu [data-page="projects"] { display: none; }
+  .navbar__top-link { display: block; background: rgba(255, 255, 255, 0.55); }
 
   /* 6 icon liên kết nằm gọn một hàng */
   .socials { gap: 10px; }

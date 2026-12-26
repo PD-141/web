@@ -58,6 +58,14 @@
       setupProgress(page, placeholder);
       view.appendChild(page);
     });
+
+    // Điện thoại: nút Cây Noel nằm ở hàng trên cùng với logo (bản trong menu được ẩn bằng CSS)
+    const noel = menu.querySelector('[data-page="projects"]');
+    if (noel) {
+      const top = noel.cloneNode(true);
+      top.classList.add("navbar__top-link");
+      $(".navbar__brand").after(top);
+    }
   }
 
   // Thanh tiến độ: 0% từ ngày bắt đầu, đủ 100% sau số ngày cấu hình
