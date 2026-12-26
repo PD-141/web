@@ -10,7 +10,7 @@
 
     // Nút bánh răng mở bảng Admin: "on" = hiện, "off" = ẩn
     admin: {
-      button: "off"
+      button: "on"
     },
 
     // Công cụ cản DevTools, mỗi mục "on" / "off"
