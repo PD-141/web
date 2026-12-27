@@ -2,5 +2,26 @@
   "commission": {
     "show": "on",
     "status": "open"
+  },
+  "music": {
+    "wave": "off",
+    "folder": "ms",
+    "api": "/ms/music.json",
+    "extensions": [
+      "mp3",
+      "m4a",
+      "aac",
+      "wav",
+      "ogg",
+      "flac",
+      "opus",
+      "weba"
+    ],
+    "defaultOrder": [
+      "Ánh_Nắng_Của_Anh",
+      "Nơi_Này_Có_Anh"
+    ],
+    "randomStart": "off",
+    "refreshInterval": 20000
   }
 }
