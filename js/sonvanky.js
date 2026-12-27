@@ -9,7 +9,8 @@
     "烹羊宰牛且为乐", "会须一饮三百杯", "五花马千金裘", "呼儿将出换美酒", "与尔同销万古愁",
     "众鸟高飞尽", "孤云独去闲", "相看两不厌", "只有敬亭山", "山云记"
   ];
-  const COLUMNS = LINES.flatMap((l) => (l.length > 7 ? [l.slice(0, 5), l.slice(5)] : [l]));
+  const split = (lines) => lines.flatMap((l) => (l.length > 7 ? [l.slice(0, 5), l.slice(5)] : [l]));
+  let columns = split(LINES);
 
   let root, hanzi, fallCanvas, fctx, spawnTimer = 0, raf = 0, busy = false, active = false;
   let rowsData = null;
@@ -28,6 +29,24 @@
     return rowsData;
   }
 
+  // Chữ tiêu đề và chữ Hán lấy từ data/son-van-ky.json
+  function applyData(data) {
+    if (data.title) root.querySelectorAll(".sv-btn__vi, .sv-title").forEach((node) => { node.textContent = data.title; });
+    if (data.zh) root.querySelector(".sv-btn__zh").textContent = data.zh;
+    if (data.hanzi?.length) columns = split(data.hanzi);
+  }
+
+  // Nút Trở lại chỉ gấp bảng thơ, bấm lần nữa để xem lại
+  function fold(folded) {
+    root.classList.toggle("is-unfolded", !folded);
+    root.classList.toggle("is-folded", folded);
+  }
+
+  function unfold() {
+    root.classList.remove("is-folded", "is-unfolded");
+    root.querySelector(".sv-back").textContent = "‹ Trở lại";
+  }
+
   function mount(page) {
     page.innerHTML = "";
     const holder = document.createElement("div");
@@ -41,7 +60,13 @@
     root = holder.firstChild;
     document.body.appendChild(root);
     root.querySelector(".sv-btn").addEventListener("click", open);
-    root.querySelector(".sv-back").addEventListener("click", close);
+    const back = root.querySelector(".sv-back");
+    back.addEventListener("click", () => {
+      const folded = !root.classList.contains("is-folded");
+      fold(folded);
+      back.textContent = folded ? "Xem thơ ›" : "‹ Trở lại";
+    });
+    loadRows().then(applyData);
     const ttl = root.querySelector(".sv-title");
     ttl.setAttribute("role", "button");
     ttl.setAttribute("tabindex", "0");
@@ -60,7 +85,7 @@
   // ---- Chữ Hán thư pháp ----
   function spawnColumn() {
     if (!active || document.hidden || hanzi.childElementCount > 8) return;
-    const text = COLUMNS[Math.floor(Math.random() * COLUMNS.length)];
+    const text = columns[Math.floor(Math.random() * columns.length)];
     const small = window.innerWidth < 700;
     const size = (small ? 15 : 18) + Math.random() * (small ? 10 : 16);
     const el = document.createElement("div");
@@ -96,6 +121,7 @@
     const ink = document.getElementById("ink");
     if (ink) ink.style.transform = "";
     document.body.classList.remove("sv-ready", "sv-open", "sv-falling");
+    unfold();
   }
 
   // ---- Sương trắng bao phủ, rơi nhanh xuống ----
@@ -252,6 +278,7 @@
         clearInterval(spawnTimer);
         hanzi.textContent = "";
         document.body.classList.remove("sv-open");
+        unfold();
         root.querySelectorAll(".sv-row").forEach((r) => {
           r.style.animation = "none";
           void r.offsetWidth;

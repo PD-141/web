@@ -42,6 +42,14 @@
     // Trang không có mục nào thì giữ nguyên như cũ
     pages: {},
 
+    // Font chữ theo từng vị trí (chọn trong bảng Admin), vd { "home.name": "Charm" }
+    fonts: {},
+
+    // Cây Noel hiện cho người chưa tự chọn: "v1" hoặc "v2"
+    noel: {
+      version: "v1"
+    },
+
     // Khối Information ở trang chủ
     information: {
       zodiac: "Ma Kết",

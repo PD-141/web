@@ -9,12 +9,14 @@
   let repo = null;          // trạng thái kho: nhánh, commit, danh sách tệp
   let draft = null;         // nội dung đang sửa trong các biểu mẫu
   let tab = "profile";
+  let scope = "home";        // trang đang chỉnh ("site" = chung cho toàn web)
+  let seenHash = null;
+  const WORKS = "data/son-van-ky.json";
   const dirty = new Set();  // mục đã sửa trong data/site.json
   const files = new Map();  // tệp chờ cập nhật: đường dẫn -> { content } hoặc { remove }
   const NOTICE = "data/notifications.json";
   const PLAYLIST = "ms/music.json";
   const GAMES = "data/game-info.json";
-  let pageId = "documents";
   const DOCK = "pd.admDock";
   const AUDIO = /^ms\/[^/]+\.(mp3|m4a|aac|wav|ogg|flac|opus|weba)$/i;
   let docked = false;
@@ -197,11 +199,20 @@
 
     history: historyView,
 
-    options: () => el("div", {},
+    homeOptions: () => el("div", {},
       field("Hiện trạng thái Commission", input(draft.commission, "show", "commission", { options: ["on", "off"] })),
       field("Commission", input(draft.commission, "status", "commission", { options: ["open", "closed"] })),
       field("Nút Báo cáo", input(draft.report, "button", "report", { options: ["on", "off"] })),
-      field("Lời nhắn khi báo cáo", input(draft.report, "message", "report", { area: true })),
+      field("Lời nhắn khi báo cáo", input(draft.report, "message", "report", { area: true }))),
+
+    works: worksView,
+    fonts: fontsView,
+
+    noel: () => el("div", {},
+      field("Phiên bản cây khi mới vào", input(draft.noel, "version", "noel", { options: ["v1", "v2"] })),
+      el("p", { className: "adm-hint", textContent: "Người đã tự chọn cây trong trang Noel vẫn thấy cây họ chọn." })),
+
+    options: () => el("div", {},
       field("Nút chọn pet cursor", input(draft, "petButton", "petButton", { options: ["on", "off"] })),
       field("Xóa console khi tải trang", input(draft.devGuard, "clearConsole", "devGuard", { options: ["on", "off"] })),
       field("Chặn F12 và phím DevTools", input(draft.devGuard, "blockKeys", "devGuard", { options: ["on", "off"] })),
@@ -322,25 +333,7 @@
   }
 
   function pagesView() {
-    const editable = draft.nav.filter((item) => !item.href && !item.target && !["home", "games", "projects"].includes(item.id));
-    if (!editable.some((item) => item.id === pageId)) pageId = editable[0]?.id;
-    const select = el("select", { className: "adm-input" });
-    editable.forEach((item) => select.append(el("option", { value: item.id, textContent: item.label })));
-    select.value = pageId;
-    select.addEventListener("change", () => { pageId = select.value; render(); });
-
-    const addPage = button("+ Trang mới", () => {
-      const label = (window.prompt("Tên trang mới trên menu") || "").trim();
-      if (!label) return;
-      pageId = `p${Date.now().toString(36)}`;
-      draft.nav.push({ id: pageId, label });
-      draft.pages[pageId] = [{ type: "heading", value: label }];
-      dirty.add("nav");
-      dirty.add("pages");
-      render();
-    });
-    if (!pageId) return el("div", {}, addPage);
-
+    const pageId = scope;
     const blocks = draft.pages[pageId] || [];
     const change = (action) => {
       draft.pages[pageId] = blocks;
@@ -351,8 +344,6 @@
     const names = { heading: "Tiêu đề", text: "Đoạn văn", image: "Ảnh", link: "Liên kết" };
 
     return el("div", {},
-      field("Trang", select),
-      addPage,
       el("p", { className: "adm-hint", textContent: pageId === "melissa"
         ? "Thêm nội dung sẽ thay model 3D. Xóa hết để model 3D hiện lại."
         : "Trang chưa có mục nào thì hiện màn \"đang bổ sung dữ liệu\"." }),
@@ -371,6 +362,109 @@
         button("×", () => change(() => blocks.splice(index, 1)), "adm-x"))),
       el("div", { className: "adm-actions" }, ...Object.entries(names).map(([type, label]) =>
         button(`+ ${label}`, () => change(() => blocks.push({ type, value: "", label: "" }))))));
+  }
+
+  function worksView() {
+    const wrap = el("div", {}, el("p", { className: "adm-hint", textContent: "Đang tải..." }));
+    textOf(WORKS, '{"rows":[]}').then((text) => {
+      const data = JSON.parse(text);
+      data.rows = data.rows || [];
+      let openRow = null;
+      const save = () => {
+        files.set(WORKS, { content: toBase64(`${JSON.stringify(data, null, 1)}\n`) });
+        footer();
+      };
+      const lines = (value) => value.split("\n").map((line) => line.trim()).filter(Boolean);
+      const control = (object, key, tag, list) => {
+        const node = el(tag, { className: "adm-input" });
+        if (tag === "textarea") node.rows = 4;
+        node.value = list ? (object[key] || []).join("\n") : object[key] || "";
+        node.addEventListener("input", () => {
+          object[key] = list ? lines(node.value) : node.value;
+          save();
+        });
+        return node;
+      };
+      const title = (row) => `${(row.lines || [row.text])[0] || "(tác phẩm trống)"} — ${row.author || "chưa có tên"}`;
+      const move = (index, step) => {
+        const to = index + step;
+        if (to < 0 || to >= data.rows.length) return;
+        data.rows.splice(to, 0, data.rows.splice(index, 1)[0]);
+        openRow = data.rows[to];
+        save();
+        draw();
+      };
+      function draw() {
+        const top = $(".adm-body", box).scrollTop;
+        const add = () => {
+          openRow = { lines: [], author: "" };
+          data.rows.push(openRow);
+          save();
+          draw();
+          $(".adm-body details[open]", box)?.scrollIntoView({ block: "nearest" });
+        };
+        wrap.replaceChildren(
+          el("details", { className: "adm-card" },
+            el("summary", { textContent: "Tiêu đề và chữ Hán bay" }),
+            field("Tiêu đề", control(data, "title", "input")),
+            field("Chữ Hán trên tiêu đề (trống = 山云记)", control(data, "zh", "input")),
+            field("Chữ Hán bay (mỗi dòng 1 câu, trống = mặc định)", control(data, "hanzi", "textarea", true)),
+            el("p", { className: "adm-hint", textContent: "Chữ Hán mới ngoài bộ có sẵn sẽ hiện bằng font của máy." })),
+          el("p", { className: "adm-hint", textContent: `${data.rows.length} tác phẩm. Bấm vào để sửa.` }),
+          button("+ Thêm tác phẩm", add, "adm-btn adm-main"),
+          ...data.rows.map((row, index) => {
+            if (!row.lines) { row.lines = row.text ? [row.text] : []; delete row.text; }
+            const summary = el("summary", { textContent: `${index + 1}. ${title(row)}` });
+            const card = el("details", { className: "adm-card", open: row === openRow },
+              summary,
+              field("Nội dung (mỗi dòng 1 câu)", control(row, "lines", "textarea", true)),
+              field("Tác giả", control(row, "author", "input")),
+              el("div", { className: "adm-actions" },
+                button("↑ Lên", () => move(index, -1)),
+                button("↓ Xuống", () => move(index, 1)),
+                button("Xóa tác phẩm", () => {
+                  if (!window.confirm(`Xóa "${title(row)}"?`)) return;
+                  data.rows.splice(index, 1);
+                  save();
+                  draw();
+                })));
+            card.addEventListener("input", () => { summary.textContent = `${index + 1}. ${title(row)}`; });
+            return card;
+          }),
+          data.rows.length > 4 ? button("+ Thêm tác phẩm", add) : "");
+        $(".adm-body", box).scrollTop = top;
+      }
+      draw();
+    }).catch((error) => note(error.message, true));
+    return wrap;
+  }
+
+  function fontsView() {
+    draft.fonts = draft.fonts || {};
+    return el("div", {},
+      el("p", { className: "adm-hint", textContent: "Chọn là thấy thử ngay trên trang; bấm Cập nhật web để lưu cho mọi người." }),
+      ...App.fonts.targets(scope).map(([key, label]) => {
+        const select = el("select", { className: "adm-input" }, el("option", { value: "", textContent: "— Mặc định —" }),
+          ...App.fonts.GROUPS.map((group) => el("optgroup", { label: group.label },
+            ...group.names.map((name) => el("option", { value: name, textContent: name })))));
+        const sample = el("p", { className: "adm-sample", textContent: "Sơn Vân Ký · Tôi mang tương tư 123" });
+        const show = () => {
+          App.fonts.load(select.value);
+          sample.style.fontFamily = select.value ? App.fonts.stack(select.value) : "";
+          sample.hidden = !select.value;
+        };
+        select.value = draft.fonts[key] || "";
+        select.addEventListener("change", () => {
+          if (select.value) draft.fonts[key] = select.value;
+          else delete draft.fonts[key];
+          dirty.add("fonts");
+          App.fonts.apply(draft.fonts);
+          show();
+          footer();
+        });
+        show();
+        return el("div", {}, field(label, select), sample);
+      }));
   }
 
   function gamesView() {
@@ -571,10 +665,69 @@
     user.focus();
   }
 
+  const TABS = {
+    profile: "Hồ sơ", socials: "Liên kết", badges: "Huy hiệu", info: "Thông tin", homeOptions: "Commission / Báo cáo",
+    skills: "Kỹ năng", pages: "Nội dung", games: "Thẻ game", works: "Tác phẩm", noel: "Cây Noel", fonts: "Font chữ",
+    menu: "Menu", texts: "Chữ khác", music: "Nhạc", notice: "Thông báo", options: "Bật/Tắt",
+    direct: "Sửa trực tiếp", files: "Tệp", history: "Lịch sử"
+  };
+  const SCOPES = {
+    site: ["menu", "texts", "music", "notice", "options", "fonts", "direct", "files", "history"],
+    home: ["profile", "socials", "badges", "info", "homeOptions", "fonts", "direct"],
+    projects: ["noel"],
+    documents: ["works", "fonts"],
+    specs: ["skills", "fonts"],
+    games: ["games", "fonts"]
+  };
+  const pageItems = () => draft.nav.filter((item) => !item.href);
+
+  function newPage() {
+    const label = (window.prompt("Tên trang mới trên menu") || "").trim();
+    if (!label) return;
+    scope = `p${Date.now().toString(36)}`;
+    tab = "pages";
+    draft.nav.push({ id: scope, label });
+    draft.pages[scope] = [{ type: "heading", value: label }];
+    dirty.add("nav");
+    dirty.add("pages");
+    render("Bấm Cập nhật web, đợi deploy rồi tải lại trang để thấy trang mới.");
+  }
+
+  function deletePage(item) {
+    if (!window.confirm(`Xóa trang "${item.label}" và nội dung của nó?`)) return;
+    draft.nav.splice(draft.nav.indexOf(item), 1);
+    delete draft.pages[item.id];
+    Object.keys(draft.fonts || {}).filter((key) => key.startsWith(`${item.id}.`)).forEach((key) => {
+      delete draft.fonts[key];
+      dirty.add("fonts");
+    });
+    dirty.add("nav");
+    dirty.add("pages");
+    scope = "home";
+    render();
+  }
+
   function render(message) {
-    const tabs = [["profile", "Hồ sơ"], ["socials", "Liên kết"], ["badges", "Huy hiệu"], ["skills", "Kỹ năng"], ["info", "Thông tin"], ["pages", "Trang"], ["games", "Game"], ["texts", "Chữ khác"], ["menu", "Menu"], ["music", "Nhạc"], ["notice", "Thông báo"], ["direct", "Trực tiếp"], ["options", "Bật/Tắt"], ["files", "Tệp"], ["history", "Lịch sử"]];
-    const nav = el("div", { className: "adm-tabs" }, ...tabs.map(([id, label]) =>
-      button(label, () => { tab = id; render(); }, `adm-tab${id === tab ? " is-active" : ""}`)));
+    const item = pageItems().find((page) => page.id === scope);
+    if (scope !== "site" && !item) scope = "home";
+    const tabs = SCOPES[scope] || ["pages", "fonts"];
+    if (!tabs.includes(tab)) tab = tabs[0];
+
+    const picker = el("select", { className: "adm-input adm-scope" },
+      el("option", { value: "site", textContent: "⚙ Toàn web (chung)" }),
+      ...pageItems().map((page) => el("option", { value: page.id, textContent: `Trang: ${page.label}` })));
+    picker.value = scope;
+    picker.addEventListener("change", () => { scope = picker.value; tab = ""; render(); });
+
+    const nav = el("div", { className: "adm-tabs" }, ...tabs.map((id) =>
+      button(TABS[id], () => { tab = id; render(); }, `adm-tab${id === tab ? " is-active" : ""}`)));
+
+    // Đầu mỗi trang: đổi tên trên menu; trang tự tạo thì xóa được
+    const current = pageItems().find((page) => page.id === scope);
+    const custom = current && /^p[a-z0-9]{6,}$/.test(current.id) && current.id !== "projects";
+    const header = current && tab === tabs[0] ? el("div", { className: "adm-pagehead" },
+      field("Tên trên menu", input(current, "label", "nav")),
+      custom ? button("Xóa trang này", () => deletePage(current)) : null) : null;
 
     const logout = button("Đăng xuất", async () => {
       try {
@@ -591,8 +744,9 @@
         el("h2", { textContent: "Bảng điều khiển" }),
         el("small", { textContent: `Nhánh: ${repo.branch}` }),
         headButtons()),
+      el("div", { className: "adm-picker" }, picker, button("+ Trang mới", newPage)),
       nav,
-      el("div", { className: "adm-body" }, views[tab]()),
+      el("div", { className: "adm-body" }, header, views[tab]()),
       el("p", { className: "adm-note", textContent: message || "" }),
       el("div", { className: "adm-foot" }, logout, button("", publish, "adm-btn adm-main adm-publish")));
     footer();
@@ -601,8 +755,23 @@
   function reset() {
     repo = draft = null;
     tab = "profile";
+    scope = "home";
+    seenHash = null;
     dirty.clear();
     files.clear();
+    App.fonts.apply(App.config.fonts);
+  }
+
+  // Mở bảng thì chọn sẵn trang đang xem
+  function followPage() {
+    if (window.location.hash === seenHash) return false;
+    seenHash = window.location.hash;
+    const id = seenHash.slice(1) || "home";
+    const next = App.config.nav.some((item) => item.id === id && !item.href) ? id : "home";
+    if (next === scope) return false;
+    scope = next;
+    tab = "";
+    return true;
   }
 
   async function load(message) {
@@ -610,11 +779,15 @@
     // Giá trị hiển thị = config.js + data/site.json mới nhất trong kho
     const merged = JSON.parse(JSON.stringify(App.config));
     try {
-      App.siteData.merge(merged, JSON.parse(repo.site));
+      const site = JSON.parse(repo.site);
+      App.siteData.merge(merged, site);
+      // Các bảng tra phải lấy nguyên từ kho, nếu gộp thì mục đã xóa sẽ sống lại
+      ["fonts", "pages", "overrides"].forEach((key) => { if (site[key]) merged[key] = JSON.parse(JSON.stringify(site[key])); });
     } catch (error) {
       message = "data/site.json đang lỗi cú pháp, hãy sửa trong mục Tệp";
     }
     draft = merged;
+    followPage();
     render(message);
   }
 
@@ -645,7 +818,10 @@
 
   async function show() {
     const panel = $(".adm-panel", box);
-    if (repo) return; // giữ nguyên phần đang sửa khi đóng rồi mở lại
+    if (repo) { // giữ nguyên phần đang sửa khi đóng rồi mở lại
+      if (followPage()) render();
+      return;
+    }
     panel.replaceChildren(el("p", { className: "adm-note", textContent: "Đang tải..." }));
     try {
       await load();

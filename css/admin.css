@@ -22,6 +22,11 @@ body.adm-open { overflow: hidden; }
 .adm-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .adm-head small { opacity: .6; }
 .adm-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.adm-picker { display: flex; gap: 6px; }
+.adm-picker .adm-btn { flex: none; margin: 0; }
+.adm-scope { font-weight: 600; }
+.adm-pagehead { margin-bottom: 6px; border-bottom: 1px solid rgba(255,255,255,.2); }
+.adm-sample { margin: -4px 0 12px; font-size: 1.35rem; overflow-wrap: anywhere; }
 .adm-body { flex: 1; min-height: 0; overflow-y: auto; }
 .adm-btn, .adm-tab, .adm-x { border: 1px solid rgba(255,255,255,.3); border-radius: 8px; background: rgba(255,255,255,.08); color: #fff; font: inherit; cursor: pointer; }
 .adm-btn { padding: 7px 12px; margin: 0 6px 6px 0; }
