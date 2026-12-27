@@ -11,7 +11,7 @@ canvas{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 </style></head>
 <body><canvas id="c" width="1280" height="720"></canvas>
 <div id="ui"><button id="bB" type="button">← Quay lại</button><button id="bM" type="button" aria-expanded="false">⚙ Tùy chọn</button>
-<div id="bar"><button id="v1" type="button">Cây V1</button><button type="button" class="on">Cây V2</button><button id="bR" type="button">Phát lại</button><button id="bP" type="button">Tạm dừng</button><button id="bC" type="button">Mã nguồn</button><button id="bH" type="button">Góc nhìn gốc</button></div></div>
+<div id="bar"><button id="v1" type="button">Cây V1</button><button type="button" class="on">Cây V2</button><button id="v3" type="button">Thiên Hà</button><button id="bR" type="button">Phát lại</button><button id="bP" type="button">Tạm dừng</button><button id="bC" type="button">Mã nguồn</button><button id="bH" type="button">Góc nhìn gốc</button></div></div>
 <script>
 const W=1280,H=720,TAU=6.2832,DUR=32,{sin,cos,pow,max,min,abs,hypot}=Math;
 const out=document.getElementById('c'),ctx=out.getContext('2d');
@@ -266,6 +266,7 @@ $('bP').onclick=()=>{paused=!paused;$('bP').textContent=paused?'Tiếp tục':'T
 $('bC').onclick=()=>{showCode=!showCode;$('bC').classList.toggle('on',showCode)};
 $('bH').onclick=()=>{view.yaw=view.pitch=0;view.zoom=1};
 $('v1').onclick=()=>{try{localStorage.noelTree='v1'}catch(e){}location.replace('christmas-tree.html')};
+$('v3').onclick=()=>{try{localStorage.noelTree='v3'}catch(e){}location.replace('christmas-tree-v3.html')};
 $('bB').onclick=()=>{if(EMB)parent.postMessage('noel:back','*');else location.href='index.html#home'};
 document.addEventListener('contextmenu',(e)=>e.preventDefault());
 </script></body></html>

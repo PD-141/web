@@ -13,7 +13,9 @@
       const frame = document.createElement("iframe");
       frame.className = "noel__frame";
       // Mở lại phiên bản cây đã chọn lần trước, chưa chọn thì theo cài đặt
-      frame.src = (App.storage.get("noelTree") || App.config.noel.version) === "v2" ? "christmas-tree-v2.html" : "christmas-tree.html";
+      const pages = { v2: "christmas-tree-v2.html", v3: "christmas-tree-v3.html" };
+      frame.src = pages[App.storage.get("noelTree") || App.config.noel.version] || "christmas-tree.html";
+      frame.allow = "fullscreen";
       frame.title = "Cây thông Noel";
       layer.appendChild(frame);
       document.body.appendChild(layer);

@@ -60,9 +60,9 @@
     el("button", { type: "button", className, textContent: text, onclick });
   const field = (label, control) => el("label", { className: "adm-field" }, el("span", { textContent: label }), control);
 
-  function input(object, key, section, { area, list, number, options, placeholder } = {}) {
+  function input(object, key, section, { area, list, number, options, names, placeholder } = {}) {
     const control = el(options ? "select" : area ? "textarea" : "input", { className: "adm-input" });
-    if (options) options.forEach((value) => control.append(el("option", { value, textContent: value })));
+    if (options) options.forEach((value, index) => control.append(el("option", { value, textContent: names?.[index] || value })));
     if (number) Object.assign(control, { type: "number", min: 0, max: 100 });
     if (area) control.rows = 4;
     if (placeholder) control.placeholder = placeholder;
@@ -209,7 +209,7 @@
     fonts: fontsView,
 
     noel: () => el("div", {},
-      field("Phiên bản cây khi mới vào", input(draft.noel, "version", "noel", { options: ["v1", "v2"] })),
+      field("Phiên bản cây khi mới vào", input(draft.noel, "version", "noel", { options: ["v1", "v2", "v3"], names: ["Cây V1", "Cây V2", "Thiên Hà (V3)"] })),
       el("p", { className: "adm-hint", textContent: "Người đã tự chọn cây trong trang Noel vẫn thấy cây họ chọn." })),
 
     options: () => el("div", {},

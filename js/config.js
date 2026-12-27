@@ -45,7 +45,7 @@
     // Font chữ theo từng vị trí (chọn trong bảng Admin), vd { "home.name": "Charm" }
     fonts: {},
 
-    // Cây Noel hiện cho người chưa tự chọn: "v1" hoặc "v2"
+    // Cây Noel hiện cho người chưa tự chọn: "v1", "v2" hoặc "v3" (Thiên Hà)
     noel: {
       version: "v1"
     },
