@@ -26,5 +26,12 @@
   },
   "fonts": {
     "documents.text": "Consolas"
+  },
+  "overrides": {
+    "body > div:nth-of-type(7) > section:nth-of-type(1) > div:nth-of-type(1) > button:nth-of-type(1)": {
+      "text": {
+        "0": "Xem Thêm›"
+      }
+    }
   }
 }
