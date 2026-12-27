@@ -23,5 +23,8 @@
     ],
     "randomStart": "off",
     "refreshInterval": 20000
+  },
+  "fonts": {
+    "documents.text": "Consolas"
   }
 }
