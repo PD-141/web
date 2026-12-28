@@ -79,3 +79,23 @@ body.adm-editing > [id*="neko"] { visibility: hidden !important; }
 .adm-card summary { cursor: pointer; margin-bottom: 6px; }
 /* Lời chúc dạng pháo hoa không đè lên bảng Admin */
 body.adm-open .greeting-canvas, body.adm-editing .greeting-canvas { display: none; }
+
+/* Mục Menu: kéo thả và chỉnh icon */
+.adm-menuitem { padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,.12); background: #10121c; }
+.adm-menuitem.is-dragging { position: relative; outline: 2px solid #ffd36b; border-radius: 8px; background: #232738; }
+.adm-menurow { display: flex; gap: 5px; align-items: center; }
+.adm-menurow .adm-input { flex: 1; min-width: 0; width: auto; }
+.adm-menurow .adm-x, .adm-square { flex: none; width: 34px; height: 34px; margin: 0; padding: 0; }
+.adm-square { display: flex; align-items: center; justify-content: center; overflow: hidden; border: 1px solid rgba(255,255,255,.3); border-radius: 8px; background: rgba(255,255,255,.08); color: #fff; font: inherit; cursor: pointer; }
+.adm-square .navbar__icon { margin: 0; max-width: 100%; }
+.adm-square.is-active { border-color: #ffd36b; }
+.adm-drag { color: #cfd3e6; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.adm-spacer { flex: none; width: 34px; }
+.adm-iconedit { margin-top: 8px; padding: 10px; border-radius: 10px; background: #171a28; }
+.adm-iconedit .adm-btn { margin: 0 6px 8px 0; }
+.adm-stage { display: table; position: relative; margin: 0 auto 8px; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; cursor: crosshair; background: repeating-conic-gradient(#3a3d4c 0 25%, #2b2e3b 0 50%) 0 0 / 16px 16px; }
+.adm-stage img { display: block; max-width: 100%; max-height: 220px; min-width: 120px; object-fit: fill; pointer-events: none; }
+.adm-crop { position: absolute; box-sizing: border-box; border: 2px solid #ffd36b; box-shadow: 0 0 0 999px rgba(0,0,0,.55); cursor: move; }
+.adm-crop i { position: absolute; right: -2px; bottom: -2px; width: 20px; height: 20px; background: #ffd36b; cursor: nwse-resize; }
+.adm-range { width: 100%; }
+.adm-pill { display: table; margin: 4px auto 0; padding: 8px 16px; border-radius: 999px; background: linear-gradient(90deg, #cfe9ff, #ffe3f1); color: #10121c; font-weight: 700; }

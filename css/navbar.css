@@ -179,3 +179,7 @@
 @media (max-width: 640px) {
   .intro-toggle { height: 32px; padding: 0 10px; font-size: .75rem; }
 }
+
+/* Icon ảnh / GIF do admin thêm cạnh tên trang */
+.navbar__icon--image { position: relative; width: auto; overflow: hidden; vertical-align: middle; }
+.navbar__icon--image img { position: absolute; max-width: none; max-height: none; }

@@ -11,13 +11,7 @@
       link.className = "navbar__link";
       link.href = `#${item.id}`;
       link.dataset.page = item.id;
-      link.textContent = item.label;
-      if (item.icon && App.icons[item.icon]) {
-        const icon = document.createElement("span");
-        icon.className = "navbar__icon";
-        icon.innerHTML = App.icons[item.icon];
-        link.appendChild(icon);
-      }
+      decorate(link, item);
       if (item.href) {
         link.href = item.href;
         link.addEventListener("click", () => App.session.set(App.config.storage.skipIntro, "1"));
@@ -61,7 +55,8 @@
         "</div>" +
         "</div>";
       $("img", page).src = placeholder.image;
-      setupProgress(page, placeholder);
+      // Trang tự tạo chưa có nội dung: chỉ có chữ và GIF, không có thanh tiến độ
+      setupProgress(page, item.custom ? { title: placeholder.emptyTitle } : placeholder);
       view.appendChild(page);
     });
 
@@ -72,6 +67,29 @@
       top.classList.add("navbar__top-link");
       $(".navbar__brand").after(top);
     }
+  }
+
+  function decorate(link, item) {
+    link.textContent = item.label;
+    const icon = App.navIcon.create(item.icon);
+    if (icon) link.appendChild(icon);
+  }
+
+  // Xem thử ngay trên menu khi admin đổi thứ tự, tên hoặc icon
+  function preview(nav) {
+    const menu = $("#navMenu");
+    $$(".navbar__link", menu).forEach((link) => { link.hidden = !nav.some((item) => item.id === link.dataset.page); });
+    nav.forEach((item) => {
+      const link = menu.querySelector(`[data-page="${item.id}"]`);
+      if (!link) return;
+      decorate(link, item);
+      menu.appendChild(link);
+    });
+    const top = $(".navbar__top-link");
+    if (!top) return;
+    const item = nav.find((entry) => entry.id === top.dataset.page);
+    top.hidden = !item;
+    if (item) decorate(top, item);
   }
 
   // Thanh tiến độ: 0% từ ngày bắt đầu, đủ 100% sau số ngày cấu hình
@@ -147,5 +165,5 @@
     });
   }
 
-  App.router = { init };
+  App.router = { init, preview };
 })(window.App = window.App || {});

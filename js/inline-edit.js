@@ -2,7 +2,7 @@
 (function (App) {
   const { $, $$ } = App;
   // Phần tự thay đổi theo thời gian hoặc dựng từ dữ liệu: sửa trong bảng Admin
-  const SKIP = "#infoAge, #infoTime, #announcementTrack, #commission, #badges, #socials, #infoEmail, .player, .skill__fill, .game-grid, .toast, iframe, canvas";
+  const SKIP = "#infoAge, #infoTime, #announcementTrack, #commission, #badges, #socials, #infoEmail, .player, .skill__fill, .game-grid, .toast, iframe, canvas, .navbar__icon";
   const UI = ".adm, .ie-bar, .ie-tools, #adminToggle";
 
   let hooks = null; // { stage(edit), count(), publish(), open() }

@@ -101,6 +101,8 @@
 
     placeholder: {
       title: "Đang bổ sung dữ liệu",
+      // Chữ ở trang mới tạo chưa có nội dung (không có thanh tiến độ)
+      emptyTitle: "Đang cập nhật",
       image: "assets/images/placeholder.gif",
       progress: { start: [2026, 12, 20], days: 60, doneTitle: "Trung tâm đang xử lý quyền truy cập" }
     },

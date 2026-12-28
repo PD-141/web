@@ -71,6 +71,7 @@
       if (list) object[key] = control.value.split("\n").map((line) => line.trim()).filter(Boolean);
       else object[key] = number ? Math.min(100, Math.max(0, Number(control.value) || 0)) : control.value;
       dirty.add(section);
+      if (section === "nav") App.router.preview(draft.nav);
       footer();
     });
     return control;
@@ -142,22 +143,7 @@
       input(item, "value", "skills", { number: true })
     ]),
 
-    menu: () => el("div", {},
-      el("p", { className: "adm-hint", textContent: "Đổi tên, đổi thứ tự hoặc bỏ mục trên thanh menu." }),
-      ...draft.nav.map((item, index) => el("div", { className: "adm-row" },
-        input(item, "label", "nav"),
-        button("↑", () => {
-          if (!index) return;
-          draft.nav.splice(index - 1, 0, draft.nav.splice(index, 1)[0]);
-          dirty.add("nav");
-          render();
-        }, "adm-x"),
-        item.id === "home" ? null : button("×", () => {
-          if (!window.confirm(`Bỏ mục "${item.label}" khỏi menu?`)) return;
-          draft.nav.splice(index, 1);
-          dirty.add("nav");
-          render();
-        }, "adm-x")))),
+    menu: menuView,
 
     info: () => el("div", {},
       field("Zodiac", input(draft.information, "zodiac", "information")),
@@ -175,6 +161,7 @@
       field("Bảng quay lại: tiêu đề", input(draft.texts, "resumeTitle", "texts")),
       field("Bảng quay lại: câu hỏi", input(draft.texts, "resumeText", "texts")),
       field("Trang đang xây dựng: tiêu đề", input(draft.placeholder, "title", "placeholder")),
+      field("Trang mới chưa có nội dung: chữ", input(draft.placeholder, "emptyTitle", "placeholder")),
       field("Thông báo sau khi copy", input(draft, "copyMessage", "copyMessage")),
       field("Chân trang", input(draft.texts, "footer", "texts"))),
 
@@ -332,6 +319,212 @@
         }))));
   }
 
+  // ---- Menu: kéo thả thứ tự, icon cạnh tên ----
+  const ICON_DIR = "assets/images/menu/";
+  const imageIcon = (item) => (item.icon && typeof item.icon === "object" ? item.icon : null);
+
+  // Ảnh tĩnh được thu nhỏ còn tối đa 256px; GIF/WEBP giữ nguyên để không mất chuyển động
+  function pickIcon(done) {
+    const picker = el("input", { type: "file", accept: "image/png,image/jpeg,image/gif,image/webp" });
+    picker.addEventListener("change", () => {
+      const file = picker.files[0];
+      if (!file) return;
+      if (!/^image\/(png|jpeg|gif|webp)$/.test(file.type)) return note("Chỉ nhận ảnh PNG, JPG, GIF, WEBP", true);
+      const reader = new FileReader();
+      reader.onload = () => {
+        const image = new Image();
+        image.onerror = () => note("Không đọc được ảnh này", true);
+        image.onload = () => {
+          let url = reader.result;
+          let type = file.type.split("/")[1].replace("jpeg", "jpg");
+          const scale = 256 / Math.max(image.naturalWidth, image.naturalHeight);
+          if (/png|jpg/.test(type) && scale < 1) {
+            const canvas = el("canvas", { width: Math.max(1, Math.round(image.naturalWidth * scale)), height: Math.max(1, Math.round(image.naturalHeight * scale)) });
+            canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
+            url = canvas.toDataURL("image/png");
+            type = "png";
+          }
+          const content = url.split(",")[1];
+          if (content.length * 0.75 > MAX_UPLOAD) return note("Tệp lớn hơn 3 MB, hãy chọn ảnh nhỏ hơn", true);
+          const path = `${ICON_DIR}${Date.now()}.${type}`;
+          files.set(path, { content });
+          App.overrides.preview[path] = url;
+          done({ src: path, size: 24, ratio: image.naturalWidth / image.naturalHeight, x: 0, y: 0, w: 1, h: 1 });
+        };
+        image.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+    picker.click();
+  }
+
+  // Khung chọn vùng: kéo trên ảnh để vẽ vùng mới, kéo trong khung để dời, kéo góc vàng để đổi cỡ
+  function cropper(icon, onChange) {
+    const corner = el("i", {});
+    const frame = el("div", { className: "adm-crop" }, corner);
+    const stage = el("div", { className: "adm-stage" },
+      el("img", { src: App.overrides.preview[icon.src] || icon.src, alt: "" }), frame);
+    const place = () => Object.assign(frame.style, {
+      left: `${icon.x * 100}%`, top: `${icon.y * 100}%`, width: `${icon.w * 100}%`, height: `${icon.h * 100}%`
+    });
+    const limit = (value, max) => Math.min(max, Math.max(0, value));
+    stage.addEventListener("pointerdown", (start) => {
+      start.preventDefault();
+      const rect = stage.getBoundingClientRect();
+      const at = (event) => ({ x: limit((event.clientX - rect.left) / rect.width, 1), y: limit((event.clientY - rect.top) / rect.height, 1) });
+      const from = at(start);
+      const before = { x: icon.x, y: icon.y, w: icon.w, h: icon.h };
+      const mode = start.target === corner ? "size" : start.target === frame && (icon.w < 1 || icon.h < 1) ? "move" : "draw";
+      const move = (event) => {
+        const to = at(event);
+        if (mode === "move") {
+          icon.x = limit(before.x + to.x - from.x, 1 - before.w);
+          icon.y = limit(before.y + to.y - from.y, 1 - before.h);
+        } else if (mode === "size") {
+          icon.w = Math.max(0.05, Math.min(1 - before.x, to.x - before.x));
+          icon.h = Math.max(0.05, Math.min(1 - before.y, to.y - before.y));
+        } else {
+          if (Math.abs(to.x - from.x) < 0.05 || Math.abs(to.y - from.y) < 0.05) return;
+          Object.assign(icon, { x: Math.min(from.x, to.x), y: Math.min(from.y, to.y), w: Math.abs(to.x - from.x), h: Math.abs(to.y - from.y) });
+        }
+        place();
+        onChange();
+      };
+      const stop = () => {
+        window.removeEventListener("pointermove", move);
+        window.removeEventListener("pointerup", stop);
+        window.removeEventListener("pointercancel", stop);
+      };
+      window.addEventListener("pointermove", move);
+      window.addEventListener("pointerup", stop);
+      window.addEventListener("pointercancel", stop);
+    });
+    place();
+    return { stage, place };
+  }
+
+  function menuView() {
+    const list = el("div", {});
+    const wrap = el("div", {},
+      el("p", { className: "adm-hint", textContent: "Giữ ☰ để kéo thả hoặc bấm ↑ để đổi thứ tự. Bấm ô icon để thêm, chỉnh hoặc xóa icon/GIF." }),
+      list,
+      button("+ Thêm trang mới", newPage, "adm-btn adm-main"));
+    let editing = null;
+
+    const changed = () => {
+      dirty.add("nav");
+      App.router.preview(draft.nav);
+      footer();
+    };
+    // Ảnh vừa tải mà chưa đăng thì bỏ luôn khi đổi hoặc xóa
+    const setIcon = (item, icon) => {
+      const old = imageIcon(item);
+      if (old && files.has(old.src) && !repo.files.some((file) => file.path === old.src)) files.delete(old.src);
+      if (icon) item.icon = icon;
+      else delete item.icon;
+      changed();
+      draw();
+    };
+
+    function editor(item, square) {
+      const icon = imageIcon(item);
+      const pill = el("div", { className: "adm-pill" });
+      const redraw = () => {
+        pill.replaceChildren(item.label, ...[App.navIcon.create(item.icon)].filter(Boolean));
+        square.replaceChildren(App.navIcon.create(item.icon) || "＋");
+      };
+      const update = () => { redraw(); changed(); };
+      const box = el("div", { className: "adm-iconedit" },
+        button(icon ? "Đổi ảnh/GIF" : "Tải ảnh/GIF", () => pickIcon((next) => setIcon(item, next))),
+        item.icon === "santaHat" ? null : button("Mũ Noel", () => setIcon(item, "santaHat")),
+        item.icon ? button("Xóa icon", () => setIcon(item, null)) : null);
+      if (icon) {
+        ["x", "y"].forEach((key) => { icon[key] = icon[key] || 0; });
+        ["w", "h"].forEach((key) => { icon[key] = icon[key] || 1; });
+        const crop = cropper(icon, update);
+        const size = el("input", { type: "range", className: "adm-range", min: 14, max: 40, value: icon.size || 24 });
+        size.addEventListener("input", () => { icon.size = Number(size.value); update(); });
+        box.append(
+          el("p", { className: "adm-hint", textContent: "Kéo trên ảnh để chọn vùng; kéo góc vàng để chỉnh." }),
+          crop.stage,
+          button("Dùng toàn bộ ảnh", () => {
+            Object.assign(icon, { x: 0, y: 0, w: 1, h: 1 });
+            crop.place();
+            update();
+          }),
+          field("Kích cỡ", size));
+      }
+      box.append(pill);
+      redraw();
+      return box;
+    }
+
+    // Kéo thả bằng pointer để chạy được cả trên điện thoại
+    function drag(start, row) {
+      start.preventDefault();
+      row.classList.add("is-dragging");
+      const body = $(".adm-body", box);
+      const middle = (node) => { const r = node.getBoundingClientRect(); return r.top + r.height / 2; };
+      const move = (event) => {
+        const area = body.getBoundingClientRect();
+        if (event.clientY < area.top + 36) body.scrollTop -= 10;
+        if (event.clientY > area.bottom - 36) body.scrollTop += 10;
+        // Dời các dòng bên cạnh, dòng đang kéo đứng yên trong DOM
+        while (row.previousElementSibling && event.clientY < middle(row.previousElementSibling)) list.insertBefore(row.previousElementSibling, row.nextSibling);
+        while (row.nextElementSibling && event.clientY > middle(row.nextElementSibling)) list.insertBefore(row.nextElementSibling, row);
+      };
+      const stop = () => {
+        window.removeEventListener("pointermove", move);
+        window.removeEventListener("pointerup", stop);
+        window.removeEventListener("pointercancel", stop);
+        const order = [...list.children].map((node) => node.navItem);
+        if (order.some((item, index) => item !== draft.nav[index])) {
+          draft.nav.splice(0, draft.nav.length, ...order);
+          changed();
+        }
+        draw();
+      };
+      window.addEventListener("pointermove", move);
+      window.addEventListener("pointerup", stop);
+      window.addEventListener("pointercancel", stop);
+    }
+
+    function draw() {
+      const body = box && $(".adm-body", box);
+      const top = body?.scrollTop;
+      list.replaceChildren(...draft.nav.map((item, index) => {
+        const square = button("", () => { editing = editing === item ? null : item; draw(); }, `adm-square${editing === item ? " is-active" : ""}`);
+        square.title = "Icon";
+        square.append(App.navIcon.create(item.icon) || "＋");
+        const handle = button("☰", null, "adm-square adm-drag");
+        handle.title = "Kéo để đổi vị trí";
+        const up = button("↑", () => {
+          if (!index) return;
+          draft.nav.splice(index - 1, 0, draft.nav.splice(index, 1)[0]);
+          changed();
+          draw();
+        }, "adm-square");
+        up.title = "Lên";
+        const remove = item.id === "home" ? el("span", { className: "adm-spacer" }) : button("×", () => {
+          if (!window.confirm(item.custom ? `Xóa trang "${item.label}" và nội dung của nó?` : `Bỏ mục "${item.label}" khỏi menu?`)) return;
+          if (item.custom) removePage(item);
+          else draft.nav.splice(index, 1);
+          changed();
+          draw();
+        }, "adm-x");
+        const row = el("div", { className: "adm-menuitem", navItem: item },
+          el("div", { className: "adm-menurow" }, input(item, "label", "nav"), square, up, handle, remove),
+          editing === item ? editor(item, square) : null);
+        handle.addEventListener("pointerdown", (event) => drag(event, row));
+        return row;
+      }));
+      if (body) body.scrollTop = top;
+    }
+
+    draw();
+    return wrap;
+  }
+
   function pagesView() {
     const pageId = scope;
     const blocks = draft.pages[pageId] || [];
@@ -346,7 +539,7 @@
     return el("div", {},
       el("p", { className: "adm-hint", textContent: pageId === "melissa"
         ? "Thêm nội dung sẽ thay model 3D. Xóa hết để model 3D hiện lại."
-        : "Trang chưa có mục nào thì hiện màn \"đang bổ sung dữ liệu\"." }),
+        : "Trang tự tạo chưa có mục nào thì hiện chữ \"Đang cập nhật\" và GIF." }),
       ...blocks.map((block, index) => el("div", { className: "adm-row" },
         el("strong", { textContent: names[block.type] || block.type }),
         block.type === "link" ? input(block, "label", "pages", { placeholder: "Chữ hiển thị" }) : null,
@@ -686,15 +879,14 @@
     if (!label) return;
     scope = `p${Date.now().toString(36)}`;
     tab = "pages";
-    draft.nav.push({ id: scope, label });
-    draft.pages[scope] = [{ type: "heading", value: label }];
+    draft.nav.push({ id: scope, label, custom: true });
+    draft.pages[scope] = [];
     dirty.add("nav");
     dirty.add("pages");
     render("Bấm Cập nhật web, đợi deploy rồi tải lại trang để thấy trang mới.");
   }
 
-  function deletePage(item) {
-    if (!window.confirm(`Xóa trang "${item.label}" và nội dung của nó?`)) return;
+  function removePage(item) {
     draft.nav.splice(draft.nav.indexOf(item), 1);
     delete draft.pages[item.id];
     Object.keys(draft.fonts || {}).filter((key) => key.startsWith(`${item.id}.`)).forEach((key) => {
@@ -703,6 +895,12 @@
     });
     dirty.add("nav");
     dirty.add("pages");
+    App.router.preview(draft.nav);
+  }
+
+  function deletePage(item) {
+    if (!window.confirm(`Xóa trang "${item.label}" và nội dung của nó?`)) return;
+    removePage(item);
     scope = "home";
     render();
   }
@@ -724,7 +922,7 @@
 
     // Đầu mỗi trang: đổi tên trên menu; trang tự tạo thì xóa được
     const current = pageItems().find((page) => page.id === scope);
-    const custom = current && /^p[a-z0-9]{6,}$/.test(current.id) && current.id !== "projects";
+    const custom = current?.custom;
     const header = current && tab === tabs[0] ? el("div", { className: "adm-pagehead" },
       field("Tên trên menu", input(current, "label", "nav")),
       custom ? button("Xóa trang này", () => deletePage(current)) : null) : null;
@@ -760,6 +958,7 @@
     dirty.clear();
     files.clear();
     App.fonts.apply(App.config.fonts);
+    App.router.preview(App.config.nav);
   }
 
   // Mở bảng thì chọn sẵn trang đang xem
