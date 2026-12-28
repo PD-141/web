@@ -473,6 +473,24 @@
   .game-card--depth { transform: none; }
   .game-card__layer--bg, .game-card__layer--char { transform: scale(1.12); }
 }
+.game-card--still { transform: none; }
+/* Vệt sáng lướt qua mặt thẻ khi nghiêng */
+.game-card__glare {
+  position: absolute;
+  inset: 2px;
+  z-index: 2;
+  border-radius: 15px;
+  pointer-events: none;
+  mix-blend-mode: soft-light;
+  opacity: var(--shine, 0);
+  background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.9) 50%, transparent 70%) no-repeat;
+  background-size: 250% 100%;
+  background-position: calc(50% - var(--px, 0) * 60%) 0;
+}
+/* Điện thoại: thẻ nghiêng rõ, nhân vật nổi hẳn lên trên nền như thẻ tướng */
+.game-card--touch { touch-action: pan-y; transform: perspective(600px) rotateX(calc(var(--py, 0) * -8deg)) rotateY(calc(var(--px, 0) * 12deg)); box-shadow: calc(var(--px, 0) * -10px) calc(var(--py, 0) * -8px + 8px) 20px rgba(0,0,0,.45); }
+.game-card--touch .game-card__layer--bg { transform: translate(calc(var(--px, 0) * -10px), calc(var(--py, 0) * -7px)) scale(1.14); }
+.game-card--touch .game-card__layer--char { transform: translate(calc(var(--px, 0) * 14px), calc(var(--py, 0) * 9px)) scale(1.18); }
 .game-library__empty { text-align: center; color: var(--text-dim); }
 @media (max-width: 900px) { .game-grid { grid-template-columns: repeat(3, minmax(0,1fr)); gap: 16px; } }
 @media (max-width: 640px) {

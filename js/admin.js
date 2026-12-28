@@ -403,6 +403,32 @@
     return { stage, place };
   }
 
+  // Kéo thả bằng pointer để chạy được cả trên điện thoại
+  function sortable(start, row, list, done) {
+    start.preventDefault();
+    row.classList.add("is-dragging");
+    const body = $(".adm-body", box);
+    const middle = (node) => { const r = node.getBoundingClientRect(); return r.top + r.height / 2; };
+    const move = (event) => {
+      const area = body.getBoundingClientRect();
+      if (event.clientY < area.top + 36) body.scrollTop -= 10;
+      if (event.clientY > area.bottom - 36) body.scrollTop += 10;
+      // Dời các dòng bên cạnh, dòng đang kéo đứng yên trong DOM
+      while (row.previousElementSibling && event.clientY < middle(row.previousElementSibling)) list.insertBefore(row.previousElementSibling, row.nextSibling);
+      while (row.nextElementSibling && event.clientY > middle(row.nextElementSibling)) list.insertBefore(row.nextElementSibling, row);
+    };
+    const stop = () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", stop);
+      window.removeEventListener("pointercancel", stop);
+      row.classList.remove("is-dragging");
+      done();
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", stop);
+    window.addEventListener("pointercancel", stop);
+  }
+
   function menuView() {
     const list = el("div", {});
     const wrap = el("div", {},
@@ -459,36 +485,6 @@
       return box;
     }
 
-    // Kéo thả bằng pointer để chạy được cả trên điện thoại
-    function drag(start, row) {
-      start.preventDefault();
-      row.classList.add("is-dragging");
-      const body = $(".adm-body", box);
-      const middle = (node) => { const r = node.getBoundingClientRect(); return r.top + r.height / 2; };
-      const move = (event) => {
-        const area = body.getBoundingClientRect();
-        if (event.clientY < area.top + 36) body.scrollTop -= 10;
-        if (event.clientY > area.bottom - 36) body.scrollTop += 10;
-        // Dời các dòng bên cạnh, dòng đang kéo đứng yên trong DOM
-        while (row.previousElementSibling && event.clientY < middle(row.previousElementSibling)) list.insertBefore(row.previousElementSibling, row.nextSibling);
-        while (row.nextElementSibling && event.clientY > middle(row.nextElementSibling)) list.insertBefore(row.nextElementSibling, row);
-      };
-      const stop = () => {
-        window.removeEventListener("pointermove", move);
-        window.removeEventListener("pointerup", stop);
-        window.removeEventListener("pointercancel", stop);
-        const order = [...list.children].map((node) => node.navItem);
-        if (order.some((item, index) => item !== draft.nav[index])) {
-          draft.nav.splice(0, draft.nav.length, ...order);
-          changed();
-        }
-        draw();
-      };
-      window.addEventListener("pointermove", move);
-      window.addEventListener("pointerup", stop);
-      window.addEventListener("pointercancel", stop);
-    }
-
     function draw() {
       const body = box && $(".adm-body", box);
       const top = body?.scrollTop;
@@ -515,7 +511,14 @@
         const row = el("div", { className: "adm-menuitem", navItem: item },
           el("div", { className: "adm-menurow" }, input(item, "label", "nav"), square, up, handle, remove),
           editing === item ? editor(item, square) : null);
-        handle.addEventListener("pointerdown", (event) => drag(event, row));
+        handle.addEventListener("pointerdown", (event) => sortable(event, row, list, () => {
+          const order = [...list.children].map((node) => node.navItem);
+          if (order.some((item, at) => item !== draft.nav[at])) {
+            draft.nav.splice(0, draft.nav.length, ...order);
+            changed();
+          }
+          draw();
+        }));
         return row;
       }));
       if (body) body.scrollTop = top;
@@ -664,8 +667,12 @@
     const wrap = el("div", {}, el("p", { className: "adm-hint", textContent: "Đang tải..." }));
     textOf(GAMES, "[]").then((text) => {
       const games = JSON.parse(text);
+      const spare = new WeakMap(); // giữ lại 2 lớp ảnh khi lỡ chuyển sang 1 ảnh
+      const list = el("div", {});
+      let editing = null;
       const save = () => {
         files.set(GAMES, { content: toBase64(`${JSON.stringify(games, null, 2)}\n`) });
+        App.gameInfo.render(games);
         footer();
       };
       const control = (game, key, placeholder, parse, format) => {
@@ -682,36 +689,120 @@
       };
       const lines = (value) => value.split("\n").map((line) => line.trim()).filter(Boolean);
 
-      wrap.replaceChildren(
-        ...games.map((game, index) => el("details", { className: "adm-card" },
-          el("summary", { textContent: game.name || "(chưa đặt tên)" }),
-          control(game, "name", "Tên"),
-          control(game, "gameId", "ID game"),
-          control(game, "codes", "Mã kết bạn (mỗi dòng: Nhãn | Mã)",
-            (value) => lines(value).map((line) => {
-              const at = line.indexOf("|");
-              return at < 0 ? { label: "Mã", value: line } : { label: line.slice(0, at).trim(), value: line.slice(at + 1).trim() };
-            }),
-            (codes) => (codes || []).map((code) => `${code.label} | ${code.value}`).join("\n")),
-          control(game, "ranks", "Danh hiệu (mỗi dòng 1 cái)", lines, (ranks) => (ranks || []).join("\n")),
-          control(game, "image", "Ảnh"),
-          el("div", { className: "adm-actions" },
-            game.layers ? el("p", { className: "adm-hint", textContent: "Thẻ này dùng ảnh 2 lớp, đổi ảnh ở tab Tệp." }) :
-              button("Tải ảnh", () => upload(
-                (file) => `assets/images/uploads/${Date.now()}-${file.name.replace(/[^\w.-]+/g, "-")}`,
-                (path) => { game.image = path; save(); render(); }
-              )),
-            button("Xóa thẻ", () => {
-              if (!window.confirm(`Xóa thẻ ${game.name}?`)) return;
-              games.splice(index, 1);
-              save();
-              render();
-            })))),
-        button("+ Thêm game", () => {
-          games.push({ id: `game-${Date.now().toString(36)}`, name: "Game mới", image: "assets/images/placeholder.gif", ranks: [] });
+      const picture = (label, object, key) => {
+        const src = object[key];
+        return el("div", { className: "adm-picture" },
+          src ? el("img", { src: App.overrides.preview[src] || src, alt: "" }) : el("span", { textContent: "Chưa có" }),
+          el("div", {},
+            el("small", { textContent: label }),
+            button(src ? "Đổi ảnh" : "Tải ảnh", () => upload(
+              (file) => `assets/images/uploads/${Date.now()}-${file.name.replace(/[^\w.-]+/g, "-")}`,
+              (path) => {
+                App.overrides.preview[path] = `data:image/png;base64,${files.get(path).content}`;
+                object[key] = path;
+                save();
+                draw();
+              }))));
+      };
+
+      function setCount(game, two) {
+        if (two === Boolean(game.layers)) return;
+        game.depth = game.depth ?? Boolean(game.layers); // đổi số ảnh không tự bật/tắt hiệu ứng
+        if (two) {
+          game.layers = spare.get(game) || { background: game.image || "", character: "" };
+        } else {
+          spare.set(game, game.layers);
+          game.image = game.image || game.layers.background;
+          delete game.layers;
+        }
+      }
+
+      function pictures(game) {
+        if (game.pending) return [picture("Ảnh / GIF", game, "image")];
+        const count = el("select", { className: "adm-input" },
+          el("option", { value: "1", textContent: "1 ảnh" }),
+          el("option", { value: "2", textContent: "2 ảnh (nền + nhân vật)" }));
+        count.value = game.layers ? "2" : "1";
+        count.addEventListener("change", () => {
+          setCount(game, count.value === "2");
           save();
-          render();
+          draw();
+        });
+        const effect = el("input", { type: "checkbox", checked: game.depth ?? Boolean(game.layers) });
+        effect.addEventListener("change", () => {
+          game.depth = effect.checked;
+          save();
+        });
+        return [
+          field("Số ảnh", count),
+          el("label", { className: "adm-check" }, effect, el("span", { textContent: "Dùng hiệu ứng li tâm" })),
+          ...(game.layers
+            ? [picture("Ảnh nền", game.layers, "background"), picture("Ảnh nhân vật (PNG/WEBP đã tách nền)", game.layers, "character")]
+            : [picture("Ảnh", game, "image")])
+        ];
+      }
+
+      const editor = (game) => el("div", { className: "adm-iconedit" },
+        control(game, "name", "Tên"),
+        ...pictures(game),
+        control(game, "gameId", "ID game"),
+        control(game, "codes", "Mã kết bạn (mỗi dòng: Nhãn | Mã)",
+          (value) => lines(value).map((line) => {
+            const at = line.indexOf("|");
+            return at < 0 ? { label: "Mã", value: line } : { label: line.slice(0, at).trim(), value: line.slice(at + 1).trim() };
+          }),
+          (codes) => (codes || []).map((code) => `${code.label} | ${code.value}`).join("\n")),
+        control(game, "ranks", "Danh hiệu (mỗi dòng 1 cái)", lines, (ranks) => (ranks || []).join("\n")));
+
+      function draw() {
+        const body = $(".adm-body", box);
+        const top = body.scrollTop;
+        list.replaceChildren(...games.map((game, index) => {
+          const title = button(`${index + 1}. ${game.name || "(chưa đặt tên)"}`, () => {
+            editing = editing === game ? null : game;
+            draw();
+          }, `adm-btn adm-title${editing === game ? " is-active" : ""}`);
+          const up = button("↑", () => {
+            if (!index) return;
+            games.splice(index - 1, 0, games.splice(index, 1)[0]);
+            save();
+            draw();
+          }, "adm-square");
+          up.title = "Lên";
+          const handle = button("☰", null, "adm-square adm-drag");
+          handle.title = "Kéo để đổi vị trí";
+          const remove = button("×", () => {
+            if (!window.confirm(`Xóa thẻ ${game.name}?`)) return;
+            games.splice(index, 1);
+            save();
+            draw();
+          }, "adm-x");
+          const row = el("div", { className: "adm-menuitem", game },
+            el("div", { className: "adm-menurow" }, title, up, handle, remove),
+            editing === game ? editor(game) : null);
+          handle.addEventListener("pointerdown", (event) => sortable(event, row, list, () => {
+            const order = [...list.children].map((node) => node.game);
+            if (order.some((item, at) => item !== games[at])) {
+              games.splice(0, games.length, ...order);
+              save();
+            }
+            draw();
+          }));
+          return row;
         }));
+        body.scrollTop = top;
+      }
+
+      wrap.replaceChildren(
+        el("p", { className: "adm-hint", textContent: "Giữ ☰ để kéo thả hoặc bấm ↑ để đổi vị trí thẻ. Bấm tên thẻ để sửa." }),
+        list,
+        button("+ Thêm game", () => {
+          editing = { id: `game-${Date.now().toString(36)}`, name: "Game mới", image: "assets/images/placeholder.gif", ranks: [] };
+          games.push(editing);
+          save();
+          draw();
+        }, "adm-btn adm-main"));
+      draw();
     }).catch((error) => note(error.message, true));
     return wrap;
   }
@@ -959,6 +1050,7 @@
     files.clear();
     App.fonts.apply(App.config.fonts);
     App.router.preview(App.config.nav);
+    fetch(GAMES, { cache: "no-store" }).then((response) => response.json()).then(App.gameInfo.render).catch(() => {});
   }
 
   // Mở bảng thì chọn sẵn trang đang xem
