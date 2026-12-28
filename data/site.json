@@ -33,5 +33,37 @@
         "0": "Xem Thêm›"
       }
     }
-  }
+  },
+  "nav": [
+    {
+      "id": "home",
+      "label": "Trang chủ"
+    },
+    {
+      "id": "projects",
+      "label": "Cây Noel",
+      "icon": "santaHat"
+    },
+    {
+      "id": "documents",
+      "label": "Văn Học"
+    },
+    {
+      "id": "melissa",
+      "label": "Model (Demo)"
+    },
+    {
+      "id": "specs",
+      "label": "Thông số",
+      "target": "professionalSkills"
+    },
+    {
+      "id": "games",
+      "label": "Kho info game"
+    },
+    {
+      "id": "archive",
+      "label": "Kho lưu trữ"
+    }
+  ]
 }
