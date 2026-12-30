@@ -28,6 +28,7 @@
     App.ink.init();
     App.player.init();
     App.gameInfo.init();
+    App.visits.init();
     App.petCursor.init();
     App.introControl.init();
     App.extras.init();

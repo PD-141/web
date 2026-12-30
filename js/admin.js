@@ -187,6 +187,11 @@
     history: historyView,
 
     homeOptions: () => el("div", {},
+      el("p", { className: "adm-hint", textContent: App.visits.total() === null
+        ? "Bộ đếm khách: chưa bật (cần cài Upstash trên Vercel)."
+        : `Bộ đếm khách: ${App.visits.total().toLocaleString("vi-VN")} địa chỉ IP.` }),
+      field("Hiện số khách ở chân trang", input(draft.counter, "show", "counter", { options: ["on", "off"] })),
+      field("Chữ trước số khách", input(draft.counter, "label", "counter")),
       field("Hiện trạng thái Commission", input(draft.commission, "show", "commission", { options: ["on", "off"] })),
       field("Commission", input(draft.commission, "status", "commission", { options: ["open", "closed"] })),
       field("Nút Báo cáo", input(draft.report, "button", "report", { options: ["on", "off"] })),
@@ -950,7 +955,7 @@
   }
 
   const TABS = {
-    profile: "Hồ sơ", socials: "Liên kết", badges: "Huy hiệu", info: "Thông tin", homeOptions: "Commission / Báo cáo",
+    profile: "Hồ sơ", socials: "Liên kết", badges: "Huy hiệu", info: "Thông tin", homeOptions: "Khách / Commission",
     skills: "Kỹ năng", pages: "Nội dung", games: "Thẻ game", works: "Tác phẩm", noel: "Cây Noel", fonts: "Font chữ",
     menu: "Menu", texts: "Chữ khác", music: "Nhạc", notice: "Thông báo", options: "Bật/Tắt",
     direct: "Sửa trực tiếp", files: "Tệp", history: "Lịch sử"

@@ -9,3 +9,6 @@
 .report-box__card { width: min(360px, 100%); padding: 18px; border: 1px solid rgba(255,255,255,.25); border-radius: 14px; background: #10121c; color: #fff; text-align: center; }
 .report-box__links { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
 .report-box__link { padding: 9px; border: 1px solid rgba(255,255,255,.3); border-radius: 8px; background: rgba(255,255,255,.08); color: #fff; font: inherit; text-decoration: none; cursor: pointer; }
+
+/* Số khách đã vào trang */
+.visit-count { margin: 18px 0 0; text-align: center; font-size: .85rem; opacity: .75; }
