@@ -86,5 +86,9 @@
       "pd.syun.141@gmail.com"
     ],
     "languages": "English, Vietnamese"
+  },
+  "counter": {
+    "show": "on",
+    "mode": "sum"
   }
 }
