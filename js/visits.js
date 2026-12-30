@@ -1,11 +1,8 @@
-// Bộ đếm khách ở góc phải khối About: mắt = số người (theo IP), điện thoại = số thiết bị.
+// Bộ đếm khách ở góc phải khối About: con mắt + số người (theo IP) cộng số thiết bị.
 // "counter.show" = "off" thì vẫn đếm nhưng không hiện
 (function (App) {
   const KEY = "pd.device";
-  const ICONS = {
-    people: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M2 12s3.6-6.500 10-6.500S22 12 22 12s-3.600 6.500-10 6.500S2 12 2 12z"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>',
-    devices: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M3 17V5h14v3M2 20h10M15 11h6v10h-6z"/></svg>'
-  };
+  const EYE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M2 12s3.6-6.500 10-6.500S22 12 22 12s-3.600 6.500-10 6.500S2 12 2 12z"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>';
   let total = null;
 
   // Mã ngẫu nhiên nhận ra trình duyệt này ở những lần vào sau
@@ -18,12 +15,12 @@
     return id;
   }
 
-  function item(kind, value, title) {
+  function item(value, title) {
     const node = document.createElement("span");
     node.className = "visit-count__item";
     node.title = title;
     node.setAttribute("aria-label", `${title}: ${value}`);
-    node.innerHTML = ICONS[kind];
+    node.innerHTML = EYE;
     node.append(value.toLocaleString("vi-VN"));
     return node;
   }
@@ -46,8 +43,11 @@
     if (show !== "on" || !about) return;
     const badge = document.createElement("div");
     badge.className = "visit-count";
-    if (mode !== "device") badge.append(item("people", total.people, "Số người đã xem (theo IP)"));
-    if (mode !== "ip") badge.append(item("devices", total.devices, "Số thiết bị đã xem"));
+    const [value, title] = {
+      ip: [total.people, "Số người đã xem (theo IP)"],
+      device: [total.devices, "Số thiết bị đã xem"]
+    }[mode] || [total.people + total.devices, "Lượt xem (số IP + số thiết bị)"];
+    badge.append(item(value, title));
     about.classList.add("has-visits");
     about.append(badge);
   }

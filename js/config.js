@@ -26,10 +26,10 @@
     },
 
     // Bộ đếm khách ở góc khối About (cần cài Upstash trên Vercel). "show": "on" = hiện
-    // "mode": "both" = số người (IP) và số thiết bị, "ip" hoặc "device" = chỉ 1 số
+    // "mode": "sum" = số IP cộng số thiết bị, "ip" hoặc "device" = chỉ 1 loại
     counter: {
       show: "on",
-      mode: "both"
+      mode: "sum"
     },
 
     // Trạng thái nhận commission trên trang chủ
