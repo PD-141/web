@@ -25,7 +25,8 @@
     "refreshInterval": 20000
   },
   "fonts": {
-    "documents.text": "Consolas"
+    "documents.text": "Consolas",
+    "documents.author": "Pacifico"
   },
   "overrides": {
     "body > div:nth-of-type(7) > section:nth-of-type(1) > div:nth-of-type(1) > button:nth-of-type(1)": {
