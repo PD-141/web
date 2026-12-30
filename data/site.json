@@ -89,6 +89,6 @@
   },
   "counter": {
     "show": "on",
-    "mode": "sum"
+    "mode": "both"
   }
 }
