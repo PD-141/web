@@ -25,10 +25,11 @@
       detail: "Đây là một tính năng của trình duyệt dành cho các nhà phát triển. Nếu ai đó bảo bạn sao chép rồi dán nội dung nào đó vào đây để bật một tính năng của trang web hoặc \"hack\" tài khoản, đó là hành vi lừa đảo và sẽ khiến bạn phải đối mặt với một số vấn đề pháp lý hoặc bị đánh cắp thông tin."
     },
 
-    // Bộ đếm khách theo IP (cần cài Upstash trên Vercel). "show": "on" = hiện ở chân trang
+    // Bộ đếm khách ở góc khối About (cần cài Upstash trên Vercel). "show": "on" = hiện
+    // "mode": "both" = số người (IP) và số thiết bị, "ip" hoặc "device" = chỉ 1 số
     counter: {
       show: "on",
-      label: "Lượt khách ghé thăm"
+      mode: "both"
     },
 
     // Trạng thái nhận commission trên trang chủ

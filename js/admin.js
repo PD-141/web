@@ -189,9 +189,9 @@
     homeOptions: () => el("div", {},
       el("p", { className: "adm-hint", textContent: App.visits.total() === null
         ? "Bộ đếm khách: chưa bật (cần cài Upstash trên Vercel)."
-        : `Bộ đếm khách: ${App.visits.total().toLocaleString("vi-VN")} địa chỉ IP.` }),
-      field("Hiện số khách ở chân trang", input(draft.counter, "show", "counter", { options: ["on", "off"] })),
-      field("Chữ trước số khách", input(draft.counter, "label", "counter")),
+        : `Bộ đếm khách: ${App.visits.total().people} người (IP), ${App.visits.total().devices} thiết bị.` }),
+      field("Hiện số khách ở khối About", input(draft.counter, "show", "counter", { options: ["on", "off"] })),
+      field("Hiển thị số nào", input(draft.counter, "mode", "counter", { options: ["both", "ip", "device"], names: ["Cả người và thiết bị", "Chỉ số người (IP)", "Chỉ số thiết bị"] })),
       field("Hiện trạng thái Commission", input(draft.commission, "show", "commission", { options: ["on", "off"] })),
       field("Commission", input(draft.commission, "status", "commission", { options: ["open", "closed"] })),
       field("Nút Báo cáo", input(draft.report, "button", "report", { options: ["on", "off"] })),
