@@ -191,7 +191,7 @@
         ? "Bộ đếm khách: chưa bật (cần cài Upstash trên Vercel)."
         : `Bộ đếm khách: ${App.visits.total().people} người (IP), ${App.visits.total().devices} thiết bị.` }),
       field("Hiện số khách ở khối About", input(draft.counter, "show", "counter", { options: ["on", "off"] })),
-      field("Hiển thị số nào", input(draft.counter, "mode", "counter", { options: ["sum", "ip", "device"], names: ["Cộng cả IP và thiết bị", "Chỉ số người (IP)", "Chỉ số thiết bị"] })),
+      field("Kiểu hiển thị", input(draft.counter, "mode", "counter", { options: ["sum", "both"], names: ["Người xem (gộp chung 1 số)", "Người xem + thiết bị (2 số riêng)"] })),
       field("Hiện trạng thái Commission", input(draft.commission, "show", "commission", { options: ["on", "off"] })),
       field("Commission", input(draft.commission, "status", "commission", { options: ["open", "closed"] })),
       field("Nút Báo cáo", input(draft.report, "button", "report", { options: ["on", "off"] })),
