@@ -41,6 +41,7 @@
   let raf = 0;
   let clock = 0;
   let last = 0;
+  let paused = false;
   let queue = [];
   const shows = [];
   const sprite = document.createElement("canvas");
@@ -248,6 +249,7 @@
 
   function run() {
     cancelAnimationFrame(raf);
+    if (paused) return;
     last = performance.now();
     raf = requestAnimationFrame(frame);
   }
@@ -271,5 +273,11 @@
     run();
   }
 
-  App.constellations = { start };
+  function setPaused(value) {
+    paused = value;
+    if (value) cancelAnimationFrame(raf);
+    else run();
+  }
+
+  App.constellations = { start, setPaused, SIGNS };
 })(window.App = window.App || {});

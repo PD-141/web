@@ -24,6 +24,8 @@
 | `js/toast.js` | Thông báo "Đã copy" |
 | `js/preloader.js` | Tải trước ảnh, cấp dữ liệu thật cho thanh tiến trình intro |
 | `js/galaxy.js` | Nền thiên hà, sao chuyển động, sao phát sáng, sao băng |
+| `js/home-swords.js` | 11 thanh kiếm của nền thủy mặc (3 loại), hiệu ứng tua, mảnh gãy và chòm sao |
+| `js/home-bg.js`, `css/home-bg.css` | Nền thủy mặc của trang chủ (vết mực, thơ bay, kiếm mực, giọt mực). Chọn trong Admin → Trang chủ → Nền, hoặc `homeBg` trong `js/config.js` |
 | `js/gate.js` | Logic bảng nhập tên truy cập |
 | `js/intro.js` | Logic intro |
 | `js/profile.js` | Dựng trang chủ: mạng xã hội, thông tin, kỹ năng, đồng hồ, tuổi |

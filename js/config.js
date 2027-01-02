@@ -57,6 +57,12 @@
       version: "v1"
     },
 
+    // Nền trang chủ: "ink" (thủy mặc, mặc định) hoặc "galaxy" (thiên hà). lines: thơ bay lên, trống = Hiệp khách hành
+    homeBg: {
+      type: "ink",
+      lines: []
+    },
+
     // Khối Information ở trang chủ
     information: {
       zodiac: "Ma Kết",

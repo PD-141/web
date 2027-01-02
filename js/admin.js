@@ -186,6 +186,8 @@
 
     history: historyView,
 
+    background: backgroundView,
+
     homeOptions: () => el("div", {},
       el("p", { className: "adm-hint", textContent: App.visits.total() === null
         ? "Bộ đếm khách: chưa bật (cần cài Upstash trên Vercel)."
@@ -216,6 +218,17 @@
 
     files: filesView
   };
+
+  // Nền trang chủ, xem thử ngay khi đổi
+  function backgroundView() {
+    const type = input(draft.homeBg, "type", "homeBg", { options: ["galaxy", "ink"], names: ["Thiên hà (sao, chòm sao)", "Thủy mặc (mực, thơ, kiếm)"] });
+    const lines = input(draft.homeBg, "lines", "homeBg", { area: true, list: true, placeholder: "Để trống = Hiệp khách hành (侠客行) của Lý Bạch" });
+    [type, lines].forEach((control) => control.addEventListener("change", () => App.homeBg.apply(draft.homeBg)));
+    return el("div", {},
+      field("Nền trang chủ", type),
+      field("Thủy mặc: chữ bay lên (mỗi dòng 1 cột)", lines),
+      el("p", { className: "adm-hint", textContent: "Đổi xong xem thử được ngay ở trang chủ. Bấm Cập nhật web để lưu cho mọi người." }));
+  }
 
   function filesView() {
     const paths = new Set(repo.files.map((file) => file.path));
@@ -955,14 +968,14 @@
   }
 
   const TABS = {
-    profile: "Hồ sơ", socials: "Liên kết", badges: "Huy hiệu", info: "Thông tin", homeOptions: "Khách / Commission",
+    background: "Nền", profile: "Hồ sơ", socials: "Liên kết", badges: "Huy hiệu", info: "Thông tin", homeOptions: "Khách / Commission",
     skills: "Kỹ năng", pages: "Nội dung", games: "Thẻ game", works: "Tác phẩm", noel: "Cây Noel", fonts: "Font chữ",
     menu: "Menu", texts: "Chữ khác", music: "Nhạc", notice: "Thông báo", options: "Bật/Tắt",
     direct: "Sửa trực tiếp", files: "Tệp", history: "Lịch sử"
   };
   const SCOPES = {
     site: ["menu", "texts", "music", "notice", "options", "fonts", "direct", "files", "history"],
-    home: ["profile", "socials", "badges", "info", "homeOptions", "fonts", "direct"],
+    home: ["profile", "background", "socials", "badges", "info", "homeOptions", "fonts", "direct"],
     projects: ["noel"],
     documents: ["works", "fonts"],
     specs: ["skills", "fonts"],
@@ -1054,6 +1067,7 @@
     dirty.clear();
     files.clear();
     App.fonts.apply(App.config.fonts);
+    App.homeBg.apply(App.config.homeBg);
     App.router.preview(App.config.nav);
     fetch(GAMES, { cache: "no-store" }).then((response) => response.json()).then(App.gameInfo.render).catch(() => {});
   }

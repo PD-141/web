@@ -200,7 +200,7 @@
   }
 
   function run() {
-    if (state.running) return;
+    if (state.running || state.paused) return;
     state.running = true;
     state.last = performance.now();
     requestAnimationFrame(frame);
@@ -225,5 +225,12 @@
     });
   }
 
-  App.galaxy = { start };
+  // Dừng vẽ khi nền khác đang che kín
+  function setPaused(value) {
+    state.paused = value;
+    if (value) state.running = false;
+    else run();
+  }
+
+  App.galaxy = { start, setPaused };
 })(window.App = window.App || {});
